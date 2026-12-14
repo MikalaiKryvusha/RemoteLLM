@@ -15,6 +15,8 @@ show the error, do NOT continue blindly.
 > = a public tag and Release, unpleasant to roll back. **In autonomous mode (`/autoloop`/loops) do NOT
 > publish a release.**
 
+**RemoteLLM fork rule.** No release from this fork. Skip version changes, tags and publication. Use only the documentation, build and review checks below for an authorized pull request. The upstream author decides whether to merge and release.
+
 ## Step 0. Decide the bump type and the codename (an IDENTITY stop, not a formality)
 
 Confirm with the human (or confirm the default): patch / minor / major. State the current → new version.
@@ -102,17 +104,15 @@ impersonal voice in a procedure, no internal label as a table row name, no estim
 than its source, no internal build command shown as proof, no instruction the human cannot execute
 (a flag the AGENT passes is not something the reader can "add"), and the two language halves must
 match in skeleton.
-`<If the project has a storefront linter, run it here; otherwise walk the ten rules by hand before handing the text over.>`
+Check the proposed README wording against the repository and test results. Preserve the Russian interface language.
 
 ## Step 3. Regenerate rendered docs
 
-`<Regenerate any rendered artifacts, e.g. README.pdf (node tools/readme-pdf.mjs). For this framework's
-own project, also regenerate the self-extracting core: node tools/build-framework.mjs.>`
+Read the rendered Markdown preview of changed documents. This fork has no separate release artifacts.
 
 ## Step 4. Control build (before the release)
 
-`<Run the project build (BUILD_COMMAND). It must succeed. This catches errors BEFORE the version bump so
-you don't leave a half-released version.>`
+Run `npm --prefix server run build` and `npm --prefix app run build` separately. For the Codex adapter run `npm --prefix server run test:codex` as well. Keep generated output out of Git.
 
 ## Step 4.5. Judge pass — MANDATORY adversarial verification before publishing
 
@@ -130,91 +130,4 @@ Commit the README/docs updates so the `release: X.Y` commit is a clean version b
 
 ## Step 6. Publish (after the human's confirmation)
 
-`<Run your release flow. If you have a release tool (e.g. tools/release.mjs that bumps the version,
-builds, renames the artifact, commits "release: X.Y", tags vX.Y, pushes, and runs gh release create),
-run it. Otherwise, do it explicitly:>`
-```bash
-# bump version (in version.json or your manifest), then — ONE tool call per line, never chained (AGENT_GUIDE.md → Git workflow):
-git add <each path of the release by name: the version file and what the bump changed, both names of a move — never -A, never commit -a>
-git diff --cached --stat    # the staged set IS the set that ships — anything you did not mean: stop and explain
-git commit -m "release: X.Y"
-git tag vX.Y
-git push
-git push --tags
-gh release create vX.Y --title "<PROJECT> X.Y — <Codename>" --notes-file <NOTES.md> <ARTIFACT(S) if any>
-```
-
-> 📛 **Release title — FIXED FORMAT (CANON):** `<PROJECT> X.Y — <Codename>` — the project name, the
-> `major.minor` version, an em dash `—`, then the Step-0 codename. Examples: `KAIF 1.2 — Anonymous KAIF`,
-> `KAIF 1.3 — Slim KAIF`, `KAIF 1.4 — Savvied KAIF`. On Step 0's legal UNNAMED outcome the title is the
-> neutral `<PROJECT> X.Y` — factual, no invented name. **Not** `vX.Y`, no guillemets, no quotes. Keep it
-> consistent with every prior release (check `gh release list`).
->
-> 📝 **Release notes — the DELTA, never a README copy (do NOT `--generate-notes`).** Notes answer ONE
-> question: *"what changed in THIS version, and should I upgrade?"* — strictly this version's delta;
-> anything that describes the product in general is LINKED to the README, never copied (field
-> incident: 34 KB of notes turned out to be a near-copy of the README; rewritten by the delta —
-> 12 KB, not one fact lost). The mechanical scope check before publishing: **a paragraph you could
-> paste into the README unchanged belongs in the README, not in the notes.**
-> **Different documents draw from different wells:** notes take their shape from THIS project's
-> PREVIOUS release notes (`gh release view <prev> --json body -q .body` — follow the house style);
-> the README takes its shape from the current README and the owner's other repo storefronts. Mirror
-> **every language the README ships in**, with in-page anchors/toggles. Structure per language: a
-> header line (release date · place), a one-paragraph "what this release is", the attached
-> artifacts, a **✨ What's new** section (the delta), an **⬆️ Upgrading** note when relevant, and a
-> LINK to the README for what the product is and how to start. Write the notes to a file and pass
-> `--notes-file`.
-
-## Step 6.5. The deploy checklist (when shipping replaces a RUNNING system)
-
-If this release includes deploying over a live server/container/service, walk five gates — each exists
-because skipping it took down a real prod:
-
-1. **Deploy mirror first.** Capture the ACTUAL configuration of the running prod BEFORE replacing it
-   (inspect/env/version) — prod often lives with settings no document remembers, and a blind redeploy
-   "by the docs" silently changes behavior (or points prod at a dev emulator). Every difference between
-   the old run and the new one must be a conscious, named decision.
-2. **Live smoke.** Start the new instance and read its first working cycle in the log with your eyes
-   (`TESTING_FRAMEWORK.md` → observation gates).
-3. **Artifact self-sufficiency.** The image/bundle starts in isolation, all modules present — an image
-   that lagged behind the code has downed prods with every test green.
-4. **Domain invariants.** Before the switch, write down the numbers that must not change (counts, sums,
-   sizes); after it, compare them.
-5. **Prod-run document.** After the deploy, update the repo's "production run" document — the single
-   source of truth for how prod is actually launched. A prod config living only inside a running
-   process is a mine the next session steps on.
-
-## Step 6.9. PUBLICATION GATE — open the rendered page and read the first screen WITH YOUR EYES
-
-Checking the SOURCE is not checking the PUBLICATION. Rendering rules belong to the foreign medium,
-and they differ: **a GitHub release body preserves single line breaks** (a 100-column wrap becomes
-ragged text), **a README joins them**, **a PDF re-flows to its own width**. Field case: a release
-page shipped with a conjunction hanging alone on a line and a sentence cut in half, while the
-source file had passed four green tools — the defect arrived as a screenshot from the owner.
-
-```bash
-gh release view vX.Y --web   # open the PUBLISHED page, not the notes file
-```
-Read the first screen: paragraphs intact, breaks where you intended them, image in place, links
-clickable. The mechanical half of the gate runs before publishing: the notes body file must have
-**no two non-empty lines in a row** outside code blocks, tables, HTML blocks and comments (a centred logo, an
-anchor before a heading and an HTML comment are structure, not wrapped prose).
-
-The rule is wider than releases and applies to any foreign medium — an issue, an email, a chat bot,
-a slide: learn its wrapping rule BEFORE writing, open the result AFTER shipping.
-
-## Step 7. Verify and report
-
-```bash
-gh release view vX.Y        # the release exists, artifacts attached
-git log --oneline -3        # the release commit + tag are visible
-```
-Report to the human: the version, the release link, what was attached. Done.
-
-## Notes
-- Releases bump minor/major; ordinary in-progress commits bump the build/patch.
-- If the push is rejected (non-fast-forward) — `git pull --rebase` and retry. On step 6 this is critical:
-  a tag may already exist locally — check `git tag` and `git tag -d vX.Y` before retrying.
-- NEVER force-push and never delete others' tags/releases. If something goes wrong during publish — stop
-  and show the human, don't "fix" it blindly.
-- Don't release in autonomous mode — only on the human's explicit request.
+Stop here. The original author owns the release process. The only allowed handoff is an explicitly requested pull request.

@@ -51,11 +51,7 @@ In Claude Code, after recording open checks in `STATUS.md`, run `node .kaif/hook
 
 Commit through the project's staging gate and push:
 
-`<Use your commit tool/flow. If you have one (e.g. tools/commit.mjs that bumps build, adds, commits,
-pushes), run it. Otherwise: git add each path you mean to ship by name — new, changed, deleted, and both names of a move
-(git status --short lists them; never -A) — check the staged set with git diff --cached --stat, then git commit -m "...", then git push —
-each its own tool call, never chained
-(AGENT_GUIDE.md → Git workflow).>`
+Read HOUSE_RULES.md. Stage only named files. Check `git diff --cached --stat` and the full diff. Keep KAIF on kaif/workspace. Push only to the authorized branch in origin. Never push to upstream, force-push or merge.
 
 If the build is known-broken, say so IN the commit message (`wip:` prefix) — an honest broken
 state beats a silently lost one. If a push is rejected (non-fast-forward) — `git pull --rebase`,
