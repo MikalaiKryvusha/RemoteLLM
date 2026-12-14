@@ -1,37 +1,50 @@
-# RemoteLLM
-
-<p align="center">
-  <a href="#russian"><kbd> 🇷🇺 Русский </kbd></a> &nbsp;
-  <a href="#english"><kbd> 🇬🇧 English </kbd></a>
-</p>
-
 <a name="russian"></a>
 
-**Это форк [JustTryingAI/RemoteLLM][upstream].** Я создал его, чтобы участвовать в развитии оригинального проекта.
+<p align="center"><img src="app/public/icon-192.png" width="80" height="80" alt=""></p>
+<h2 align="center">RemoteLLM</h2>
 
-### 1. Для чего нужен RemoteLLM
+<p align="center">
+  <a href="#english"><img src="docs/readme/english.webp" width="122" alt="English"></a>
+  &nbsp;
+  <a href="#russian"><img src="docs/readme/russian.webp" width="122" alt="Русский"></a>
+</p>
 
-**1.1.** RemoteLLM позволяет управлять ИИ-агентом с телефона. Вы выбираете проект, пишете задачу в чате, а агент выполняет её на ноутбуке в папке проекта.
+<p align="center">
+  <b>Claude Code и Codex CLI с телефона</b><br>
+  Форк <a href="https://github.com/JustTryingAI/RemoteLLM">JustTryingAI/RemoteLLM</a> для разработки и проверки изменений перед отправкой автору проекта.
+</p>
 
-**1.2.** Ответ появляется на экране телефона по мере того, как агент его пишет. Если агент запрашивает разрешение на выполнение команды или правку файла, вы можете разрешить действие или отказать. Работу агента можно остановить.
+<p align="center">
+  <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="20 открытых PR"></a>
+  <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
+</p>
+
+### 1. Как работает RemoteLLM
+
+**1.1.** На телефоне вы выбираете проект и описываете задачу в чате. Claude Code или Codex CLI выполняет задачу в папке проекта на вашем компьютере.
+
+**1.2.** Текст ответа появляется на экране телефона по мере того, как агент его пишет. Если агент запрашивает разрешение на выполнение команды или правку файла, вы можете разрешить действие или отказать. Работу агента можно остановить.
 
 ### 2. Как подключить телефон
 
-**2.1.** Установите на ноутбуке Node.js 20 или новее. Для работы с Claude Code [войдите в свою учётную запись][claude]. Для работы с Codex [настройте Codex CLI][codex].
+**2.1.** Установите на компьютере Node.js 20 или новее и [запустите сервер][server] (в Windows откройте `remotellm.cmd`). При первом запуске сервер создаст `server/config.json`.
 
-**2.2.** [Запустите сервер][server] (в Windows достаточно открыть `remotellm.cmd`). На ноутбуке откройте `http://127.0.0.1:8787` и введите токен из `server/config.json`.
+**2.2.** [Войдите в Claude Code][claude] или [настройте Codex CLI][codex]. На компьютере откройте `http://127.0.0.1:8787` и введите токен из `server/config.json`.
 
-**2.3.** Подключите ноутбук и телефон к одной сети Tailscale. На ноутбуке выполните `tailscale serve --bg 8787` (порт по умолчанию). В RemoteLLM откройте «Ещё → Подключить телефон → Показать QR-код». Отсканируйте код телефоном. Храните QR-код в тайне. Он содержит токен доступа.
+**2.3.** Подключите компьютер и телефон к одной сети Tailscale. На компьютере выполните `tailscale serve --bg 8787` (порт по умолчанию). В RemoteLLM откройте «Ещё → Подключить телефон → Показать QR-код». Отсканируйте код телефоном. Храните QR-код в тайне. Он содержит токен доступа.
 
 **2.4.** Откройте «Ещё → Настройки → Звуковые оповещения». Включите звук и выберите сигнал и громкость для каждого события Codex. Браузер запомнит настройки. В фоновом режиме звук может прерываться.
 
-### 3. Мой вклад в RemoteLLM
+<a name="pr-ru"></a>
 
-**3.1.** Я [Криник][krinik]. Пользуюсь этим форком и проверяю в нём свои доработки. Каждую из них предлагаю автору RemoteLLM отдельным пулл-реквестом (PR). Автор решает, какие изменения войдут в оригинальный проект.
+### 3. Оригинал и форк
 
-**3.2.** В ветке `develop` собраны мои доработки. Ветка `main` повторяет [оригинал][base]. Сравнение на 14 декабря 2026 года.
+**3.1.** Ветка `main` повторяет [оригинал][base]. Ветка `develop` объединяет доработки форка для повседневной работы и тестирования.
 
-✅ Есть · ➖ Нет · 💡 [Открыто 20 PR][pulls]
+**3.2.** Для каждой доработки открыт отдельный пулл-реквест (PR) в оригинальном проекте. Решение о включении изменений принимает автор RemoteLLM.
+
+✅ Есть · ➖ Нет · 💡 [Открыто 20 PR][pulls] на 14 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
@@ -53,12 +66,12 @@
 | Прокрутка длинного названия чата | ➖ | ✅ | 💡 [#17] |
 | Закрытие нижних панелей жестом вниз | ➖ | ✅ | 💡 [#18] |
 | «Выбрать всё» в Chrome в пределах одного сообщения | ➖ | ✅ | 💡 [#22] |
-| Жест «Назад» из просмотра картинки | Чат мог не появиться в предпросмотре | Чат сохраняется до открытия картинки | 💡 [#26] |
-| Индикатор связи с ноутбуком | Статичный | Пульсирующий | 💡 [#24] |
+| Предпросмотр жеста «Назад» при открытой картинке | Могла повториться картинка | Экран чата | 💡 [#26] |
+| Индикатор связи с компьютером | Статичный | Пульсирующий | 💡 [#24] |
 | Переключатель с анимацией и управлением с клавиатуры | ➖ | ✅ | 💡 [#25] |
 | Анимация выбора радиокнопки | ➖ | ✅ | 💡 [#27] |
 
-❤️ Спасибо [JustTryingAI][author], автору RemoteLLM, за возможность работать с проектами на ноутбуке прямо с телефона.
+❤️ Спасибо [JustTryingAI][author], автору RemoteLLM, за возможность с телефона работать с проектами на своём компьютере.
 
 [Лицензия MIT](LICENSE) · © 2026 JustTryingAI
 
@@ -66,36 +79,51 @@
 
 <a name="english"></a>
 
+<p align="center"><img src="app/public/icon-192.png" width="80" height="80" alt=""></p>
+<h2 align="center">RemoteLLM</h2>
+
 <p align="center">
-  <a href="#russian"><kbd> 🇷🇺 Русский </kbd></a> &nbsp;
-  <a href="#english"><kbd> 🇬🇧 English </kbd></a>
+  <a href="#english"><img src="docs/readme/english.webp" width="122" alt="English"></a>
+  &nbsp;
+  <a href="#russian"><img src="docs/readme/russian.webp" width="122" alt="Русский"></a>
 </p>
 
-**This is a fork of [JustTryingAI/RemoteLLM][upstream].** I created it to contribute to the original project.
+<p align="center">
+  <b>Claude Code and Codex CLI on your phone</b><br>
+  A fork of <a href="https://github.com/JustTryingAI/RemoteLLM">JustTryingAI/RemoteLLM</a> for developing and testing contributions to the original project.
+</p>
 
-### 1. What RemoteLLM does
+<p align="center">
+  <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="20 open PRs"></a>
+  <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
+</p>
 
-**1.1.** RemoteLLM lets you control an AI coding agent from your phone. Pick a project and describe a task in chat. The agent works in the project folder on your laptop.
+### 1. How RemoteLLM works
+
+**1.1.** Pick a project on your phone and describe a task in chat. The agent works in the project folder on your computer.
 
 **1.2.** You see the reply on your phone as the agent writes it. If the agent asks to run a command or edit a file, you can approve or deny the request. You can also stop the agent.
 
 ### 2. How to connect your phone
 
-**2.1.** Install Node.js 20 or later on your laptop. [Sign in to Claude Code][claude] or [set up Codex CLI][codex].
+**2.1.** Install Node.js 20 or later on your computer and [start the server][server] (on Windows, run `remotellm.cmd`). The server creates `server/config.json` on first launch.
 
-**2.2.** [Start the server][server] (on Windows, run `remotellm.cmd`). On your laptop, open `http://127.0.0.1:8787` and enter the token from `server/config.json`.
+**2.2.** [Sign in to Claude Code][claude] or [set up Codex CLI][codex]. On your computer, open `http://127.0.0.1:8787` and enter the token from `server/config.json`.
 
-**2.3.** Connect your laptop and phone to the same Tailscale network. On your laptop, run `tailscale serve --bg 8787` if you use the default port. In RemoteLLM, open “Ещё → Подключить телефон → Показать QR-код” (More → Connect phone → Show QR code). Scan the code with your phone. Keep it private because it contains your access token.
+**2.3.** Connect your computer and phone to the same Tailscale network. On your computer, run `tailscale serve --bg 8787` if you use the default port. In RemoteLLM, open “Ещё → Подключить телефон → Показать QR-код” (More → Connect phone → Show QR code). Scan the code with your phone. Keep it private because it contains your access token.
 
 **2.4.** To enable sound, open “Ещё → Настройки → Звуковые оповещения” (More → Settings → Sound alerts). Choose a sound and volume for each event. This browser remembers your settings. Your browser may pause playback in the background.
 
-### 3. My contributions to RemoteLLM
+<a name="pr-en"></a>
 
-**3.1.** I’m [Krinik][krinik]. I use this fork myself and test my changes here. I send each change to the author of RemoteLLM as a separate pull request (PR). The author decides which changes to merge.
+### 3. Upstream and fork
 
-**3.2.** The `develop` branch includes my changes. The `main` branch mirrors [upstream][base]. The comparison below is current as of December 14, 2026.
+**3.1.** The `main` branch mirrors [upstream][base]. The `develop` branch brings the fork’s changes together for daily use and testing.
 
-✅ Available · ➖ Unavailable · 💡 [20 open PRs][pulls]
+**3.2.** Each change has its own pull request (PR) in the original project. The author of RemoteLLM decides which changes to merge.
+
+✅ Available · ➖ Unavailable · 💡 [20 open PRs][pulls] as of December 14, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
@@ -117,19 +145,17 @@
 | Scrolling long chat titles | ➖ | ✅ | 💡 [#17] |
 | Swipe down to dismiss bottom sheets | ➖ | ✅ | 💡 [#18] |
 | “Select all” within one message in Chrome | ➖ | ✅ | 💡 [#22] |
-| Back gesture in the image viewer | Preview could miss the chat | Chat saved before the image opens | 💡 [#26] |
-| Laptop connection indicator | Static | Pulsing | 💡 [#24] |
+| Back gesture preview in the image viewer | Could repeat the image | Chat screen | 💡 [#26] |
+| Computer connection indicator | Static | Pulsing | 💡 [#24] |
 | Animated toggle with keyboard support | ➖ | ✅ | 💡 [#25] |
 | Animated radio buttons | ➖ | ✅ | 💡 [#27] |
 
-❤️ Thank you, [JustTryingAI][author], for building RemoteLLM so I can work on my projects from my phone.
+❤️ Thanks to [JustTryingAI][author] for creating RemoteLLM so you can use your phone to work on projects on your own computer.
 
 [MIT License](LICENSE) · © 2026 JustTryingAI
 
-[upstream]: https://github.com/JustTryingAI/RemoteLLM
 [base]: https://github.com/JustTryingAI/RemoteLLM/tree/b291a865dfda89bcf6962d4f1e5a9418b68456e9
 [author]: https://github.com/JustTryingAI
-[krinik]: https://github.com/MikalaiKryvusha
 [server]: server/README.md
 [claude]: server/README.md#вход-в-claude
 [codex]: server/README.md#codex-cli
