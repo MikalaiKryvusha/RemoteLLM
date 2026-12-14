@@ -47,7 +47,18 @@ async function request<T>(method: string, path: string, body?: unknown, tok = to
   return data as T;
 }
 
+export type ProjectHook = {
+  key: string; hash: string; title: string; event: string; command: string; matcher?: string;
+  enabled: boolean; trusted: boolean; source?: string; manifest?: Record<string, unknown>; description?: string;
+};
+
 export const api = {
+  toolSettings: () => request<{ codexImagePreviews: boolean }>('GET', '/api/settings/tools'),
+  setToolPreviews: (codexImagePreviews: boolean) =>
+    request<{ codexImagePreviews: boolean }>('PATCH', '/api/settings/tools', { codexImagePreviews }),
+  hooks: (id: string) => request<ProjectHook[]>('GET', `/api/chats/${id}/hooks`),
+  setHook: (id: string, hook: ProjectHook, enabled: boolean) =>
+    request<ProjectHook[]>('POST', `/api/chats/${id}/hooks`, { key: hook.key, hash: hook.hash, enabled, confirmed: enabled }),
   /** Проверить токен, не сохраняя его. */
   check: (tok: string) => request<Project[]>('GET', '/api/projects', undefined, tok),
   projects: () => request<Project[]>('GET', '/api/projects'),
@@ -59,7 +70,9 @@ export const api = {
     id: string,
     patch: Partial<{
       title: string;
+      confirmations: NonNullable<Chat['confirmations']>;
       permissionMode: PermissionMode;
+      messageMode: 'queue' | 'steer';
       /** '' — модель по умолчанию. */
       model: string;
       /** '' — усилие по умолчанию. */
@@ -69,13 +82,17 @@ export const api = {
     }>,
   ) => request<Chat>('PATCH', `/api/chats/${id}`, patch),
   entries: (id: string, after = 0) => request<StoredEntry[]>('GET', `/api/chats/${id}/entries?after=${after}`),
-  send: (id: string, text: string, images: ImageUpload[] = []) =>
-    request<{ ok: true }>('POST', `/api/chats/${id}/messages`, images.length ? { text, images } : { text }),
+  send: (id: string, text: string, images: ImageUpload[] = [], steerTarget?: string) =>
+    request<{ ok: true }>('POST', `/api/chats/${id}/messages`, { text, images: images.length ? images : undefined, steerTarget }),
   context: (id: string) => request<ContextUsage>('GET', `/api/chats/${id}/context`),
-  models: () => request<ModelInfo[]>('GET', '/api/models'),
+  models: (chatId?: string) => request<ModelInfo[]>('GET', chatId ? `/api/models?chatId=${encodeURIComponent(chatId)}` : '/api/models'),
   connectInfo: () => request<ConnectInfo>('GET', '/api/connect-info'),
   folders: () => request<FoldersInfo>('GET', '/api/folders'),
   agent: () => request<Agent>('GET', '/api/agent'),
+  enableFullAuto: (id: string, projectId: string, engineId: string, fullAccess: boolean) => {
+    const scope = fullAccess ? 'full-access' : 'full-auto';
+    return request<Chat>('POST', `/api/chats/${id}/${scope}`, { projectId, engineId, scope, confirmed: true });
+  },
   interrupt: (id: string) => request<{ interrupted: boolean }>('POST', `/api/chats/${id}/interrupt`),
   answer: (id: string, requestId: string, decision: 'allow' | 'deny', always = false, message?: string) =>
     request<{ ok: true }>('POST', `/api/chats/${id}/permissions/${requestId}`, { decision, always, message }),

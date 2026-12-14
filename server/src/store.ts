@@ -7,6 +7,13 @@ import type { ContextSummary, EffortLevel, PermissionMode } from './engine.js';
 export type ChatStatus = 'idle' | 'working' | 'waiting' | 'error';
 
 export type Chat = {
+  confirmations?: { double: boolean; scroll: boolean };
+  nextSettings?: {
+    mode?: { permissionMode: PermissionMode; fullAuto: boolean; fullAccess: boolean };
+    model?: string | null;
+    effort?: EffortLevel | null;
+  };
+  messageMode?: 'queue' | 'steer';
   id: string;
   projectId: string;
   /** Какой движок ведёт чат ('claude', 'codex'); нет — чат старый, его вёл Claude. */
@@ -17,6 +24,9 @@ export type Chat = {
   /** Сессия уже создана на диске (был хотя бы один ход) — тогда её продолжаем через resume. */
   started: boolean;
   permissionMode: PermissionMode;
+  fullAuto?: boolean;
+  /** Только после отдельного подтверждения. Старый fullAuto остаётся в песочнице. */
+  fullAccess?: boolean;
   /** Модель, на которой агент отвечает сейчас (по данным движка). */
   model?: string;
   /** Модель, которую ты выбрал (значение из списка моделей); нет — модель по умолчанию. */
@@ -42,7 +52,8 @@ export type Chat = {
 };
 
 export type Entry =
-  | { kind: 'user'; text: string; images?: string[] }
+  | { kind: 'hook'; runId: string; event: string; title: string; status: 'running' | 'completed' | 'failed' | 'blocked' | 'stopped'; durationMs?: number }
+  | { kind: 'user'; text: string; images?: string[]; delivery?: 'queue' | 'steer' }
   | { kind: 'assistant'; text: string }
   | { kind: 'tool_use'; toolUseId: string; name: string; summary: string }
   | { kind: 'tool_result'; toolUseId: string; isError: boolean; preview: string; images?: string[] }
@@ -63,7 +74,7 @@ export type Entry =
       /** Ход остановлен тобой («Стоп»), а не упал. */
       stopped?: boolean;
       subtype: string;
-      costUsd: number;
+      costUsd?: number;
       durationMs: number;
       numTurns: number;
       errors?: string[];
@@ -92,17 +103,29 @@ function plainText(md: string): string {
 }
 
 export class Store {
+  private readonly toolsFile: string;
+  private previews = true;
   private chats = new Map<string, Chat>();
+  // Все чаты проекта, включая архивные, сохраняются вместе в chats.json.
+  private readonly steerProjects = new Set<string>();
   private readonly chatsFile: string;
   private readonly entriesDir: string;
 
   constructor(dataDir: string, private readonly listeners: Listeners) {
+    this.toolsFile = path.join(dataDir, 'tool-settings.json');
+    if (existsSync(this.toolsFile)) this.previews = JSON.parse(readFileSync(this.toolsFile, 'utf8')).codexImagePreviews !== false;
     this.chatsFile = path.join(dataDir, 'chats.json');
     this.entriesDir = path.join(dataDir, 'entries');
     mkdirSync(this.entriesDir, { recursive: true });
     if (existsSync(this.chatsFile)) {
       const list = JSON.parse(readFileSync(this.chatsFile, 'utf8')) as Chat[];
-      for (const chat of list) this.chats.set(chat.id, chat);
+      // В старых данных выбор делался по чатам. При разногласиях оставляем очередь.
+      for (const chat of list) if (chat.messageMode === 'steer') this.steerProjects.add(chat.projectId);
+      for (const chat of list) if (chat.messageMode !== 'steer') this.steerProjects.delete(chat.projectId);
+      for (const chat of list) {
+        chat.messageMode = this.steerProjects.has(chat.projectId) ? 'steer' : 'queue';
+        this.chats.set(chat.id, chat);
+      }
     }
   }
 
@@ -111,9 +134,20 @@ export class Store {
     for (const chat of this.chats.values()) {
       if (chat.status === 'working' || chat.status === 'waiting') {
         this.append(chat.id, { kind: 'system', text: 'Сервер перезапустился, ход прерван. Можно написать снова.' });
-        this.update(chat.id, { status: 'idle' });
+        if (chat.nextSettings) this.append(chat.id, { kind: 'system', text: 'Изменения в очереди отменены при перезапуске.' });
+        this.update(chat.id, { status: 'idle', nextSettings: undefined });
       }
     }
+  }
+
+  toolSettings() { return { codexImagePreviews: this.previews }; }
+
+  setToolPreviews(enabled: boolean) {
+    const tmp = this.toolsFile + '.tmp';
+    writeFileSync(tmp, JSON.stringify({ codexImagePreviews: enabled }), 'utf8');
+    renameSync(tmp, this.toolsFile);
+    this.previews = enabled;
+    return this.toolSettings();
   }
 
   list(includeArchived: boolean): Chat[] {
@@ -124,6 +158,23 @@ export class Store {
 
   get(id: string): Chat | undefined {
     return this.chats.get(id);
+  }
+
+  setProjectMessageMode(projectId: string, mode: 'queue' | 'steer'): void {
+    const chats = [...this.chats.values()].filter(c => c.projectId === projectId);
+    if (!chats.length) return;
+    if (mode === 'steer') this.steerProjects.add(projectId);
+    else this.steerProjects.delete(projectId);
+    for (const chat of chats) chat.messageMode = mode;
+    this.persist();
+    for (const chat of chats) this.listeners.onChat(chat);
+  }
+
+  setConfirmations(projectId: string, value: NonNullable<Chat['confirmations']>): void {
+    const chats = [...this.chats.values()].filter(c => c.projectId === projectId);
+    for (const chat of chats) chat.confirmations = value;
+    this.persist();
+    for (const chat of chats) this.listeners.onChat(chat);
   }
 
   findBySession(sessionId: string): Chat | undefined {
@@ -143,6 +194,8 @@ export class Store {
     const chat: Chat = {
       id: randomUUID(),
       projectId: input.projectId,
+      confirmations: [...this.chats.values()].find(c => c.projectId === input.projectId)?.confirmations,
+      messageMode: this.steerProjects.has(input.projectId) ? 'steer' : 'queue',
       engine: input.engine,
       title: input.title,
       sessionId: input.sessionId ?? randomUUID(),

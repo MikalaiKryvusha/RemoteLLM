@@ -8,7 +8,7 @@ import { IMAGE_TYPES, sniffImage, type ImageFile, type ImageType, type Media } f
 import type { AgentInfo, OutgoingImage, Runtime } from './runtime.js';
 import { EFFORT_LEVELS, type EffortLevel, type PermissionMode } from './engine.js';
 import type { Chat, Store } from './store.js';
-import { refreshProjects } from './projects.js';
+import { engineCwd, refreshProjects } from './projects.js';
 import { tailscaleInfo } from './tailscale.js';
 
 const MAX_BODY = 1_000_000;
@@ -44,10 +44,13 @@ function parseImages(v: unknown): OutgoingImage[] {
   });
 }
 
-export type ChatView = Chat & { live: boolean; pendingPermissions: string[]; agent: AgentInfo };
+export type ChatView = Chat & ReturnType<Runtime['steering']> & { live: boolean; pendingPermissions: string[]; agent: AgentInfo };
 
 export function chatView(chat: Chat, runtime: Runtime): ChatView {
-  return { ...chat, live: runtime.isLive(chat.id), pendingPermissions: runtime.pendingFor(chat.id), agent: runtime.agentOf(chat) };
+  return {
+    ...chat, ...runtime.steering(chat), live: runtime.isLive(chat.id),
+    pendingPermissions: runtime.pendingFor(chat.id), agent: runtime.agentOf(chat),
+  };
 }
 
 /** Сравнение токена без утечки по времени. */
@@ -107,7 +110,39 @@ function reqString(v: unknown, field: string, max = 200): string {
 export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Media) {
   const view = (c: Chat) => chatView(c, runtime);
 
+  async function hooks(id: string, change?: { key: string; hash: string; enabled: boolean }) {
+    const chat = runtime.chat(id);
+    const engine = runtime.engine(runtime.agentOf(chat).id);
+    if (!engine.projectHooks) throw new HttpError(409, 'Движок не поддерживает управление хуками');
+    const project = runtime.project(chat.projectId);
+    const items = await engine.projectHooks(engineCwd(project, engine.id), change);
+    return items.map(h => ({ ...h, description: project.hookDescriptions?.[h.hash] }));
+  }
+
   const routes: Route[] = [
+    { method: 'GET', pattern: /^\/api\/settings\/tools$/, handler: () => store.toolSettings() },
+    {
+      method: 'PATCH', pattern: /^\/api\/settings\/tools$/,
+      handler: ({ body }) => {
+        const value = obj(body).codexImagePreviews;
+        if (typeof value !== 'boolean') throw new HttpError(400, 'codexImagePreviews: boolean');
+        return runtime.setToolPreviews(value);
+      },
+    },
+    { method: 'GET', pattern: /^\/api\/chats\/([\w-]+)\/hooks$/, handler: ({ params }) => hooks(params[0]) },
+    {
+      method: 'POST',
+      pattern: /^\/api\/chats\/([\w-]+)\/hooks$/,
+      handler: ({ params, body }) => {
+        const b = obj(body);
+        if (typeof b.enabled !== 'boolean' || (b.enabled && b.confirmed !== true)) {
+          throw new HttpError(400, 'Подтвердите доверие к команде');
+        }
+        return hooks(params[0], {
+          key: reqString(b.key, 'key', 4096), hash: reqString(b.hash, 'hash'), enabled: b.enabled,
+        });
+      },
+    },
     {
       method: 'GET',
       pattern: /^\/api\/projects$/,
@@ -166,7 +201,21 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
       handler: async ({ params, body }) => {
         const id = params[0];
         const b = obj(body);
-        runtime.chat(id);
+        const chat = runtime.chat(id);
+        if (b.messageMode !== undefined) {
+          if (b.messageMode !== 'queue' && b.messageMode !== 'steer') throw new HttpError(400, 'messageMode: queue или steer');
+          if (b.messageMode === 'steer' && !runtime.steering(chat).canSteer) {
+            throw new HttpError(409, 'Движок не поддерживает уточнения');
+          }
+          store.setProjectMessageMode(chat.projectId, b.messageMode);
+        }
+        if (b.confirmations !== undefined) {
+          const prefs = obj(b.confirmations);
+          if (typeof prefs.double !== 'boolean' || typeof prefs.scroll !== 'boolean') {
+            throw new HttpError(400, 'Укажите оба параметра подтверждения команд');
+          }
+          store.setConfirmations(runtime.chat(id).projectId, { double: prefs.double, scroll: prefs.scroll });
+        }
         const title = optString(b.title, 'title');
         if (title !== undefined) store.update(id, { title: title.trim() || 'Без названия' });
         if (b.permissionMode !== undefined) {
@@ -201,7 +250,8 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
         const b = obj(body);
         const images = parseImages(b.images);
         const text = images.length ? (optString(b.text, 'text', MAX_TEXT) ?? '') : reqString(b.text, 'text', MAX_TEXT);
-        await runtime.send(params[0], text, images);
+        const target = b.steerTarget === undefined ? undefined : reqString(b.steerTarget, 'steerTarget');
+        await runtime.send(params[0], text, images, target);
         return { ok: true };
       },
     },
@@ -224,12 +274,23 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
     {
       method: 'GET',
       pattern: /^\/api\/models$/,
-      handler: () => runtime.models(),
+      handler: ({ url }) => runtime.models(url.searchParams.get('chatId') ?? undefined),
     },
     {
       method: 'GET',
       pattern: /^\/api\/connect-info$/,
       handler: async () => ({ tailscale: await tailscaleInfo(cfg.port) }),
+    },
+    {
+      method: 'POST',
+      pattern: /^\/api\/chats\/([\w-]+)\/(full-auto|full-access)$/,
+      handler: ({ params, body }) => {
+        const b = obj(body);
+        if (b.confirmed !== true) throw new HttpError(400, 'Подтвердите включение режима «Авто»');
+        const fullAccess = params[1] === 'full-access';
+        if (fullAccess && b.scope !== 'full-access') throw new HttpError(400, 'Подтвердите полный доступ к файлам и сети');
+        return view(runtime.enableFullAuto(params[0], reqString(b.projectId, 'projectId'), reqString(b.engineId, 'engineId'), fullAccess));
+      },
     },
     {
       method: 'POST',

@@ -1,12 +1,15 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ConnState } from '../api';
 import { go, type Route } from '../router';
-import type { ChatStatus, PermissionMode } from '../types';
+import type { Agent, ChatStatus, PermissionMode } from '../types';
 
 // --- Иконки (inline SVG, без внешних ресурсов) ---------------------------------
 
 const PATHS: Record<string, string> = {
+  hook: 'M17.5 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M15 7.5V16a5 5 0 0 1-10 0v-4l3.5 3.5',
+  bell: 'M6 10a6 6 0 0 1 12 0c0 5 2 5 2 7H4c0-2 2-2 2-7M10 20q2 3 4 0M12 2v2',
+  speaker: 'M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M19 6q6 6 0 12',
   back: 'M15 18l-6-6 6-6',
   plus: 'M12 5v14M5 12h14',
   send: 'M5 12h13M13 6l6 6-6 6',
@@ -59,12 +62,15 @@ export function Icon({ name, size = 20 }: { name: keyof typeof PATHS | string; s
       stroke-linejoin="round"
       aria-hidden="true"
     >
-      <path d={PATHS[name] ?? PATHS.tool} />
+      <path d={PATHS[name] ?? PATHS.tool} transform={name === 'hook' ? 'rotate(-20 12 12) translate(24 0) scale(-1 1)' : undefined} />
     </svg>
   );
 }
 
 export function toolIcon(name: string): string {
+  if (name === 'Hook') return 'hook';
+  if (name === 'ImageView') return 'eye';
+  if (name === 'ImageGeneration') return 'image';
   if (name === 'Bash' || name === 'PowerShell') return 'terminal';
   if (name === 'Read' || name === 'NotebookRead') return 'file';
   if (name === 'Edit' || name === 'Write' || name === 'NotebookEdit' || name === 'MultiEdit') return 'edit';
@@ -193,7 +199,7 @@ export const MODES: { id: PermissionMode; title: string; hint: string; chip: str
   { id: 'dontAsk', title: 'Только разрешённое заранее', hint: 'Не спрашивать. Всё, что не разрешено заранее, запрещается.', chip: 'Без запросов' },
 ];
 
-export const modeInfo = (mode: PermissionMode) => MODES.find((m) => m.id === mode) ?? MODES[1];
+export const modeInfo = (mode: PermissionMode, agent?: Agent) => (agent?.modes ?? MODES).find((m) => m.id === mode) ?? MODES[1];
 
 // --- Нижний лист ----------------------------------------------------------------
 
@@ -201,6 +207,13 @@ export const modeInfo = (mode: PermissionMode) => MODES.find((m) => m.id === mod
 // в истории есть одна запись-«лист». Лист, сменивший другой (меню → режим), её переиспользует.
 let openSheets = 0;
 let sheetEntry = false;
+
+/** Сохранить экран чата для системного жеста «Назад» до отрисовки просмотра. */
+export function reserveBackEntry() {
+  if (sheetEntry) return;
+  history.pushState({ inApp: true, sheet: true }, '');
+  sheetEntry = true;
+}
 
 /** Переход на другой экран прямо из листа: запись-«лист» заменяется новым экраном. */
 export function navigateFromSheet(route: Route): void {
@@ -212,14 +225,11 @@ export function navigateFromSheet(route: Route): void {
 export function useBackClose(onClose: () => void): () => void {
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
     window.addEventListener('keydown', onKey);
     openSheets++;
-    if (!sheetEntry) {
-      history.pushState({ inApp: true, sheet: true }, '');
-      sheetEntry = true;
-    }
+    reserveBackEntry();
     const onPop = () => {
       sheetEntry = false;
       closeRef.current();
@@ -240,17 +250,70 @@ export function useBackClose(onClose: () => void): () => void {
   return () => closeRef.current();
 }
 
+// Решение зависит от конечного смещения, даже если палец уже пересекал порог.
+const DISMISS_FRACTION = 0.30;
+
+/** Убираем лист после анимации, в том числе при «Применить» и «Отмена». */
+export function dismissSheet(done: () => void) {
+  const sheet = document.querySelector<HTMLElement>('.sheet-backdrop > .sheet');
+  if (!sheet || !sheet.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+  if (sheet.dataset.closing) return;
+  sheet.dataset.closing = 'true';
+  const timing = { duration: 190, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' } as const;
+  const from = getComputedStyle(sheet).transform;
+  const exit = sheet.animate([{ transform: from }, { transform: 'translateY(100%)' }], timing);
+  const backdrop = sheet.parentElement!;
+  backdrop.animate([{ opacity: getComputedStyle(backdrop).opacity }, { opacity: 0 }], timing);
+  exit.onfinish = () => { if (sheet.isConnected) done(); };
+}
+
 export function Sheet(props: { title: string; onClose: () => void; children: ComponentChildren }) {
   const close = useBackClose(props.onClose);
+  const panel = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; start: number; height: number } | null>(null);
+
+  function begin(e: PointerEvent) {
+    const sheet = panel.current!;
+    if (!e.isPrimary || e.button !== 0 || drag.current || sheet.dataset.closing ||
+        (e.target as Element).closest('button')) return;
+    const transform = getComputedStyle(sheet).transform;
+    const offset = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+    drag.current = { id: e.pointerId, start: e.clientY - offset, height: sheet.offsetHeight };
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    sheet.style.animation = 'none';
+    sheet.dataset.dragging = 'true';
+    move(e);
+  }
+
+  function move(e: PointerEvent) {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dy = Math.max(0, e.clientY - d.start);
+    panel.current!.style.transform = `translateY(${dy}px)`;
+  }
+
+  function finish(e: PointerEvent) {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    const sheet = panel.current!;
+    delete sheet.dataset.dragging;
+    if (e.type === 'pointerup' && e.clientY - d.start > d.height * DISMISS_FRACTION) close();
+    else sheet.style.transform = '';
+  }
+
   return (
     <div class="sheet-backdrop" onClick={close}>
-      <div class="sheet" role="dialog" aria-modal="true" aria-label={props.title} onClick={(e) => e.stopPropagation()}>
-        <div class="sheet__grip" aria-hidden="true" />
-        <div class="sheet__head">
-          <h2 class="sheet__title">{props.title}</h2>
-          <button type="button" class="btn btn--ghost btn--small" onClick={close}>
-            Закрыть
-          </button>
+      <div ref={panel} class="sheet" role="dialog" aria-modal="true" aria-label={props.title} onClick={(e) => e.stopPropagation()}>
+        <div class="sheet__handle" onPointerDown={begin} onPointerMove={move}
+          onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}>
+          <div class="sheet__grip" aria-hidden="true" />
+          <div class="sheet__head">
+            <h2 class="sheet__title">{props.title}</h2>
+            <button type="button" class="btn btn--ghost btn--small" onClick={close}>
+              Закрыть
+            </button>
+          </div>
         </div>
         <div class="sheet__body">{props.children}</div>
       </div>
@@ -258,7 +321,14 @@ export function Sheet(props: { title: string; onClose: () => void; children: Com
   );
 }
 
+export const AUTO_MODES = {
+  project: { title: 'Авто в проекте', hint: 'Команды и правки в песочнице проекта без запросов. Без доступа к сети.' },
+  full: { title: 'Авто', hint: 'Полный доступ к компьютеру и сети без подтверждения команд.' },
+};
+
 export function ModeSheet(props: {
+  auto?: { project: string; enabled: boolean; full?: boolean; working?: boolean; enable: (full: boolean) => Promise<void> };
+  agent?: Agent;
   value: PermissionMode;
   pending: boolean;
   offline: boolean;
@@ -266,23 +336,47 @@ export function ModeSheet(props: {
   onClose: () => void;
 }) {
   const [picked, setPicked] = useState(props.value);
+  const initial = props.auto?.enabled ? (props.auto.full ? 'full' : 'project') : undefined;
+  const [automatic, setAutomatic] = useState<keyof typeof AUTO_MODES | undefined>(initial);
+  const switching = automatic !== initial;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   async function apply() {
-    if (picked === props.value) return props.onClose();
+    if (!switching && picked === props.value) return props.onClose();
     setBusy(true);
     setError('');
     try {
-      await props.onApply(picked);
+      if (automatic && props.auto) await props.auto.enable(automatic === 'full');
+      else await props.onApply(picked);
       props.onClose();
-    } catch {
-      setError('Не удалось сменить режим. Попробуйте ещё раз');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось сменить режим. Попробуйте ещё раз');
       setBusy(false);
     }
   }
   return (
     <Sheet title="Режим разрешений" onClose={props.onClose}>
-      <ModePicker value={picked} onPick={setPicked} />
+      <ModePicker modes={props.agent?.modes} value={automatic ? undefined : picked}
+        onPick={m => { setAutomatic(undefined); setPicked(m); }}>
+        {props.auto && (['project', 'full'] as const).map(scope => scope === 'full' && !props.agent?.canFullAccess ? null : (
+          <button key={scope} type="button" class={automatic === scope ? 'choice choice--on' : 'choice'}
+            role="radio" aria-checked={automatic === scope} onClick={() => setAutomatic(scope)}>
+            <span class="choice__radio" aria-hidden="true" />
+            <span class="choice__body">
+              <span class="choice__title">{AUTO_MODES[scope].title}</span>
+              <span class="choice__hint">{AUTO_MODES[scope].hint}</span>
+            </span>
+          </button>
+        ))}
+      </ModePicker>
+      {automatic && props.auto && (
+        <p class="sheet__note">
+          Проект «{props.auto.project}». {automatic === 'full'
+            ? 'Агент сможет читать, изменять и удалять файлы за пределами проекта и отправлять данные через интернет с правами пользователя сервера.'
+            : 'Агент может удалить файлы проекта или перезаписать изменения.'} Режим сохранится только в этом чате.
+        </p>
+      )}
+      {props.auto?.working && <p class="sheet__note">Режим изменится после текущего хода. Уже запущенные команды сохранят прежние права.</p>}
       {props.pending && <p class="sheet__note">Текущий запрос останется открытым.</p>}
       {error && (
         <p class="form-error" role="alert">
@@ -294,17 +388,18 @@ export function ModeSheet(props: {
           Отмена
         </button>
         <button type="button" class="btn btn--primary" onClick={apply} disabled={busy || props.offline}>
-          {busy ? 'Применяю…' : 'Применить'}
+          {busy ? 'Применяю…' : switching && automatic === 'full' ? 'Дать полный доступ' :
+            props.auto?.working ? 'В очередь' : automatic && switching ? 'Включить' : 'Применить'}
         </button>
       </div>
     </Sheet>
   );
 }
 
-export function ModePicker(props: { value: PermissionMode; onPick: (m: PermissionMode) => void; defaultMode?: PermissionMode }) {
+export function ModePicker(props: { modes?: Agent['modes']; children?: ComponentChildren; value?: PermissionMode; onPick: (m: PermissionMode) => void; defaultMode?: PermissionMode }) {
   return (
     <div class="choice-list" role="radiogroup" aria-label="Режим разрешений">
-      {MODES.map((m) => (
+      {(props.modes ?? MODES).map((m) => (
         <button
           type="button"
           role="radio"
@@ -320,6 +415,7 @@ export function ModePicker(props: { value: PermissionMode; onPick: (m: Permissio
           </span>
         </button>
       ))}
+      {props.children}
     </div>
   );
 }

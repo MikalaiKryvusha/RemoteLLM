@@ -6,15 +6,34 @@ export type ChatStatus = 'idle' | 'working' | 'waiting' | 'error';
 export type Project = { id: string; name: string; path: string };
 
 /** Агент (движок на ноутбуке): name — для фраз («Claude работает…»), product — продукт («Claude Code»). */
-export type Agent = { id: string; name: string; product: string };
+export type Agent = {
+  id: string; name: string; product: string; canFullAuto?: boolean;
+  canFullAccess?: boolean;
+  modes?: { id: PermissionMode; title: string; hint: string }[];
+  defaultMode?: PermissionMode;
+  canImport?: boolean;
+  canDenyWithMessage?: boolean;
+  canShowContext?: boolean;
+};
 
 export type Chat = {
+  confirmations?: { double: boolean; scroll: boolean };
+  nextSettings?: {
+    mode?: { permissionMode: PermissionMode; fullAuto: boolean; fullAccess: boolean };
+    model?: string | null;
+    effort?: EffortLevel | null;
+  };
+  messageMode?: 'queue' | 'steer';
+  canSteer?: boolean;
+  steerTarget?: string;
   id: string;
   projectId: string;
   title: string;
   sessionId: string;
   started: boolean;
   permissionMode: PermissionMode;
+  fullAuto?: boolean;
+  fullAccess?: boolean;
   /** Модель, на которой агент отвечает сейчас. */
   model?: string;
   /** Модель, которую выбрал ты (значение из списка); нет — по умолчанию. */
@@ -40,7 +59,10 @@ export type Chat = {
 
 export type EffortLevel = 'low' | 'medium' | 'high' | 'xhigh' | 'max';
 
-export type ContextSummary = { percentage: number; totalTokens: number; maxTokens: number; at: string };
+export type ContextSummary = {
+  percentage: number; totalTokens: number; maxTokens: number; at: string;
+  model?: string; effort?: string; modelWindow?: number; compactAt?: number;
+};
 
 export type ModelInfo = {
   value: string;
@@ -76,7 +98,8 @@ export type ConnectInfo = {
 export type ImageUpload = { mediaType: 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif'; data: string };
 
 export type Entry =
-  | { kind: 'user'; text: string; images?: string[] }
+  | { kind: 'hook'; runId: string; event: string; title: string; status: 'running' | 'completed' | 'failed' | 'blocked' | 'stopped'; durationMs?: number }
+  | { kind: 'user'; text: string; images?: string[]; delivery?: 'queue' | 'steer' }
   | { kind: 'assistant'; text: string }
   | { kind: 'tool_use'; toolUseId: string; name: string; summary: string }
   | { kind: 'tool_result'; toolUseId: string; isError: boolean; preview: string; images?: string[] }
@@ -96,7 +119,7 @@ export type Entry =
       /** Ход остановлен тобой («Стоп»), а не упал. */
       stopped?: boolean;
       subtype: string;
-      costUsd: number;
+      costUsd?: number;
       durationMs: number;
       numTurns: number;
       errors?: string[];
@@ -109,6 +132,7 @@ export type StoredEntry = Entry & { seq: number; at: string };
 export type SessionInfo = { sessionId: string; title: string; lastModified: number; chatId: string | null };
 
 export type ServerEvent =
+  | { type: 'toolSettings'; codexImagePreviews: boolean }
   | { type: 'hello'; serverTime: string }
   | { type: 'chat'; chat: Chat }
   | { type: 'entry'; chatId: string; entry: StoredEntry }

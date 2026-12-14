@@ -5,7 +5,14 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PERMISSION_MODES, type PermissionMode } from './engine.js';
 
-export type Project = { id: string; name: string; path: string };
+export type Project = {
+  id: string;
+  name: string;
+  path: string;
+  /** Описания команд, привязанные к проверенной версии хука. */
+  hookDescriptions?: Record<string, string>;
+  windowsDriveCase?: Record<string, 'lower' | 'upper'>;
+};
 
 export type Config = {
   /** Адрес, на котором слушает сервер. По умолчанию только этот компьютер. */
@@ -25,7 +32,7 @@ export type Config = {
    * агента на ноутбуке (кроме служебных worktree). Пустой список — только projects.
    */
   autoProjectRoots: string[];
-  /** Движок новых чатов: 'claude' (см. engines/index.ts). Старые чаты остаются на своём. */
+  /** Движок новых чатов: 'claude' или 'codex' (см. engines/index.ts). Старые чаты остаются на своём. */
   engine: string;
   defaultPermissionMode: PermissionMode;
   /** Через сколько минут простоя закрывать процесс агента у чата (история остаётся). */
@@ -76,6 +83,7 @@ export function loadConfig(file = CONFIG_FILE): Config {
   const raw: Partial<Config> = exists ? JSON.parse(readFileSync(file, 'utf8')) : {};
   const cfg: Config = { ...DEFAULTS, token: '', configuredProjects: [], ...raw };
 
+  if (cfg.engine === 'codex' && raw.defaultPermissionMode === undefined) cfg.defaultPermissionMode = 'default';
   let changed = !exists;
   if (typeof cfg.token !== 'string' || cfg.token.length < 32) {
     cfg.token = randomBytes(32).toString('base64url');
