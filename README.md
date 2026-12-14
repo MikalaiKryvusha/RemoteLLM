@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <b>Claude Code и Codex CLI с телефона</b><br>
+  <b>Вайбкодинг в браузере с Codex CLI и Claude Code</b><br>
   Форк <a href="https://github.com/JustTryingAI/RemoteLLM">JustTryingAI/RemoteLLM</a> для разработки и проверки изменений перед отправкой автору проекта.
 </p>
 
@@ -20,21 +20,31 @@
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
-### 1. Как работает RemoteLLM
+### 1. Что даёт RemoteLLM
 
-**1.1.** На телефоне вы выбираете проект и описываете задачу в чате. Claude Code или Codex CLI выполняет задачу в папке проекта на вашем компьютере.
+**1.1.** **Вайбкодинг в браузере.** RemoteLLM — кроссплатформенная система для разработки ПО с ИИ-агентами. Открыть проект можно хоть с телефона, хоть с другого компьютера, хоть с холодильника. Достаточно совместимого браузера и доступа к серверу.
 
-**1.2.** Текст ответа появляется на экране телефона по мере того, как агент его пишет. Если агент запрашивает разрешение на выполнение команды или правку файла, вы можете разрешить действие или отказать. Работу агента можно остановить.
+**1.2.** **Работа на своём компьютере.** Ваш личный компьютер служит сервером для сайта RemoteLLM. На нём агент правит файлы проекта, выполняет команды и запускает тесты. На устройстве, с которого вы открыли сайт, устанавливать среду разработки не нужно.
 
-### 2. Как подключить телефон
+**1.3.** **Два провайдера ИИ.** Форк поддерживает флагманские инструменты **Codex CLI от OpenAI** и **Claude Code от Anthropic**. В [настройках сервера][engines] можно выбрать агента для новых чатов. В уже созданных чатах сохранится прежний агент.
 
-**2.1.** Установите на компьютере Node.js 20 или новее и [запустите сервер][server] (в Windows откройте `remotellm.cmd`). При первом запуске сервер создаст `server/config.json`.
+**1.4.** **Управление из чата.** Вы описываете задачу, следите за ответом по мере его появления и можете остановить работу. Когда агент запрашивает разрешение на команду или правку файла, решение можно принять прямо в браузере.
+
+**1.5.** **Удобство в повседневной работе (QoL).** В чате Codex можно уточнить задачу на ходу, увидеть, сколько контекста осталось, и настроить звуковые оповещения. Например, сигнал о запросе разрешения позволяет отвлечься от экрана, пока агент работает.
+
+**1.6.** **Открытый исходный код.** Проект доступен по [лицензии MIT](LICENSE). Два активных участника проекта, автор RemoteLLM и автор форка, сами разрабатывают ПО с помощью вайбкодинга. Форк объединяет полезные для них возможности, которые, по их опыту, редко встречаются вместе.
+
+### 2. Как подключиться
+
+**2.1.** Установите на основном компьютере Node.js 20 или новее и [запустите сервер][server] (в Windows откройте `remotellm.cmd`). При первом запуске сервер создаст `server/config.json`.
 
 **2.2.** [Войдите в Claude Code][claude] или [настройте Codex CLI][codex]. На компьютере откройте `http://127.0.0.1:8787` и введите токен из `server/config.json`.
 
-**2.3.** Подключите компьютер и телефон к одной сети Tailscale. На компьютере выполните `tailscale serve --bg 8787` (порт по умолчанию). В RemoteLLM откройте «Ещё → Подключить телефон → Показать QR-код». Отсканируйте код телефоном. Храните QR-код в тайне. Он содержит токен доступа.
+**2.3.** Для доступа с другого устройства подключите оба устройства к одной сети Tailscale. На основном компьютере выполните `tailscale serve --bg 8787` (порт по умолчанию). В браузере второго устройства откройте адрес, который покажет Tailscale, и введите токен.
 
-**2.4.** Откройте «Ещё → Настройки → Звуковые оповещения». Включите звук и выберите сигнал и громкость для каждого события Codex. Браузер запомнит настройки. В фоновом режиме звук может прерываться.
+**2.4.** На телефоне можно войти по QR-коду без ручного ввода токена. На основном компьютере откройте «Ещё → Подключить телефон → Показать QR-код» и отсканируйте код телефоном. Храните QR-код в тайне. Он содержит токен доступа.
+
+**2.5.** Откройте «Ещё → Настройки → Звуковые оповещения». Включите звук и выберите сигнал и громкость для каждого события Codex. Браузер запомнит настройки. В фоновом режиме звук может прерываться.
 
 <a name="pr-ru"></a>
 
@@ -89,7 +99,7 @@
 </p>
 
 <p align="center">
-  <b>Claude Code and Codex CLI on your phone</b><br>
+  <b>Vibe coding in your browser with Codex CLI and Claude Code</b><br>
   A fork of <a href="https://github.com/JustTryingAI/RemoteLLM">JustTryingAI/RemoteLLM</a> for developing and testing contributions to the original project.
 </p>
 
@@ -99,21 +109,31 @@
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
 
-### 1. How RemoteLLM works
+### 1. What RemoteLLM offers
 
-**1.1.** Pick a project on your phone and describe a task in chat. The agent works in the project folder on your computer.
+**1.1.** **Vibe coding in your browser.** RemoteLLM is a cross-platform system for developing software with AI agents. Open a project from a phone, another computer or even a fridge. All you need is a compatible browser and access to the server.
 
-**1.2.** You see the reply on your phone as the agent writes it. If the agent asks to run a command or edit a file, you can approve or deny the request. You can also stop the agent.
+**1.2.** **Your own computer hosts the site.** The agent edits project files, runs commands and tests the code on that same computer. You can connect from another device without installing development tools on it.
 
-### 2. How to connect your phone
+**1.3.** **Two AI providers.** The fork supports two flagship coding tools, **OpenAI’s Codex CLI** and **Anthropic’s Claude Code**. Choose the agent for new chats in the [server settings][engines]. Existing chats keep their original agent.
 
-**2.1.** Install Node.js 20 or later on your computer and [start the server][server] (on Windows, run `remotellm.cmd`). The server creates `server/config.json` on first launch.
+**1.4.** **Control from chat.** Describe a task, watch the response appear and stop the agent at any time. When the agent asks to run a command or edit a file, you can approve or deny the request in your browser.
+
+**1.5.** **Quality-of-life features.** In a Codex chat, you can steer a task in progress, see how much context is left and customize sound alerts. An approval alert lets you step away from the screen while the agent works.
+
+**1.6.** **Open source.** RemoteLLM is available under the [MIT License](LICENSE). The project’s two active contributors, the original author and the fork maintainer, both use vibe coding to develop software. The fork brings together features they rarely find in a single tool.
+
+### 2. How to connect
+
+**2.1.** Install Node.js 20 or later on your main computer and [start the server][server] (on Windows, run `remotellm.cmd`). The server creates `server/config.json` on first launch.
 
 **2.2.** [Sign in to Claude Code][claude] or [set up Codex CLI][codex]. On your computer, open `http://127.0.0.1:8787` and enter the token from `server/config.json`.
 
-**2.3.** Connect your computer and phone to the same Tailscale network. On your computer, run `tailscale serve --bg 8787` if you use the default port. In RemoteLLM, open “Ещё → Подключить телефон → Показать QR-код” (More → Connect phone → Show QR code). Scan the code with your phone. Keep it private because it contains your access token.
+**2.3.** To connect from another device, join both devices to the same Tailscale network. On your main computer, run `tailscale serve --bg 8787` if you use the default port. Open the address shown by Tailscale in the other device’s browser and enter the token.
 
-**2.4.** To enable sound, open “Ещё → Настройки → Звуковые оповещения” (More → Settings → Sound alerts). Choose a sound and volume for each event. This browser remembers your settings. Your browser may pause playback in the background.
+**2.4.** To sign in on your phone without typing the token, open “Ещё → Подключить телефон → Показать QR-код” (More → Connect phone → Show QR code) on your main computer. Scan the code with your phone. Keep it private because it contains your access token.
+
+**2.5.** To enable sound, open “Ещё → Настройки → Звуковые оповещения” (More → Settings → Sound alerts). Turn on sound and choose a tone and volume for each Codex event. Your browser remembers these settings. Your browser may pause playback in the background.
 
 <a name="pr-en"></a>
 
@@ -157,6 +177,7 @@
 [base]: https://github.com/JustTryingAI/RemoteLLM/tree/b291a865dfda89bcf6962d4f1e5a9418b68456e9
 [author]: https://github.com/JustTryingAI
 [server]: server/README.md
+[engines]: server/README.md#configjson
 [claude]: server/README.md#вход-в-claude
 [codex]: server/README.md#codex-cli
 [pulls]: https://github.com/JustTryingAI/RemoteLLM/pulls?q=is%3Apr+is%3Aopen+author%3AMikalaiKryvusha
