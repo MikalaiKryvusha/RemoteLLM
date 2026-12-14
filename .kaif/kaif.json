@@ -1,0 +1,20 @@
+{
+  "framework": "KAIF",
+  "version": "2.11",
+  "released": "2026-12-10",
+  "origin": "https://github.com/MikalaiKryvusha/KAIF",
+  "tracking": "origin",
+  "sphere": "programming",
+  "agents": [
+    "claude-code",
+    "codex",
+    "kimi-code",
+    "grok-build",
+    "cline",
+    "zoo-code"
+  ],
+  "language": "ru",
+  "canonArtifacts": [],
+  "build": "e2c286748a1f",
+  "projectName": "RemoteLLM"
+}
