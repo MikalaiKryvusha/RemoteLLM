@@ -5,12 +5,16 @@ import { cost } from '../format';
 import { back } from '../router';
 import { actions, reconnect, useAgent, useApp } from '../store';
 import type { Chat, ModelInfo } from '../types';
-import { AUTO_MODES, Avatar, Empty, Icon, IconButton, modeInfo, ModeSheet, navigateFromSheet, OfflineBanner, Sheet, StatusBadge } from './common';
+import { AUTO_MODES, Avatar, Empty, Icon, IconButton, modeInfo, ModeSheet, navigateFromSheet, OfflineBanner, Sheet, StatusBadge, dismissSheet } from './common';
 import { CONTINUE_TEXT, Feed } from './Feed';
 import { AttachButton, AttachmentStrip } from './Images';
 import { ContextSheet, ModelSheet, modelLabel } from './ModelContext';
+import { ContextDial } from './ContextDial';
+import { ChatTitle } from './ChatTitle';
 import { rememberMode, rememberModel } from './NewChatScreen';
 import { PermissionCard } from './Permission';
+import { ProjectHooks } from './ProjectHooks';
+import { CommandSettings } from './CommandSettings';
 
 const NEAR_BOTTOM_PX = 80;
 const draftKey = (id: string) => `remotellm.draft.${id}`;
@@ -28,12 +32,33 @@ function ChatMenu({
   onContext: () => void;
   onClose: () => void;
 }) {
-  const [view, setView] = useState<'menu' | 'rename' | 'about'>('menu');
+  const [view, setView] = useState<'menu' | 'rename' | 'about' | 'delivery' | 'hooks' | 'commands'>('menu');
+  const project = useApp(s => s.projects.find(p => p.id === chat.projectId)?.name ?? chat.projectId);
   const [models, setModels] = useState<ModelInfo[]>();
   useEffect(() => void actions.models(chat).then(setModels, () => undefined), []);
   const [title, setTitle] = useState(chat.title);
   const [error, setError] = useState('');
   const busy = chat.status === 'working' || chat.status === 'waiting';
+
+  const [savingMode, setSavingMode] = useState(false);
+  const online = useApp(s => s.conn === 'online');
+  const mode = chat.messageMode ?? 'queue';
+
+  const [picked, setPicked] = useState(mode);
+
+  async function chooseMode() {
+    if (picked === mode) return onClose();
+    setSavingMode(true);
+    setError('');
+    try {
+      await actions.setMessageMode(chat.id, picked);
+      onClose();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Не удалось сохранить режим');
+    } finally {
+      setSavingMode(false);
+    }
+  }
 
   async function rename(e: Event) {
     e.preventDefault();
@@ -45,6 +70,36 @@ function ChatMenu({
       setError(err instanceof Error ? err.message : String(err));
     }
   }
+
+  if (view === 'hooks') return <ProjectHooks id={chat.id} project={project} onClose={onClose} />;
+  if (view === 'commands') return <CommandSettings chat={chat} onClose={onClose} />;
+  if (view === 'delivery')
+    return (
+      <Sheet title="Обработка последующих сообщений" onClose={onClose}>
+        <div class="choice-list" role="radiogroup" aria-label="Обработка последующих сообщений">
+          {(['queue', 'steer'] as const).map(value => (
+            <button type="button" key={value} role="radio" aria-checked={picked === value}
+              class={picked === value ? 'choice choice--on' : 'choice'} onClick={() => setPicked(value)}>
+              <span class="choice__radio" aria-hidden="true" />
+              <span class="choice__body">
+                <span class="choice__title">{value === 'queue' ? 'Поставить в очередь' : 'Скорректировать'}</span>
+                <span class="choice__hint">{value === 'queue'
+                  ? 'Отправить после завершения текущей задачи.'
+                  : 'Передать сообщение агенту во время работы.'}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+        <p class="sheet__note">Для всех чатов проекта. Когда агент свободен, сообщение начнёт новую задачу.</p>
+        {error && <p class="form-error" role="alert">{error}</p>}
+        <div class="sheet__actions">
+          <button type="button" class="btn" onClick={onClose}>Отмена</button>
+          <button type="button" class="btn btn--primary" disabled={!online || savingMode} onClick={chooseMode}>
+            {savingMode ? 'Применяю…' : 'Применить'}
+          </button>
+        </div>
+      </Sheet>
+    );
 
   if (view === 'rename')
     return (
@@ -102,6 +157,29 @@ function ChatMenu({
           </span>
           <Icon name="chevron" />
         </button>
+        <button type="button" class="menu__item" disabled={!chat.canSteer}
+          onClick={() => { setPicked(mode); setError(''); setView('delivery'); }}>
+          <Icon name="send" />
+          <span class="menu__text">
+            Обработка последующих сообщений
+            <span class="menu__value">{chat.canSteer && mode === 'steer' ? 'Скорректировать' : 'Поставить в очередь'}</span>
+          </span>
+          {chat.canSteer && <Icon name="chevron" />}
+        </button>
+        <button type="button" class="menu__item" onClick={() => setView('commands')}>
+          <Icon name="terminal" />
+          <span class="menu__text">Подтверждение команд
+            <span class="menu__value">{chat.confirmations?.double === false ? 'Одно нажатие' : 'Два нажатия'}</span>
+          </span>
+          <Icon name="chevron" />
+        </button>
+        {chat.agent?.id === 'codex' && (
+          <button type="button" class="menu__item" onClick={() => setView('hooks')}>
+            <Icon name="hook" />
+            <span class="menu__text">Хуки проекта<span class="menu__value">{project}</span></span>
+            <Icon name="chevron" />
+          </button>
+        )}
         <button type="button" class="menu__item" onClick={onModel}>
           <Icon name="chip" />
           <span class="menu__text">
@@ -186,10 +264,14 @@ function Composer({ chat, offline, onSent }: { chat: Chat; offline: boolean; onS
   const working = chat.status === 'working' || chat.status === 'waiting';
   const files = useAttachments();
   const hasDraft = !!text.trim() || files.items.length > 0;
-  const canSend = hasDraft && !sending && !offline && !files.busy;
-  // Одна кнопка справа: пока Claude работает и поле пустое — это «Стоп»,
-  // как только что-то набрано — «Отправить» (сообщение встанет в очередь).
+  const preferSteer = chat.canSteer && chat.messageMode === 'steer';
+  const steering = working && preferSteer;
+  const canSend = hasDraft && !sending && !offline && !files.busy && (!steering || !!chat.steerTarget);
+
+  // Одна кнопка справа: пока агент работает и поле пустое — это «Стоп»,
+  // как только что-то набрано — «Отправить».
   const showStop = working && !hasDraft && !files.busy;
+  const sendLabel = steering ? 'Скорректировать' : working ? 'Поставить в очередь' : 'Отправить';
 
   useEffect(() => {
     if (text) localStorage.setItem(draftKey(chat.id), text);
@@ -214,7 +296,7 @@ function Composer({ chat, offline, onSent }: { chat: Chat; offline: boolean; onS
     setSending(true);
     setError('');
     try {
-      await actions.send(chat.id, value, files.uploads);
+      await actions.send(chat.id, value, files.uploads, steering ? chat.steerTarget : undefined);
       onSent?.();
       setText(''); // очищаем только после того, как ноутбук принял
       files.clear();
@@ -248,17 +330,18 @@ function Composer({ chat, offline, onSent }: { chat: Chat; offline: boolean; onS
       )}
       <AttachmentStrip items={files.items} busy={files.busy} onRemove={files.remove} />
       {offline && text && <p class="composer__note">Черновик сохранён на телефоне</p>}
-      {working && hasDraft && (
-        <p class="composer__note">Встанет в очередь · очисти поле для «Стоп»</p>
+      {steering && !chat.steerTarget && hasDraft && (
+        <p class="composer__note">Ход недоступен. Дождитесь начала работы или выберите очередь в меню ⋮.</p>
       )}
       <div class="composer__row">
         <div class="composer__field">
-          <AttachButton onFiles={(f) => void files.add(f)} disabled={offline} count={files.items.length} />
+          <AttachButton onFiles={(f) => void files.add(f)} disabled={offline || sending} count={files.items.length} />
           <textarea
             ref={ref}
             class="composer__input"
             rows={1}
-            placeholder={working ? 'В очередь…' : 'Следующая задача…'}
+            disabled={sending}
+            placeholder={steering ? 'Скорректировать…' : working ? 'В очередь…' : 'Следующая задача…'}
             value={text}
             onInput={(e) => setText((e.target as HTMLTextAreaElement).value)}
             onPaste={(e) => {
@@ -281,8 +364,8 @@ function Composer({ chat, offline, onSent }: { chat: Chat; offline: boolean; onS
         <button
           type="button"
           class={showStop ? 'composer__send composer__send--stop' : 'composer__send'}
-          aria-label={showStop ? (stopping ? 'Останавливаем' : 'Стоп') : working ? 'Отправить в очередь' : 'Отправить'}
-          title={showStop ? 'Стоп' : 'Отправить'}
+          aria-label={showStop ? (stopping ? 'Останавливаем' : 'Стоп') : sendLabel}
+          title={showStop ? 'Стоп' : sendLabel}
           disabled={showStop ? stopping || offline : !canSend}
           onClick={showStop ? stop : send}
         >
@@ -437,7 +520,7 @@ export function ChatScreen({ id }: { id: string }) {
           <span class="chat-head__text">
             <span class="chat-head__title">
               {chat.fullAuto && <span class="status--waiting">{AUTO_MODES[chat.fullAccess ? 'full' : 'project'].title} · </span>}
-              {chat.title}
+              <ChatTitle title={chat.title} />
             </span>
             <span class="chat-head__sub" aria-live="polite">
               <span class="chat-head__project">{projectName}</span>
@@ -446,6 +529,10 @@ export function ChatScreen({ id }: { id: string }) {
             </span>
           </span>
         </button>
+        {agent.id === 'codex' && (
+          <ContextDial key={chat.id} chat={chat} offline={offline} open={sheet === 'context'}
+            onOpen={() => setSheet('context')} onClose={() => setSheet('none')} />
+        )}
         <IconButton icon="more" label="Меню чата" size={24} onClick={() => setSheet('menu')} />
       </header>
       <OfflineBanner conn={conn} onRetry={reconnect} />
@@ -494,6 +581,8 @@ export function ChatScreen({ id }: { id: string }) {
           <PermissionCard
             key={perms[0].requestId}
             perm={perms[0]}
+            confirmations={chat.confirmations}
+            onCheck={() => actions.checkPermission(chat.id, perms[0].requestId)}
             agent={agent}
             index={0}
             total={perms.length}
@@ -521,7 +610,7 @@ export function ChatScreen({ id }: { id: string }) {
           onMode={() => setSheet('mode')}
           onModel={() => setSheet('model')}
           onContext={() => setSheet('context')}
-          onClose={() => setSheet('none')}
+          onClose={() => dismissSheet(() => setSheet('none'))}
         />
       )}
       {sheet === 'model' && (
@@ -535,10 +624,10 @@ export function ChatScreen({ id }: { id: string }) {
             await actions.setModel(chat.id, m, e);
             rememberModel(agent.id, m, e);
           }}
-          onClose={() => setSheet('none')}
+          onClose={() => dismissSheet(() => setSheet('none'))}
         />
       )}
-      {sheet === 'context' && <ContextSheet chat={chat} offline={offline} onClose={() => setSheet('none')} />}
+      {sheet === 'context' && agent.id !== 'codex' && <ContextSheet chat={chat} offline={offline} onClose={() => dismissSheet(() => setSheet('none'))} />}
       {sheet === 'mode' && (
         <ModeSheet
           agent={agent}
@@ -554,11 +643,11 @@ export function ChatScreen({ id }: { id: string }) {
             await actions.setMode(chat.id, m);
             rememberMode(agent, m);
           }}
-          onClose={() => setSheet('none')}
+          onClose={() => dismissSheet(() => setSheet('none'))}
         />
       )}
       {sheet === 'title' && (
-        <Sheet title="Название чата" onClose={() => setSheet('none')}>
+        <Sheet title="Название чата" onClose={() => dismissSheet(() => setSheet('none'))}>
           <p style={{ margin: 0 }}>{chat.title}</p>
           <p class="sheet__note">
             {projectName} · режим: {chat.fullAuto ? AUTO_MODES[chat.fullAccess ? 'full' : 'project'].title : modeInfo(chat.permissionMode, chat.agent).title}
