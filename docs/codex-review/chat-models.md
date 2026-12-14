@@ -1,29 +1,25 @@
-# Review notes for the model picker
+# Как проверить выбор модели в старых и новых чатах
 
-[Patch against the reviewed base](https://github.com/MikalaiKryvusha/RemoteLLM/compare/b291a865dfda89bcf6962d4f1e5a9418b68456e9...2a36d978fc2dedc6f1341ef9e79410050dcf4d6d)
+[Изменения относительно исходной версии](https://github.com/MikalaiKryvusha/RemoteLLM/compare/b291a865dfda89bcf6962d4f1e5a9418b68456e9...2a36d978fc2dedc6f1341ef9e79410050dcf4d6d)
 
-## Reproduction
+## Как проявлялась ошибка
 
-1. Keep a chat from the previous engine and change the default for new chats.
-2. Open the model picker for a new chat. Then open the other chat in the same tab.
-3. Before this change the shared browser promise can return the first engine's models for both chats. The server validates a selected model against the actual chat engine, so a displayed choice can fail when applied.
+В настройках сервера можно сменить движок для новых чатов. Старые чаты сохраняют свой движок. Раньше приложение запрашивало один список моделей на все чаты. Если показать модель другого движка, пользователь мог выбрать её и лишь при сохранении узнать, что она недоступна.
 
-## Trace the change
+## Что изменилось
 
-- In `server/src/http.ts`, the existing GET endpoint accepts an optional `chatId`. In `server/src/runtime.ts`, the server resolves it through the stored chat and the existing engine registry. A missing chat returns the normal error. The caller cannot supply an arbitrary engine name.
-- With no chat ID the endpoint retains its original meaning. Existing clients can keep calling `GET /api/models`. Legacy chats without an engine ID still resolve to Claude.
-- In `app/src/store.ts` the promise cache is keyed by engine ID. A rejection drops the failed promise so a retry can reach the server.
-- Both the chat menu and the picker use the current chat. The new-chat form keeps the old browser keys for Claude and scopes the other keys by engine. Its component key includes the engine ID so the initial fallback cannot carry the wrong model across a provider change.
+- `server/src/http.ts` принимает необязательный параметр `chatId` в запросе `GET /api/models`. Без параметра действует прежнее правило для новых чатов.
+- `server/src/runtime.ts` находит чат и определяет движок по сохранённым данным. Имя движка от клиента не требуется. Если у старого чата нет такого поля, используется Claude. Если чата нет, сервер возвращает обычную ошибку поиска.
+- `app/src/store.ts` хранит отдельный запрос для каждого движка. После ошибки запрос можно выполнить заново.
+- Меню чата и окно выбора модели передают один и тот же чат. На экране нового чата выбор модели и уровня усилия зависит от агента. Прежние ключи браузера остаются у Claude.
 
-## Review checks
+## Что проверить
 
-- [ ] Verify the model selector in an existing chat and in a new chat, in both orders.
-- [ ] Select an explicit model and medium effort, then choose the default again. Other engines' saved settings should remain intact.
-- [ ] Check the network log for a chat ID on requests for existing chats. Repeated requests for the same engine can reuse its cached list.
-- [ ] Repeat with an older server that ignores the optional query parameter.
+- [ ] Сначала открыть старый чат, затем новый. Повторить в обратном порядке. В каждом окне должен быть список соответствующего агента.
+- [ ] В новом чате выбрать модель со средним уровнем усилия. Убедиться, что выбор в старом чате не изменился.
+- [ ] В панели сети проверить запрос для существующего чата. При первом обращении к другому движку ожидается `/api/models?chatId=…`. Следующие чаты того же движка могут использовать уже загруженный список.
+- [ ] При недоступном сервере повторить запрос после восстановления связи.
 
-The cache assumes one catalog per engine for the current browser session. Separate catalogs by project or account would need a more specific key.
+В проверочном сеансе Chromium переход к чату Claude вызвал запрос `/api/models?chatId=legacy`. Каталог Claude был тестовым. Модели Codex вернул установленный CLI с изолированным профилем. Снимки сделаны на общей сборке трёх изменений.
 
-## Evidence
-
-Built the client and server independently on Windows with Node 24.15.0. In the combined PWA run, Chromium used a 390 × 844 viewport. The Codex picker read the installed CLI catalog from an isolated profile. A seeded Claude chat used a stub catalog to avoid an external call. The browser requested `/api/models?chatId=legacy`. No live Claude account was used.
+Ограничение этой версии — в пределах вкладки у одного движка один каталог. Если в будущем появятся отдельные аккаунты по проектам, ключ кеша понадобится расширить.
