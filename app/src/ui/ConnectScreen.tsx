@@ -28,7 +28,7 @@ export function ConnectScreen({ rejected }: { rejected: boolean }) {
     try {
       await api.check(t);
       token.set(t);
-      location.hash = '#/';
+      if (!/^#\/(?:chat\/[^/]+\/)?file\//.test(location.hash)) location.hash = '#/';
       location.reload();
     } catch (err) {
       if (err instanceof ApiError && (err.status === 401 || err.status === 403))

@@ -55,6 +55,8 @@ export type ProjectHook = {
 };
 
 export const api = {
+  file: (project: string, file: string) => request<ProjectFile>('POST', '/api/files', { project, file }),
+  download: (project: string, file: string) => request<{ ticket: string }>('POST', '/api/files', { project, file, download: true }),
   hooks: (id: string) => request<ProjectHook[]>('GET', `/api/chats/${id}/hooks`),
   setHook: (id: string, hook: ProjectHook, enabled: boolean) =>
     request<ProjectHook[]>('POST', `/api/chats/${id}/hooks`, { key: hook.key, hash: hook.hash, enabled, confirmed: enabled }),
@@ -105,6 +107,11 @@ export const api = {
 
 /** Адрес картинки из хранилища чатов (то, что прислал ты или прочитал Claude). */
 export const mediaUrl = (id: string) => `/api/media/${encodeURIComponent(id)}`;
+
+export type ProjectFile = {
+  name: string; project: string; file: string; size: number;
+  kind: 'markdown' | 'text' | 'download' | 'image' | 'large'; data?: string;
+};
 /** Адрес картинки с диска ноутбука: путь абсолютный или от папки проекта. */
 export const fileImageUrl = (chatId: string, path: string) => `/api/chats/${chatId}/image?path=${encodeURIComponent(path)}`;
 

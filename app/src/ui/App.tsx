@@ -1,3 +1,5 @@
+import { currentFile } from '../files';
+import { Reader } from './Reader';
 import { token } from '../api';
 import { useRoute } from '../router';
 import { useApp } from '../store';
@@ -16,16 +18,21 @@ export function App() {
 
   if (!demo && (!token.get() || conn === 'unauthorized')) return <ConnectScreen rejected={conn === 'unauthorized'} />;
 
-  switch (route.name) {
-    case 'chat':
-      return <ChatScreen key={route.id} id={route.id} />;
-    case 'new':
-      return <NewChatScreen key={`${agent.id}:${route.projectId ?? ''}`} projectId={route.projectId} />;
-    case 'import':
-      return <ImportScreen projectId={route.projectId} />;
-    case 'archive':
-      return <ArchiveScreen />;
-    default:
-      return <ListScreen />;
+  const file = currentFile();
+  return <>{renderScreen()}{file && <Reader key={location.hash} target={file} />}</>;
+
+  function renderScreen() {
+    switch (route.name) {
+      case 'chat':
+        return <ChatScreen key={route.id} id={route.id} />;
+      case 'new':
+        return <NewChatScreen key={`${agent.id}:${route.projectId ?? ''}`} projectId={route.projectId} />;
+      case 'import':
+        return <ImportScreen projectId={route.projectId} />;
+      case 'archive':
+        return <ArchiveScreen />;
+      default:
+        return <ListScreen />;
+    }
   }
 }

@@ -2,6 +2,13 @@ import MarkdownIt from 'markdown-it';
 
 // html: false — HTML из ответа показывается как текст, а не вставляется в страницу.
 const md = new MarkdownIt({ html: false, linkify: true, breaks: false, typographer: false });
+const inlineCode = md.renderer.rules.code_inline!;
+md.renderer.rules.code_inline = (tokens, idx, opts, env, self) => {
+  const code = inlineCode(tokens, idx, opts, env, self);
+  const path = tokens[idx].content;
+  if (env?.reader || tokens[idx].level || !/^(?:[a-z]:)?[^<>:"|?*\n]+\.[a-z0-9]{1,10}$/i.test(path)) return code;
+  return `<button class="project-file" data-project-file="${md.utils.escapeHtml(path)}">${code}</button>`;
+};
 const defaultLink = md.renderer.rules.link_open ?? ((t, i, o, _e, self) => self.renderToken(t, i, o));
 md.renderer.rules.link_open = (tokens, idx, opts, env, self) => {
   tokens[idx].attrSet('target', '_blank');
@@ -9,8 +16,19 @@ md.renderer.rules.link_open = (tokens, idx, opts, env, self) => {
   return defaultLink(tokens, idx, opts, env, self);
 };
 
-export function renderMarkdown(text: string): string {
-  return md.render(text);
+const defaultImage = md.renderer.rules.image!;
+md.renderer.rules.image = (tokens, idx, opts, env, self) => {
+  if (env?.reader) {
+    const src = md.utils.escapeHtml(String(tokens[idx].attrGet('src') || ''));
+    const alt = md.utils.escapeHtml(self.renderInlineAsText(tokens[idx].children || [], opts, env));
+    if (/^(?:[a-z]+:|[/\\])/i.test(src)) return `<span class="reader__caption">${alt || 'Внешнее изображение'}</span>`;
+    return `<img loading="lazy" alt="${alt}" data-file="${src}">`;
+  }
+  return defaultImage(tokens, idx, opts, env, self);
+};
+
+export function renderMarkdown(text: string, reader = false): string {
+  return md.render(text, { reader }).replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>');
 }
 
 function plural(n: number, one: string, few: string, many: string): string {
