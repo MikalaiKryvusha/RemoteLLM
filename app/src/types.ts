@@ -100,7 +100,7 @@ export type ImageUpload = { mediaType: 'image/png' | 'image/jpeg' | 'image/webp'
 export type Entry =
   | { kind: 'hook'; runId: string; event: string; title: string; status: 'running' | 'completed' | 'failed' | 'blocked' | 'stopped'; durationMs?: number }
   | { kind: 'user'; text: string; images?: string[]; delivery?: 'queue' | 'steer' }
-  | { kind: 'assistant'; text: string }
+  | { kind: 'assistant'; text: string; startedAfterSeq?: number }
   | { kind: 'tool_use'; toolUseId: string; name: string; summary: string }
   | { kind: 'tool_result'; toolUseId: string; isError: boolean; preview: string; images?: string[] }
   | {
@@ -136,5 +136,5 @@ export type ServerEvent =
   | { type: 'hello'; serverTime: string }
   | { type: 'chat'; chat: Chat }
   | { type: 'entry'; chatId: string; entry: StoredEntry }
-  | { type: 'delta'; chatId: string; text: string }
+  | { type: 'delta'; chatId: string; text: string; startedAfterSeq?: number }
   | { type: 'activity'; chatId: string; status: string | null };

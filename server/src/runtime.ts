@@ -45,7 +45,7 @@ export type AgentInfo = {
 
 export type ServerEvent =
   | { type: 'toolSettings'; codexImagePreviews: boolean }
-  | { type: 'delta'; chatId: string; text: string }
+  | { type: 'delta'; chatId: string; text: string; startedAfterSeq?: number }
   | { type: 'activity'; chatId: string; status: string | null };
 
 /** Открытая сессия движка для одного чата. */
@@ -448,6 +448,8 @@ export class Runtime {
     const chatId = chat.id;
     const live: Live = { closing: false } as Live;
 
+    // seq задаёт порядок записи в журнал, ответ начинается раньше, при первой дельте.
+    let startedAfterSeq: number | undefined;
     const events: SessionEvents = {
       started: (info) =>
         this.store.update(chatId, {
@@ -457,8 +459,17 @@ export class Runtime {
           ...(info.apiKeySource ? { apiKeySource: info.apiKeySource } : {}),
           ...(info.auth ? { auth: info.auth } : {}),
         }),
-      entry: (entry) => this.store.append(chatId, entry),
-      delta: (text) => this.emit({ type: 'delta', chatId, text }),
+      entry: (entry) => {
+        if (entry.kind === 'assistant' && startedAfterSeq !== undefined) {
+          this.store.append(chatId, { ...entry, startedAfterSeq });
+        } else this.store.append(chatId, entry);
+        if (entry.kind === 'assistant' || entry.kind === 'error' || entry.kind === 'result') startedAfterSeq = undefined;
+      },
+      delta: (text) => {
+        if (!text) return;
+        startedAfterSeq ??= chat.lastSeq;
+        this.emit({ type: 'delta', chatId, text, startedAfterSeq });
+      },
       activity: (status) => this.emit({ type: 'activity', chatId, status }),
       model: (model) => {
         if (model !== this.store.get(chatId)?.model) this.store.update(chatId, { model });
@@ -469,6 +480,7 @@ export class Runtime {
         return Promise.resolve({ decision: 'deny', always: false });
       },
       turnEnd: (r, queued) => {
+        startedAfterSeq = undefined;
         if (live.closing || this.live.get(chatId) !== live) return;
         const stopped = !!live.interrupted;
         live.interrupted = false;

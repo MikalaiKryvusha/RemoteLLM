@@ -92,7 +92,7 @@ export function buildFeed(entries: StoredEntry[], codexPreviews?: boolean): Feed
         break;
       case 'assistant':
         group = null;
-        out.push({ type: 'assistant', entry: e });
+        placeReply(out, { type: 'assistant', entry: e });
         break;
       case 'result':
         group = null;
@@ -115,4 +115,19 @@ export function pendingPermissions(entries: StoredEntry[] | undefined, ids: stri
   // Событие ответа может прийти раньше обновления списка запросов чата.
   for (const e of entries) if (e.kind === 'permission_answer') want.delete(e.requestId);
   return entries.filter((e): e is E<'permission'> => e.kind === 'permission' && want.has(e.requestId));
+}
+
+// Меняем только порядок показа. Сохранённые seq нужны для дозагрузки записей.
+// Уточнения до первого фрагмента и старые ответы без отметки остаются на месте.
+export function placeReply(items: FeedItem[], reply: Extract<FeedItem, { type: 'assistant' }>) {
+  const start = reply.entry.startedAfterSeq;
+  let index = items.length;
+  if (start !== undefined) {
+    for (let i = items.length - 1; i >= 0; i--) {
+      const item = items[i];
+      if ((item.type === 'actions' ? item.key : item.entry.seq) <= start) break;
+      if (item.type === 'user' && item.entry.delivery === 'steer') index = i;
+    }
+  }
+  items.splice(index, 0, reply);
 }
