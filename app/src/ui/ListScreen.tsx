@@ -6,8 +6,8 @@ import { byRecentUse } from '../projects';
 import { go, href } from '../router';
 import { actions, logout, reconnect, useApp } from '../store';
 import { setTheme, themeChoice, type ThemeChoice } from '../theme';
-import type { Chat, Project } from '../types';
-import { Avatar, ConnIndicator, Empty, Icon, IconButton, navigateFromSheet, OfflineBanner, Sheet, dismissSheet } from './common';
+import type { Chat, ImageScope, Project, ToolSettings } from '../types';
+import { Avatar, ConnIndicator, Empty, Icon, IconButton, navigateFromSheet, OfflineBanner, SelectField, Sheet, dismissSheet } from './common';
 import { FoldersSheet } from './FoldersSheet';
 import { PairSheet } from './PairSheet';
 
@@ -65,15 +65,16 @@ const THEMES: { id: ThemeChoice; label: string }[] = [
 
 function ToolSettings({ onClose }: { onClose: () => void }) {
   const [sounds, setSounds] = useState(false);
+  const scope = useApp(s => s.codexImageScope);
   const previews = useApp(s => s.codexImagePreviews);
   const online = useApp(s => s.conn === 'online');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  async function toggle() {
+  async function updatePreviews(settings: Partial<ToolSettings>) {
     setBusy(true);
     setError('');
     try {
-      await actions.setToolPreviews(!previews);
+      await actions.setToolPreviews(settings);
     } catch {
       setError('Не удалось сохранить настройку. Проверьте соединение.');
     } finally {
@@ -95,8 +96,24 @@ function ToolSettings({ onClose }: { onClose: () => void }) {
         <Switch
           label="Показывать изображения, которые смотрит агент"
           hint="Миниатюры в ленте всех чатов и проектов на этом сервере"
-          checked={!!previews} disabled={busy || !online || previews === undefined} onChange={toggle}
+          checked={!!previews} disabled={busy || !online || previews === undefined} onChange={() => updatePreviews({ codexImagePreviews: !previews })}
         />
+          {scope && <label class="preview-scope field">
+            <span class="field__label">Откуда сохранять изображения</span>
+            <SelectField value={scope} disabled={!online || busy || !previews}
+              onChange={e => updatePreviews({ codexImageScope: e.currentTarget.value as ImageScope })}>
+              <option value="current">Текущий проект</option>
+              <option value="projects">Все проекты RemoteLLM</option>
+              <option value="all">Все локальные изображения</option>
+            </SelectField>
+            <span class="sheet__note">{!previews
+              ? 'Расширенный доступ приостановлен. Старые копии остаются в истории.'
+              : scope === 'all'
+                ? 'После просмотра агентом в чате сохраняется копия даже из личных папок. Она доступна всем, у кого есть доступ к чату.'
+                : scope === 'projects'
+                  ? 'Все проекты сервера, включая автоматически найденные, и разрешённые папки изображений.'
+                  : 'Папка текущего проекта и разрешённые папки изображений.'}</span>
+          </label>}
         <p class="sheet__note">Скрытие не удаляет файлы из истории. Вложения и результаты генерации остаются видны.</p>
         {previews === undefined && <p class="sheet__note">Настройка недоступна на этом сервере.</p>}
         {error && <p role="alert" class="form-error">{error}</p>}

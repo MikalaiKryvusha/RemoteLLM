@@ -12,6 +12,7 @@ import type {
   ServerEvent,
   SessionInfo,
   StoredEntry,
+  ToolSettings,
 } from './types';
 
 const TOKEN_KEY = 'remotellm.token';
@@ -53,9 +54,9 @@ export type ProjectHook = {
 };
 
 export const api = {
-  toolSettings: () => request<{ codexImagePreviews: boolean }>('GET', '/api/settings/tools'),
-  setToolPreviews: (codexImagePreviews: boolean) =>
-    request<{ codexImagePreviews: boolean }>('PATCH', '/api/settings/tools', { codexImagePreviews }),
+  toolSettings: () => request<ToolSettings>('GET', '/api/settings/tools'),
+  setToolPreviews: (settings: Partial<ToolSettings>) =>
+    request<ToolSettings>('PATCH', '/api/settings/tools', settings),
   hooks: (id: string) => request<ProjectHook[]>('GET', `/api/chats/${id}/hooks`),
   setHook: (id: string, hook: ProjectHook, enabled: boolean) =>
     request<ProjectHook[]>('POST', `/api/chats/${id}/hooks`, { key: hook.key, hash: hook.hash, enabled, confirmed: enabled }),
