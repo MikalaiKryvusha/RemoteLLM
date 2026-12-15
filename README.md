@@ -60,6 +60,7 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
+| Уровень рассуждений можно выбрать на широкой шкале над списком моделей. | [feature/effort-slider][effort-branch] · [Код][effort-code] | [#43][effort-issue] |
 | Рядом с сообщением видны время и кнопка копирования. Текст копируется с разметкой и переносами строк. | [feature/copy-message][copy-branch] · [Код][copy-code] | [#42][copy-issue] |
 | Стрелка возвращает из звуковых оповещений в настройки. Пояснения цветов плавно раскрываются и сворачиваются. | [feature/settings-back][nav-branch] · [Код][nav-code] | [#41][nav-issue] |
 | Можно выбрать, отправляет Enter сообщение или добавляет новую строку. Настройка действует в первой задаче и в открытых чатах. | [feature/message-keys][keys-branch] · [Код][keys-code] | [#40][keys-issue] |
@@ -169,6 +170,7 @@
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
+| Choose reasoning effort with a full-width slider above the model list. | [feature/effort-slider][effort-branch] · [Code][effort-code] | [#43][effort-issue] |
 | Timestamps and a copy button next to each text message. Copying preserves Markdown and line breaks. | [feature/copy-message][copy-branch] · [Code][copy-code] | [#42][copy-issue] |
 | Go back one level from sound settings. The color legend expands and collapses smoothly. | [feature/settings-back][nav-branch] · [Code][nav-code] | [#41][nav-issue] |
 | Choose whether Enter sends the message or inserts a line break. The setting applies to the first task and existing chats. | [feature/message-keys][keys-branch] · [Code][keys-code] | [#40][keys-issue] |
@@ -263,8 +265,11 @@
 [keys-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/2e59c56f69c4af690f71e45abc52b848116aceb8
 [keys-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/40
 [copy-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/copy-message
-[copy-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/ad20dcb...9c2f930
+[copy-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/ad20dcb...8429797
 [copy-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/42
 [nav-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/settings-back
 [nav-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/1185201f866b06fa0736383bc0fb969eea9b908d
 [nav-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/41
+[effort-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/effort-slider
+[effort-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/756af23...8aefcb5
+[effort-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/43
