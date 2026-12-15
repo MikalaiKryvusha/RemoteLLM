@@ -1,3 +1,4 @@
+import { openFile, resolveFile } from '../files';
 import { Fragment } from 'preact';
 import { memo } from 'preact/compat';
 import { useEffect, useMemo, useState } from 'preact/hooks';
@@ -46,9 +47,6 @@ function itemAt(item: FeedItem): string {
 }
 
 /** Markdown → HTML (HTML из исходника не исполняется) + горизонтальный скролл для таблиц. */
-function markdownHtml(text: string): string {
-  return renderMarkdown(text).replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>');
-}
 
 const isWide = (text: string) => /```|\n\|.*\|/.test(text);
 
@@ -63,7 +61,7 @@ async function copy(text: string): Promise<void> {
 const ClaudeBubble = memo(function ClaudeBubble({ text, cursor }: { text: string; cursor?: boolean }) {
   return (
     <div class={`bubble bubble--claude${isWide(text) ? ' bubble--wide' : ''}`}>
-      <div class="prose" dangerouslySetInnerHTML={{ __html: markdownHtml(text) }} />
+      <div class="prose" dangerouslySetInnerHTML={{ __html: renderMarkdown(text) }} />
       {cursor && <span class="stream__cursor" aria-hidden="true" />}
     </div>
   );
@@ -348,6 +346,21 @@ export function Feed(props: {
   onContinue?: () => Promise<unknown>;
 }) {
   const agent = useAgent(useApp((s) => s.chats[props.chatId]));
+  const project = useApp(s => s.chats[props.chatId]?.projectId);
+  const projects = useApp(s => s.projects);
+  function openProjectFile(event: MouseEvent) {
+    if (!(event.target instanceof Element)) return;
+    const anchor = event.target.closest('.prose a, .bubble--me a');
+    const raw = anchor?.getAttribute('href') || event.target.closest('[data-project-file]')?.getAttribute('data-project-file');
+    if (raw && project && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      const target = resolveFile(raw, { project, file: '' }, projects);
+      if (target) {
+        event.preventDefault();
+        openFile(target);
+        return;
+      }
+    }
+  }
   useEffect(limitSelectAllToMessage, [props.chatId]);
   const [openGroups, setOpenGroups] = useState<Set<number>>(() => new Set());
   const previews = useApp(s => s.codexImagePreviews);
@@ -381,7 +394,7 @@ export function Feed(props: {
 
   let prevDay = '';
   return (
-    <div class="feed">
+    <div class="feed" onClick={openProjectFile}>
       {items.map((item) => {
         const at = itemAt(item);
         const day = new Date(at).toDateString();
@@ -414,7 +427,8 @@ export function Feed(props: {
                   </span>
                 )}
                 <ImageStrip items={mediaItems(item.entry.images)} align="end" />
-                {item.entry.text && <div class="bubble bubble--me">{item.entry.text}</div>}
+                {item.entry.text && <div class="bubble bubble--me">{item.entry.text.split(/(https?:\/\/[^\s<>]+)/gi).map((part, i) =>
+                  i % 2 ? <a href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part)}</div>}
               </>
             );
             break;
