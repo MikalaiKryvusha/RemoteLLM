@@ -114,8 +114,24 @@ async function run(browser) {
     nodes.map(el => { const r = el.getBoundingClientRect(); return r.x + r.width / 2 }))
   assert.ok(centers.length >= 6 && centers.every(x => x === 39))
   await fold('.rail-toggle', '.home__header', 220)
-  await fold('.list-toggle', '.home__sheet', 0)
-  await fold('.list-toggle', '.home__sheet', 340)
+  // Measure the actual message canvas and composer, not just their outer column.
+  async function checkCanvas() {
+    const [viewport, feed, chat, dock, composer] = await page.evaluate(() =>
+      ['.chat-body .scroll', '.feed', '.detail', '.dock', '.composer']
+        .map(selector => document.querySelector(selector).clientWidth))
+    assert.equal(feed, viewport, 'messages should fill the scrollable area')
+    assert.equal(dock, chat, 'the dock should fill the chat pane')
+    return composer
+  }
+  for (const [width, released] of [[1440, 340], [1920, 340], [1024, 320]]) {
+    await page.setViewportSize({ width, height: 900 })
+    const originalWidth = await checkCanvas()
+    await fold('.list-toggle', '.detail', width - (width >= 1200 ? 220 : 0))
+    assert.equal(await checkCanvas(), originalWidth + released)
+    await fold('.list-toggle', '.detail', width - (width >= 1200 ? 560 : 320))
+    assert.equal(await checkCanvas(), originalWidth)
+  }
+  await page.setViewportSize({ width: 1440, height: 900 })
   await page.click('.project-dot[title="Beta"]')
   assert.equal(await page.locator('.chat-row').count(), 1)
   assert.ok(page.url().endsWith('/chat/0'))
