@@ -63,6 +63,7 @@
 | Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [feature/project-reader][project-reader-branch] · [Код][project-reader-code] | [#46][project-reader-issue] |
 | Уточнение сразу видно в чате. Codex обрабатывает его между шагами. Если ответ прерван, уже полученный фрагмент остаётся в истории с пометкой. | [feature/codex-steering][codex-steering-branch] · [Код][codex-steering-code] | [#47][codex-steering-issue] |
 | В настройках выберите, откуда сохранять изображения после просмотра Codex. По умолчанию доступны текущий проект и разрешённые папки. При выборе всех локальных изображений в истории чата могут остаться личные снимки. | [feature/image-scope][image-scope-branch] · [Код][image-scope-code] | [#48][image-scope-issue] |
+| Цитаты и блоки кода можно [развернуть](docs/message-blocks/quote.gif) или [скопировать целиком](docs/message-blocks/python.gif) даже в свёрнутом виде. В длинном раскрытом блоке вторая кнопка копирования доступна внизу. | [feature/message-blocks][blocks-branch] · [Код][blocks-code] | [#49][blocks-issue] |
 | Fast ускоряет генерацию в выбранном чате Codex и может расходовать больше лимита. Доступность зависит от модели и плана. | [feature/codex-fast][fast-branch] · [Код][fast-code] | [#44][fast-issue] |
 | Уровень рассуждений можно выбрать на широкой шкале над списком моделей. Строки без описания компактнее. У списка своя полоса прокрутки. | [feature/effort-slider][effort-branch] · [Код][effort-code] | [#43][effort-issue] |
 | Рядом с сообщением видны время и кнопка копирования. Текст копируется с разметкой и переносами строк. | [feature/copy-message][copy-branch] · [Код][copy-code] | [#42][copy-issue] |
@@ -181,6 +182,7 @@
 | Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [feature/project-reader][project-reader-branch] · [Code][project-reader-code] | [#46][project-reader-issue] |
 | Guidance appears in chat immediately. Codex processes it between steps. If a reply is interrupted, the text received so far stays in the conversation with an interruption label. | [feature/codex-steering][codex-steering-branch] · [Code][codex-steering-code] | [#47][codex-steering-issue] |
 | Choose which images to save after Codex views them. The default covers the current project and allowed image folders. Allowing all local images can leave copies of private pictures in chat history. | [feature/image-scope][image-scope-branch] · [Code][image-scope-code] | [#48][image-scope-issue] |
+| [Expand a long quote](docs/message-blocks/quote.gif) or [copy an entire code block](docs/message-blocks/python.gif) while it is still collapsed. Expanded blocks also have a copy button at the bottom. | [feature/message-blocks][blocks-branch] · [Code][blocks-code] | [#49][blocks-issue] |
 | Fast speeds up generation in one Codex chat and may use more of your allowance. Availability depends on your model and plan. | [feature/codex-fast][fast-branch] · [Code][fast-code] | [#44][fast-issue] |
 | Choose reasoning effort with a full-width slider above the model list. Models without descriptions use shorter rows. The list scrolls independently in tall windows. | [feature/effort-slider][effort-branch] · [Code][effort-code] | [#43][effort-issue] |
 | Timestamps and a copy button next to each text message. Copying preserves Markdown and line breaks. | [feature/copy-message][copy-branch] · [Code][copy-code] | [#42][copy-issue] |
@@ -301,6 +303,9 @@
 [image-scope-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/image-scope
 [image-scope-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/9fe604738e6fdc99e19588bab2eee9336de3f356
 [image-scope-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/48
+[blocks-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/message-blocks
+[blocks-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/7fcc2ad32c55c0e890b016392931c11fbb4f713a
+[blocks-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/49
 [select-demo]: https://mikalaikryvusha.github.io/RemoteLLM/select.html?v=c&e=sounds
 [select-map]: https://mikalaikryvusha.github.io/RemoteLLM/select-map.html
 [select-code]: https://github.com/MikalaiKryvusha/RemoteLLM/blob/a537ebb3d5ac5c4ce9ea148bb4ff2a6b7086924e/select.html
