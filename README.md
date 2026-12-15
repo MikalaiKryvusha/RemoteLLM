@@ -61,10 +61,10 @@
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
 | Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [feature/project-reader][project-reader-branch] · [Код][project-reader-code] | [#46][project-reader-issue] |
-| Уточнение во время ответа остаётся под ним и после перезагрузки. Codex обрабатывает его между шагами. Если ответ прерван, уже полученный фрагмент остаётся в истории с пометкой. | [feature/codex-steering][codex-steering-branch] · [Код][codex-steering-code] | [#47][codex-steering-issue] |
-| В настройках выберите, откуда сохранять изображения после просмотра Codex. По умолчанию доступны текущий проект и разрешённые папки. При выборе всех локальных изображений в истории чата могут остаться личные снимки. | [feature/image-scope][image-scope-branch] · [Код][image-scope-code] | [#48][image-scope-issue] |
+| Уточнение во время ответа остаётся под ним и после перезагрузки. Codex обрабатывает его между шагами. Если ответ прерван, уже полученный фрагмент остаётся в истории с пометкой. | [pr/chat-steer][codex-steering-branch] · [Код][codex-steering-code] | PR [#14] · [#47][codex-steering-issue] |
+| В настройках выберите, откуда сохранять изображения после просмотра Codex. По умолчанию доступны текущий проект и разрешённые папки. При выборе всех локальных изображений в истории чата могут остаться личные снимки. | [pr/tool-images][image-scope-branch] · [Код][image-scope-code] | PR [#23] · [#48][image-scope-issue] |
 | Цитаты и блоки кода можно [развернуть](docs/message-blocks/quote.gif) или [скопировать целиком](docs/message-blocks/python.gif) даже в свёрнутом виде. В длинном раскрытом блоке вторая кнопка копирования доступна внизу. | [feature/message-blocks][blocks-branch] · [Код][blocks-code] | [#49][blocks-issue] |
-| Для автоматически найденных проектов Codex использует регистр диска из корня поиска. [Список хуков](docs/hook-trust/list.webp) и [карточка команды](docs/hook-trust/details.webp) показывают путь сессии. Изменения доверия действуют со следующего хода в том же чате. | [fix/project-hook-trust][hook-trust-branch] · [Код][hook-trust-code] | [#12][hook-trust-issue] |
+| Для автоматически найденных проектов Codex использует регистр диска из корня поиска. [Список хуков](docs/hook-trust/list.webp) и [карточка команды](docs/hook-trust/details.webp) показывают путь сессии. Изменения доверия действуют со следующего хода в том же чате. | [pr/windows-hook-path][hook-trust-branch] · [Код][hook-trust-code] | PR [#13] · [#12][hook-trust-issue] |
 | Fast ускоряет генерацию в выбранном чате Codex и может расходовать больше лимита. Доступность зависит от модели и плана. | [feature/codex-fast][fast-branch] · [Код][fast-code] | [#44][fast-issue] |
 | Уровень рассуждений можно выбрать на широкой шкале над списком моделей. Строки без описания компактнее. У списка своя полоса прокрутки. | [feature/effort-slider][effort-branch] · [Код][effort-code] | [#43][effort-issue] |
 | Рядом с сообщением видны время и кнопка копирования. Текст копируется с разметкой и переносами строк. | [feature/copy-message][copy-branch] · [Код][copy-code] | [#42][copy-issue] |
@@ -181,10 +181,10 @@
 | Feature | Branch and code | Discussion |
 |---|---|---|
 | Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [feature/project-reader][project-reader-branch] · [Code][project-reader-code] | [#46][project-reader-issue] |
-| Guidance sent during a reply stays below it after reload. Codex processes it between steps. If a reply is interrupted, the text received so far stays in the conversation with an interruption label. | [feature/codex-steering][codex-steering-branch] · [Code][codex-steering-code] | [#47][codex-steering-issue] |
-| Choose which images to save after Codex views them. The default covers the current project and allowed image folders. Allowing all local images can leave copies of private pictures in chat history. | [feature/image-scope][image-scope-branch] · [Code][image-scope-code] | [#48][image-scope-issue] |
+| Guidance sent during a reply stays below it after reload. Codex processes it between steps. If a reply is interrupted, the text received so far stays in the conversation with an interruption label. | [pr/chat-steer][codex-steering-branch] · [Code][codex-steering-code] | PR [#14] · [#47][codex-steering-issue] |
+| Choose which images to save after Codex views them. The default covers the current project and allowed image folders. Allowing all local images can leave copies of private pictures in chat history. | [pr/tool-images][image-scope-branch] · [Code][image-scope-code] | PR [#23] · [#48][image-scope-issue] |
 | [Expand a long quote](docs/message-blocks/quote.gif) or [copy an entire code block](docs/message-blocks/python.gif) while it is still collapsed. Expanded blocks also have a copy button at the bottom. | [feature/message-blocks][blocks-branch] · [Code][blocks-code] | [#49][blocks-issue] |
-| For discovered projects, Codex uses the drive letter case of the configured search root. The [hook list](docs/hook-trust/list.webp) and [command details](docs/hook-trust/details.webp) show the session path. Trust changes take effect on the next turn in the same chat. | [fix/project-hook-trust][hook-trust-branch] · [Code][hook-trust-code] | [#12][hook-trust-issue] |
+| For discovered projects, Codex uses the drive letter case of the configured search root. The [hook list](docs/hook-trust/list.webp) and [command details](docs/hook-trust/details.webp) show the session path. Trust changes take effect on the next turn in the same chat. | [pr/windows-hook-path][hook-trust-branch] · [Code][hook-trust-code] | PR [#13] · [#12][hook-trust-issue] |
 | Fast speeds up generation in one Codex chat and may use more of your allowance. Availability depends on your model and plan. | [feature/codex-fast][fast-branch] · [Code][fast-code] | [#44][fast-issue] |
 | Choose reasoning effort with a full-width slider above the model list. Models without descriptions use shorter rows. The list scrolls independently in tall windows. | [feature/effort-slider][effort-branch] · [Code][effort-code] | [#43][effort-issue] |
 | Timestamps and a copy button next to each text message. Copying preserves Markdown and line breaks. | [feature/copy-message][copy-branch] · [Code][copy-code] | [#42][copy-issue] |
@@ -299,16 +299,16 @@
 [project-reader-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/project-reader
 [project-reader-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/029645243118a322801d072ae46f51fffa951d8d
 [project-reader-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/46
-[codex-steering-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/codex-steering
-[codex-steering-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/54d7ce31c2842c9297bb8e542166468291227eef
+[codex-steering-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-steer
+[codex-steering-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/b02ffceb25375ebe3dbded889462f02bffd26c22
 [codex-steering-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/47
-[image-scope-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/image-scope
-[image-scope-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/9fe604738e6fdc99e19588bab2eee9336de3f356
+[image-scope-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/tool-images
+[image-scope-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/2b9f87959835ab19ea2ae5357d61ad32a1493d70
 [image-scope-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/48
 [blocks-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/message-blocks
 [blocks-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/ce708f0b9673738e2893576d03600a9152a23114
 [blocks-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/49
-[hook-trust-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/fix/project-hook-trust
+[hook-trust-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/windows-hook-path
 [hook-trust-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/218cb2308c41b93b822da86d63b5a87dcfe65370
 [hook-trust-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/12
 [select-demo]: https://mikalaikryvusha.github.io/RemoteLLM/select.html?v=c&e=sounds
