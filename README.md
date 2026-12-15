@@ -304,7 +304,7 @@
 [image-scope-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/9fe604738e6fdc99e19588bab2eee9336de3f356
 [image-scope-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/48
 [blocks-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/message-blocks
-[blocks-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/7fcc2ad32c55c0e890b016392931c11fbb4f713a
+[blocks-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/ce708f0b9673738e2893576d03600a9152a23114
 [blocks-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/49
 [select-demo]: https://mikalaikryvusha.github.io/RemoteLLM/select.html?v=c&e=sounds
 [select-map]: https://mikalaikryvusha.github.io/RemoteLLM/select-map.html
