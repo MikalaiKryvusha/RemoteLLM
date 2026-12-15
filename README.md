@@ -20,6 +20,8 @@
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
+[Карта экранов KUIPS](https://mikalaikryvusha.github.io/RemoteLLM/) · [Попробовать настройки и жесты](https://mikalaikryvusha.github.io/RemoteLLM/projects.html?settings)
+
 ### 1. Что даёт RemoteLLM
 
 **1.1.** **Вайбкодинг в браузере.** RemoteLLM — кроссплатформенная система для разработки ПО с ИИ-агентами. Открыть проект можно хоть с телефона, хоть с другого компьютера, хоть с холодильника. Достаточно совместимого браузера и доступа к серверу.
@@ -117,6 +119,8 @@
   <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="15 open PRs"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
+
+[KUIPS screen map](https://mikalaikryvusha.github.io/RemoteLLM/) · [Try settings and gestures](https://mikalaikryvusha.github.io/RemoteLLM/projects.html?settings)
 
 ### 1. What RemoteLLM offers
 
