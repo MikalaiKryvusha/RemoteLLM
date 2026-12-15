@@ -16,7 +16,7 @@
   cursor: pointer; color: var(--accent); font-size: var(--text-sm); font-weight: 600;
 }
 .indicator-key summary::-webkit-details-marker { display: none; }
-.indicator-key summary .icon { margin-left: auto; transition: transform 180ms var(--ease); }
+.indicator-key summary .icon { transition: transform 180ms var(--ease); }
 .indicator-key[open] summary .icon { transform: rotate(180deg); }
 .indicator-key .project-legend { padding-top: 4px; }
 @supports (interpolate-size: allow-keywords) {
