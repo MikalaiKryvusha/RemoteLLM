@@ -22,6 +22,8 @@
 
 [Карта экранов KUIPS](https://mikalaikryvusha.github.io/RemoteLLM/) · [Попробовать настройки и жесты](https://mikalaikryvusha.github.io/RemoteLLM/projects.html?settings)
 
+[Макеты для телефона, планшета и компьютера](https://mikalaikryvusha.github.io/RemoteLLM/adaptive-map.html) · [Изменить ширину окна и попробовать](https://mikalaikryvusha.github.io/RemoteLLM/adaptive.html)
+
 ### 1. Что даёт RemoteLLM
 
 **1.1.** **Вайбкодинг в браузере.** RemoteLLM — кроссплатформенная система для разработки ПО с ИИ-агентами. Открыть проект можно хоть с телефона, хоть с другого компьютера, хоть с холодильника. Достаточно совместимого браузера и доступа к серверу.
@@ -121,6 +123,8 @@
 </p>
 
 [KUIPS screen map](https://mikalaikryvusha.github.io/RemoteLLM/) · [Try settings and gestures](https://mikalaikryvusha.github.io/RemoteLLM/projects.html?settings)
+
+[Phone, tablet and desktop mockups](https://mikalaikryvusha.github.io/RemoteLLM/adaptive-map.html) · [Try the responsive prototype](https://mikalaikryvusha.github.io/RemoteLLM/adaptive.html)
 
 ### 1. What RemoteLLM offers
 
