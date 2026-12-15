@@ -1,0 +1,110 @@
+// From app/: npm run build && npm install --no-save playwright-core && node scripts/adaptive-layout.cjs
+// Local Chrome, no account, real compiled UI with in-memory API fixtures.
+const { chromium } = require('playwright-core')
+const assert = require('node:assert/strict')
+const path = require('node:path')
+const projects = ['Atlas', 'Beta'].map(id => ({ id, name: id, path: id }))
+const agent = { id: 'codex', name: 'Codex', product: 'Codex', modes: [{ id: 'default', title: 'Default' }] }
+const chats = projects.map(({ id }, index) => ({
+  id: String(index), projectId: id, agent, title: 'Demo ' + index, updatedAt: new Date().toISOString(),
+  status: 'idle', unread: index === 1, permissionMode: 'default', pendingPermissions: [],
+  context: { percentage: 38, maxTokens: 1000, totalTokens: 380, at: new Date().toISOString() },
+}))
+const entries = Array.from({ length: 80 }, (_, i) => ({
+  seq: i + 1, at: new Date().toISOString(), kind: i % 2 ? 'assistant' : 'user',
+  text: 'Entry ' + i + '. ' + 'A long line of text that wraps as the reading pane gets narrower. '.repeat(5),
+}))
+
+async function run(browser) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
+  page.setDefaultTimeout(5000)
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  let loads = 0
+  await page.routeWebSocket('**/*', ws => ws.onMessage(() =>
+    ws.send(JSON.stringify({ type: 'hello', serverTime: new Date().toISOString() }))))
+  await page.route('**/*', route => {
+    const req = route.request()
+    const url = new URL(req.url())
+    assert.equal(url.origin, 'http://localhost:38941')
+    const name = url.pathname
+    if (!name.startsWith('/api/')) {
+      const file = name === '/' ? 'index.html' : name.slice(1)
+      return route.fulfill({ path: path.join(__dirname, '../dist', file) })
+    }
+    assert.equal(req.method(), 'GET', 'Navigation must not change the unread chat')
+    if (name.endsWith('/entries')) loads++
+    const fixtures = {
+      '/api/projects': projects, '/api/chats': chats, '/api/chats/0': chats[0],
+      '/api/chats/0/entries': entries, '/api/settings/tools': { codexImagePreviews: true },
+    }
+    return route.fulfill({ json: fixtures[name] ?? agent })
+  })
+  await page.addInitScript(() => {
+    localStorage.setItem('remotellm.token', 'test')
+    sessionStorage.setItem('remotellm.home.project', 'Atlas')
+  })
+  await page.goto('http://localhost:38941/#/chat/0')
+  await page.locator('.feed .bubble').first().waitFor()
+  const dial = page.locator('.context-dial')
+  const card = page.locator('.context-card')
+  for (const method of ['click', 'keyboard', 'escape']) {
+    if (method === 'click') await dial.click()
+    else await dial.press('Enter')
+    await card.waitFor()
+    if (method === 'escape') await page.keyboard.press('Escape')
+    else await page.mouse.click(100, 300)
+    await card.waitFor({ state: 'hidden' })
+    assert.equal(await dial.evaluate(el => el.matches(':focus-visible')), method === 'escape')
+  }
+
+  const field = page.locator('.composer__input')
+  await field.fill('Draft')
+  const original = await field.elementHandle()
+  await page.locator('.composer input[type=file]').setInputFiles(path.join(__dirname, '../../docs/readme/prs.webp'))
+  await page.locator('.attachment__remove').waitFor()
+  const initial = loads
+  await page.locator('.chat-body .scroll').evaluate(el => { el.scrollTop = el.scrollHeight / 2 })
+  const position = () => page.evaluate(() => {
+    const top = document.querySelector('.chat-body .scroll').getBoundingClientRect().top
+    const item = [...document.querySelectorAll('.bubble')].find(el => el.getBoundingClientRect().bottom > top)
+    return item.textContent.split('.')[0]
+  })
+  await page.waitForTimeout(100)
+  const before = await position()
+  for (const width of [390, 320, 767, 768, 1024, 1199, 1200, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.waitForTimeout(100)
+    const chat = await page.locator('.detail').boundingBox()
+    assert.equal(chat.width, width - (width >= 1200 ? 560 : width >= 768 ? 320 : 0))
+    assert.ok(await original.evaluate(el => el.isConnected))
+    assert.equal(await field.inputValue(), 'Draft')
+    assert.equal(await page.locator('.attachment__remove').count(), 1)
+    assert.equal(await position(), before, 'Reading position at width ' + width)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  assert.equal(loads, initial)
+  const fold = async (control, pane, width) => {
+    await page.click(control)
+    await page.locator('.workspace').evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)))
+    assert.equal(await page.locator(pane).evaluate(el => el.clientWidth), width)
+  }
+  await fold('.rail-toggle', '.home__header', 78)
+  const centers = await page.locator('.rail-tools svg,.project-dot__circle,.rail-toggle svg').evaluateAll(nodes =>
+    nodes.map(el => { const r = el.getBoundingClientRect(); return r.x + r.width / 2 }))
+  assert.ok(centers.length >= 6 && centers.every(x => x === 39))
+  await fold('.rail-toggle', '.home__header', 220)
+  await fold('.list-toggle', '.home__sheet', 0)
+  await fold('.list-toggle', '.home__sheet', 340)
+  await page.click('.project-dot[title="Beta"]')
+  assert.equal(await page.locator('.chat-row').count(), 1)
+  assert.ok(page.url().endsWith('/chat/0'))
+  assert.equal(await field.inputValue(), 'Draft')
+  assert.deepEqual(errors, [])
+  console.log('Passed: focus, drafts, attachment, reading position, alignment and navigation')
+}
+
+;(async () => {
+  const browser = await chromium.launch({ channel: 'chrome' })
+  try { await run(browser) } finally { await browser.close() }
+})()
