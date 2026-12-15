@@ -26,8 +26,11 @@ async function run(browser) {
   let loads = 0
   entries.at(-1).text = '![Preview](https://example.org/preview.webp)'
 
-  await page.routeWebSocket('**/*', ws => ws.onMessage(() =>
-    ws.send(JSON.stringify({ type: 'hello', serverTime: new Date().toISOString() }))))
+  let socket
+  await page.routeWebSocket('**/*', ws => {
+    socket = ws
+    ws.onMessage(() => ws.send(JSON.stringify({ type: 'hello', serverTime: new Date().toISOString() })))
+  })
   await page.route('**/*', route => {
     const req = route.request()
     const url = new URL(req.url())
@@ -155,6 +158,7 @@ async function run(browser) {
   assert.equal(await page.locator('.chat-row').count(), 2)
   assert.equal(await page.locator('.chat-row').first().getAttribute('aria-current'), 'page')
   assert.equal(await page.locator('.chat-head__project').textContent(), 'Beta')
+  assert.equal(await page.locator('.attachment__remove').count(), 0)
   await field.fill('Beta draft')
   await page.click('.project-dot[title="Beta"]')
   assert.equal(await page.locator('.chat-row').count(), 3)
@@ -170,6 +174,28 @@ async function run(browser) {
   await page.click('.project-dot[title="Atlas"]')
   await page.waitForURL(/#\/chat\/0$/)
   assert.equal(await field.inputValue(), 'Draft')
+  assert.equal(await page.locator('.attachment__remove').count(), 1)
+  await page.locator('.feed .bubble').first().waitFor()
+  const delta = () => socket.send(JSON.stringify({ type: 'delta', chatId: '0', text: 'Stream '.repeat(400) }))
+  const bottomGap = () => page.locator('.chat-body .scroll').evaluate(el =>
+    el.scrollHeight - el.scrollTop - el.clientHeight)
+  delta()
+  await page.locator('.stream__cursor').waitFor()
+  assert.ok(await bottomGap() < 2)
+  await page.mouse.move(900, 420)
+  await page.mouse.wheel(0, -12)
+  await page.locator('.jump').waitFor()
+  const top = () => page.locator('.chat-body .scroll').evaluate(el => el.scrollTop)
+  await page.waitForTimeout(100)
+  const reading = await top()
+  delta()
+  await page.waitForFunction(() => document.querySelector('.stream__cursor').parentElement.textContent.length > 3000)
+  assert.ok(Math.abs((await top()) - reading) < 2)
+  await page.click('.jump')
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.chat-body .scroll')
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 2
+  })
   await page.locator('.attachment__remove').click()
   await field.press('End')
   await field.press('Shift+Enter')
