@@ -454,6 +454,12 @@ export function ChatScreen({ id }: { id: string }) {
         <div
           class="scroll"
           ref={scrollRef}
+          onClickCapture={event => {
+            if ((event.target as Element).closest('.block-toggle[aria-expanded="false"]')) {
+              stick.current = false;
+              autoScrolling.current = false;
+            }
+          }}
           onScroll={onScroll}
           onTouchStart={() => (autoScrolling.current = false)}
           onWheel={() => (autoScrolling.current = false)}
