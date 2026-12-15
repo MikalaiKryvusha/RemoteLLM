@@ -19,6 +19,7 @@ function setup(t: TestContext, extra: Partial<Engine> = {}) {
   config.defaultPermissionMode = 'default';
   const starts: SessionOptions[] = [];
   const sent: string[] = [];
+  const settings: string[] = [];
   ENGINES['runtime-fixture'] = () => ({
     id: 'runtime-fixture', displayName: 'Fixture', agentName: 'Fixture',
     models: async () => [], permissionModes: ['default'],
@@ -30,7 +31,9 @@ function setup(t: TestContext, extra: Partial<Engine> = {}) {
         close() { close(); },
         send(text) { sent.push(text); },
         async interrupt() {},
-        async setPermissionMode() {}, async setModel() {}, async setEffort() {},
+        async setPermissionMode(mode) { settings.push('mode=' + mode); },
+        async setModel(model) { settings.push('model=' + model); },
+        async setEffort(level) { settings.push('effort=' + level); },
       };
     },
     ...extra,
@@ -44,7 +47,27 @@ function setup(t: TestContext, extra: Partial<Engine> = {}) {
     delete ENGINES['runtime-fixture'];
     rmSync(dir, { recursive: true, force: true });
   });
-  return { runtime, store, starts, sent, projectId: config.projects[0].id };
+  return { runtime, store, starts, sent, settings, projectId: config.projects[0].id };
+}
+
+for (const betweenTurns of [false, true]) {
+  test(betweenTurns ? 'settings wait for the next turn when requested' : 'live settings keep messages in the same session', async t => {
+    const { runtime, starts, sent, settings, projectId } = setup(t, {
+      ...(betweenTurns ? { settingsBetweenTurns: true } : {}),
+      permissionModes: ['default', 'plan'],
+      models: async () => [{ value: 'test', displayName: 'Test', description: '', effortLevels: ['high'] }],
+    });
+    const { id } = runtime.createChat(projectId);
+    await runtime.send(id, 'first');
+    await runtime.setPermissionMode(id, 'plan');
+    await runtime.setModel(id, 'test');
+    await runtime.setEffort(id, 'high');
+    await runtime.send(id, 'second');
+    assert.equal(starts.length, 1);
+    assert.deepEqual(settings, betweenTurns ? [] : ['mode=plan', 'model=test', 'effort=high']);
+    assert.deepEqual(sent, betweenTurns ? ['first'] : ['first', 'second']);
+    assert.equal(!!runtime.chat(id).nextSettings, betweenTurns);
+  });
 }
 
 test('a message sent while a permission request is open keeps the chat waiting (#4)', async t => {
