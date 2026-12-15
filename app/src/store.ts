@@ -1,3 +1,4 @@
+import { clearAttachmentDrafts } from './attachments';
 import { notifySound, unlockOnInteraction } from './sounds';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api, ApiError, Socket, token, type ConnState } from './api';
@@ -98,6 +99,7 @@ export function logout(): void {
   window.removeEventListener('pointerup', unlockOnInteraction, true);
   window.removeEventListener('keydown', unlockOnInteraction, true);
   socket.stop();
+  clearAttachmentDrafts();
   token.clear();
   set({ conn: 'offline', chats: {}, entries: {}, streaming: {}, activity: {}, loaded: false });
 }

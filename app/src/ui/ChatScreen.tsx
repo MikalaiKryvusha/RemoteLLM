@@ -16,7 +16,8 @@ import { PermissionCard } from './Permission';
 import { ProjectHooks } from './ProjectHooks';
 import { CommandSettings } from './CommandSettings';
 
-const NEAR_BOTTOM_PX = 80;
+// Допуск только на округление scrollTop при масштабировании страницы.
+const NEAR_BOTTOM_PX = 2;
 const draftKey = (id: string) => `remotellm.draft.${id}`;
 
 function ChatMenu({
@@ -262,7 +263,7 @@ function Composer({ chat, offline, onSent }: { chat: Chat; offline: boolean; onS
   const [error, setError] = useState('');
   const ref = useRef<HTMLTextAreaElement>(null);
   const working = chat.status === 'working' || chat.status === 'waiting';
-  const files = useAttachments();
+  const files = useAttachments(chat.id);
   const hasDraft = !!text.trim() || files.items.length > 0;
   const preferSteer = chat.canSteer && chat.messageMode === 'steer';
   const steering = working && preferSteer;
@@ -430,6 +431,8 @@ export function ChatScreen({ id, listHidden, toggleList }: {
   const agent = useAgent(chat);
   const scrollRef = useRef<HTMLDivElement>(null);
   const stick = useRef(true);
+  const [paused, setPaused] = useState(false);
+  const touchY = useRef<number | null>(null);
   const autoScrolling = useRef(false);
   const lastHeight = useRef(0);
   const lastWidth = useRef(0);
@@ -495,6 +498,18 @@ export function ChatScreen({ id, listHidden, toggleList }: {
     return () => ro.disconnect();
   }, [id, !!chat, !!entries, entries?.length === 0]);
 
+  // Колесо и касание приходят раньше scroll. Следующий фрагмент ответа уже
+  // может перерисовать ленту, поэтому снимаем привязку сразу.
+  function pauseFollow() {
+    const el = scrollRef.current;
+    if (!el || el.scrollTop <= 0 || !stick.current) return;
+    if (autoScrolling.current) el.scrollTo({ top: el.scrollTop, behavior: 'instant' });
+    autoScrolling.current = false;
+    stick.current = false;
+    setPaused(true);
+    anchor.current = readingPosition(el);
+  }
+
   function onScroll() {
     const el = scrollRef.current!;
     const near = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
@@ -509,6 +524,7 @@ export function ChatScreen({ id, listHidden, toggleList }: {
       if (!near) return;
       autoScrolling.current = false;
     }
+    if (stick.current !== near) setPaused(!near);
     stick.current = near;
     anchor.current = near ? null : readingPosition(el);
     if (near) {
@@ -529,6 +545,7 @@ export function ChatScreen({ id, listHidden, toggleList }: {
     const el = scrollRef.current;
     if (!el) return;
     stick.current = true;
+    setPaused(false);
     seen.current = count;
     setNewCount(0);
     const animate = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -595,8 +612,19 @@ export function ChatScreen({ id, listHidden, toggleList }: {
           class="scroll"
           ref={scrollRef}
           onScroll={onScroll}
-          onTouchStart={() => (autoScrolling.current = false)}
-          onWheel={() => (autoScrolling.current = false)}
+          onTouchStart={e => {
+            if ((e.target as Element).closest('.viewer')) return;
+            touchY.current = e.touches.length === 1 ? e.touches[0].clientY : null;
+          }}
+          onTouchMove={e => {
+            if ((e.target as Element).closest('.viewer')) return;
+            if (e.touches.length !== 1) touchY.current = null;
+            if (touchY.current !== null && e.touches[0].clientY - touchY.current > 6) pauseFollow();
+          }}
+          onWheel={e => {
+            if ((e.target as Element).closest('.viewer')) return;
+            if (!e.ctrlKey && e.deltaY < 0 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) pauseFollow();
+          }}
         >
           {loadError ? (
             <Empty title="Не удалось загрузить историю" text={loadError}>
@@ -622,9 +650,9 @@ export function ChatScreen({ id, listHidden, toggleList }: {
             />
           )}
         </div>
-        {newCount > 0 && (
+        {(paused || newCount > 0) && (
           <button type="button" class="jump" onClick={() => toBottom()}>
-            ↓ Новые записи · {newCount}
+            {newCount > 0 ? `↓ Новые записи · ${newCount}` : '↓ К последнему сообщению'}
           </button>
         )}
       </div>
