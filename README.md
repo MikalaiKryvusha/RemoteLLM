@@ -60,6 +60,7 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
+| На компьютере проекты, список чатов и переписка открываются рядом. Боковые панели можно свернуть. На планшете остаются две области, на телефоне одна. | [feature/adaptive-layout][wide-branch] · [Код][wide-code] | [#36][wide-issue] |
 | «Работают» и «Ждут тебя» показывают число чатов с учётом выбранного проекта и поиска. | [fix/chat-filter-counts][counts-branch] · [Код][counts-code] | [#34][counts-issue] |
 | На значках проектов видны работа агента, запрос действия и завершённая работа. Индикаторы можно отключить в настройках. Ветка включает исправление счётчиков. | [feature/project-indicators][dots-branch] · [Код][dots-code] | [#35][dots-issue] |
 
@@ -162,6 +163,7 @@
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
+| On desktop, projects, chats and the conversation appear side by side. The side panels collapse independently. Smaller windows show two panes or a single screen. | [feature/adaptive-layout][wide-branch] · [Code][wide-code] | [#36][wide-issue] |
 | The working and attention filters count chats matching the selected project and search query. | [fix/chat-filter-counts][counts-branch] · [Code][counts-code] | [#34][counts-issue] |
 | Project icons show work in progress, requests for action and completed work. You can turn the indicators off in Settings. This branch includes the counter fix. | [feature/project-indicators][dots-branch] · [Code][dots-code] | [#35][dots-issue] |
 
@@ -234,3 +236,6 @@
 [dots-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/project-indicators
 [dots-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/db592ed8cb9a4da0bfc2964905b46ea293313df4
 [dots-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/35
+[wide-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/adaptive-layout
+[wide-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/113675c1338e143f6f1334aa11e487cf9f3a5a29
+[wide-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/36
