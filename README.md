@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="20 открытых PR"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="15 открытых PR"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
@@ -52,26 +52,26 @@
 
 **3.1.** Ветка `main` повторяет [оригинал][base]. Ветка `develop` объединяет доработки форка для повседневной работы и тестирования.
 
-**3.2.** Для каждой доработки открыт отдельный пулл-реквест (PR) в оригинальном проекте. Решение о включении изменений принимает автор RemoteLLM.
+**3.2.** Автор уже принял пять доработок. В таблице они отмечены галочкой в столбце PR. Решение о включении изменений принимает автор RemoteLLM.
 
-✅ Есть · ➖ Нет · 💡 [Открыто 20 PR][pulls] на 14 декабря 2026 года
+✅ Есть · ➖ Нет · 💡 [Открыто 15 PR][pulls] на 15 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
 | Чаты с Claude Code, история, остановка агента | ✅ | ✅ | — |
 | Подключение телефона по QR-коду | ✅ | ✅ | — |
-| Чаты с Codex CLI | ➖ | ✅ | 💡 [#3] |
-| Список моделей | Для агента новых чатов | Для агента текущего чата | 💡 [#1] |
-| Режимы работы и доступные действия | Общий список | Для каждого агента | 💡 [#2] |
+| Чаты с Codex CLI | ✅ | ✅ | ✅ [#3] |
+| Список моделей | Для агента текущего чата | Для агента текущего чата | ✅ [#1] |
+| Режимы работы и доступные действия | Для каждого агента | Для каждого агента | ✅ [#2] |
 | Сообщение во время работы агента | Очередь | Очередь или корректировка задачи в Codex | 💡 [#14] |
-| Режимы «Авто в проекте» и «Авто» для Codex | ➖ | ✅ | 💡 [#15] |
+| Режимы «Авто в проекте» и «Авто» для Codex | ✅ | ✅ | ✅ [#15] |
 | Доверие к хукам Codex и регистр буквы диска в Windows | ➖ | ✅ | 💡 [#13] |
 | Запуски хуков Codex в ленте чата | ➖ | ✅ | 💡 [#28] |
 | Сколько контекста осталось у Codex | ➖ | ✅ | 💡 [#21] |
 | Просмотр изображений из инструментов Codex | ➖ | ✅ | 💡 [#23] |
 | Звуковые оповещения о событиях Codex | ➖ | ✅ | 💡 [#29] |
 | Подтверждение и прокрутка команд | Общие правила | Настройки проекта | 💡 [#20] |
-| Обновление кнопки подтверждения при изменении размера блока команды | ➖ | ✅ | 💡 [#10] |
+| Обновление кнопки подтверждения при изменении размера блока команды | ✅ | ✅ | ✅ [#10] |
 | Проверка, ждёт ли сервер решения по запросу, если чат обновился с задержкой | ➖ | ✅ | 💡 [#19] |
 | Прокрутка длинного названия чата | ➖ | ✅ | 💡 [#17] |
 | Закрытие нижних панелей жестом вниз | ➖ | ✅ | 💡 [#18] |
@@ -105,7 +105,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="20 open PRs"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="15 open PRs"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
 
@@ -141,26 +141,26 @@
 
 **3.1.** The `main` branch mirrors [upstream][base]. The `develop` branch brings the fork’s changes together for daily use and testing.
 
-**3.2.** Each change has its own pull request (PR) in the original project. The author of RemoteLLM decides which changes to merge.
+**3.2.** Five changes have been merged. A check mark in the PR column identifies them. The author of RemoteLLM decides which changes to merge.
 
-✅ Available · ➖ Unavailable · 💡 [20 open PRs][pulls] as of December 14, 2026
+✅ Available · ➖ Unavailable · 💡 [15 open PRs][pulls] as of December 15, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
 | Claude Code chats, history and stop button | ✅ | ✅ | — |
 | Pairing by QR code | ✅ | ✅ | — |
-| Codex CLI chats | ➖ | ✅ | 💡 [#3] |
-| Model list | Agent for new chats | Agent in the current chat | 💡 [#1] |
-| Modes and available actions | Shared list | Per agent | 💡 [#2] |
+| Codex CLI chats | ✅ | ✅ | ✅ [#3] |
+| Model list | Agent in the current chat | Agent in the current chat | ✅ [#1] |
+| Modes and available actions | Per agent | Per agent | ✅ [#2] |
 | Messages while the agent is working | Queue | Queue or steer the current task in Codex | 💡 [#14] |
-| Codex automation modes for project access and full access | ➖ | ✅ | 💡 [#15] |
+| Codex automation modes for project access and full access | ✅ | ✅ | ✅ [#15] |
 | Codex hook trust and drive letter case on Windows | ➖ | ✅ | 💡 [#13] |
 | Codex hook runs in the chat feed | ➖ | ✅ | 💡 [#28] |
 | Remaining context in Codex | ➖ | ✅ | 💡 [#21] |
 | Image previews from Codex tools | ➖ | ✅ | 💡 [#23] |
 | Sound alerts for Codex events | ➖ | ✅ | 💡 [#29] |
 | Command confirmation and scrolling requirements | Shared rules | Per project | 💡 [#20] |
-| Approval button updates when the command area resizes | ➖ | ✅ | 💡 [#10] |
+| Approval button updates when the command area resizes | ✅ | ✅ | ✅ [#10] |
 | Permission status checks when chat updates lag | ➖ | ✅ | 💡 [#19] |
 | Scrolling long chat titles | ➖ | ✅ | 💡 [#17] |
 | Swipe down to dismiss bottom sheets | ➖ | ✅ | 💡 [#18] |
