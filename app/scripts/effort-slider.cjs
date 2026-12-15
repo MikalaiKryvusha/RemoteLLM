@@ -20,7 +20,7 @@ async function test(browser, width, engine) {
   const supported = engine === 'codex' ? ['low','medium','high','xhigh'] : ['low','medium','high','xhigh','max']
   const models = [
     {value:'default', displayName:agent.name, description:'Настройки агента', effortLevels:supported},
-    {value:'full', displayName:model, description:'Для сложных задач', effortLevels:supported},
+    {value:'full', displayName:model, supportsFast:true, description:'Для сложных задач', effortLevels:supported},
     {value:'short', displayName:'Mini', description:'Быстрые ответы', effortLevels:['low','medium']},
     {value:'fixed', displayName:'Lite', description:'Без выбора усилия', effortLevels:[]},
     {value:'single', displayName:'Pro', description:'Один уровень', effortLevels:['high']},
@@ -32,6 +32,7 @@ async function test(browser, width, engine) {
     if(req.method()==='PATCH'){
       const patch=req.postDataJSON()
       patches.push(patch)
+      chat.fast=patch.fast
       chat.effort=patch.effort
       chat.modelChoice=patch.model
     }
@@ -60,6 +61,15 @@ async function test(browser, width, engine) {
   assert.ok(rect.width>=list.width-1 && rect.height>=48 && rect.y+rect.height<=list.y)
   assert.equal(await page.locator('.effort__ticks span').count(),supported.length+1)
   assert.ok(await page.locator('.sheet__body').evaluate(el=>el.scrollWidth===el.clientWidth))
+  const bolt=page.getByRole('button',{name:'Ускорение Fast'})
+  if(engine==='codex'){
+    assert.equal(await bolt.getAttribute('aria-pressed'),'false')
+    await bolt.tap()
+    assert.equal(await bolt.getAttribute('aria-pressed'),'true')
+    assert.equal(await selected(),'Высокое')
+    assert.match(await page.locator('#fast-note').innerText(),/повышенный расход/)
+    assert.equal(patches.length,0)
+  }else assert.equal(await bolt.count(),0)
   // CAPTURE
   for(let i=0;i<=supported.length;i++){
     await page.touchscreen.tap(rect.x+24+(rect.width-48)*i/supported.length,rect.y+rect.height/2)
@@ -75,6 +85,7 @@ async function test(browser, width, engine) {
   await slider.press('ArrowRight')
   assert.equal(await selected(),'Низкое')
   await pick('Mini')
+  assert.equal(await bolt.count(),0)
   assert.equal(await selected(),'Низкое')
   await pick(model)
   await slider.press('End')
@@ -88,16 +99,28 @@ async function test(browser, width, engine) {
   await page.locator('.sheet').waitFor({state:'hidden'})
   assert.equal(patches.length,0)
   await open()
+  if(engine==='codex'){
+    assert.equal(await bolt.getAttribute('aria-pressed'),'false')
+    await bolt.click()
+  }
   await slider.press('ArrowLeft')
   await page.getByRole('button',{name:'Применить',exact:true}).click()
   await page.locator('.sheet').waitFor({state:'hidden'})
-  assert.deepEqual(patches,[{model:'full',effort:'medium'}])
+  assert.deepEqual(patches,[{model:'full',effort:'medium',...(engine==='codex'?{fast:true}:{})}])
+  if(engine==='codex'){
+    await open()
+    assert.equal(await bolt.getAttribute('aria-pressed'),'true')
+    await bolt.click()
+    await page.getByRole('button',{name:'Применить',exact:true}).click()
+    await page.locator('.sheet').waitFor({state:'hidden'})
+    assert.deepEqual(patches[1],{model:'full',effort:'medium',fast:false})
+  }
   await page.goto('http://localhost:38941/#/new/demo')
   await page.locator('.select-row[aria-label^="Модель"]').click()
   await slider.press('Home')
   await page.getByRole('button',{name:'Применить',exact:true}).click()
   await page.locator('.sheet').waitFor({state:'hidden'})
-  assert.equal(patches.length,1)
+  assert.equal(patches.length,engine==='codex'?2:1)
   assert.deepEqual(errors,[])
   console.log('Passed',engine,width,rect.width,rect.height)
   await page.close()
