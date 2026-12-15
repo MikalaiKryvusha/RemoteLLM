@@ -1,3 +1,4 @@
+import { onMessageKey } from '../messageKeys';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useAttachments } from '../attachments';
 import { pendingPermissions } from '../feed';
@@ -364,12 +365,7 @@ function Composer({ chat, offline, onSent }: { chat: Chat; offline: boolean; onS
                 void files.add(pasted);
               }
             }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
-                e.preventDefault();
-                void send();
-              }
-            }}
+            onKeyDown={e => onMessageKey(e, send)}
             aria-label={`Сообщение для ${agent.name}`}
           />
         </div>

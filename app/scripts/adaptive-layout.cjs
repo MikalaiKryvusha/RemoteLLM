@@ -22,6 +22,7 @@ async function run(browser) {
   page.setDefaultTimeout(5000)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
+  const sent = []
   let loads = 0
   entries.at(-1).text = '![Preview](https://example.org/preview.webp)'
 
@@ -42,6 +43,10 @@ async function run(browser) {
     if (!name.startsWith('/api/')) {
       const file = name === '/' ? 'index.html' : name.slice(1)
       return route.fulfill({ path: path.join(__dirname, '../dist', file) })
+    }
+    if (name === '/api/chats/0/messages' && req.method() === 'POST') {
+      sent.push(req.postDataJSON().text)
+      return route.fulfill({ json: { ok: true } })
     }
     assert.equal(req.method(), 'GET', 'Navigation must not change the unread chat')
     if (name.endsWith('/entries')) loads++
@@ -191,6 +196,22 @@ async function run(browser) {
     const el = document.querySelector('.chat-body .scroll')
     return el.scrollHeight - el.scrollTop - el.clientHeight < 2
   })
+  await page.locator('.attachment__remove').click()
+  await field.press('End')
+  await field.press('Shift+Enter')
+  assert.equal(await field.inputValue(), 'Draft\n')
+  await field.press('Enter')
+  await page.waitForFunction(() => document.querySelector('.composer__input').value === '')
+  assert.deepEqual(sent, ['Draft'])
+  await page.click('.rail-tools [title="Настройки"]')
+  await page.getByRole('radio', { name: /RemoteLLM/ }).check()
+  await page.reload()
+  await field.fill('Remote')
+  await field.press('Enter')
+  assert.equal(await field.inputValue(), 'Remote\n')
+  await field.press('Control+Enter')
+  await page.waitForFunction(() => document.querySelector('.composer__input').value === '')
+  assert.deepEqual(sent, ['Draft', 'Remote'])
   assert.deepEqual(errors, [])
   console.log('Passed: focus, drafts, attachment, reading position, alignment and navigation')
 }

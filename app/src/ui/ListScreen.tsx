@@ -1,3 +1,4 @@
+import { messageKeys, saveMessageKeys } from '../messageKeys';
 import { chatFilters, type Filter } from '../chatFilters';
 import { IndicatorLegend, ProjectIndicator, projectLabel } from './ProjectIndicators';
 import { SoundSheet } from './SoundSheet';
@@ -73,6 +74,27 @@ type SettingsProps = {
   onIndicatorsChange: (enabled: boolean) => void;
 };
 
+function MessageKeySettings() {
+  const [scheme, setScheme] = useState(messageKeys);
+  return (
+    <fieldset class="message-keys">
+      <legend>Отправка сообщений</legend>
+      {(['classic', 'remotellm'] as const).map(value => (
+        <label key={value}>
+          <input type="radio" name="messageKeys" checked={scheme === value}
+            onChange={() => { saveMessageKeys(value); setScheme(value); }} />
+          <span>
+            <span class="choice__title">{value === 'classic' ? 'Классическая' : 'RemoteLLM'}</span>
+            <span class="choice__hint">{value === 'classic'
+              ? 'Enter — отправить, Shift+Enter — новая строка'
+              : 'Ctrl+Enter или ⌘+Enter — отправить, Enter — новая строка'}</span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
 function ToolSettings({ onClose, indicatorsEnabled, onIndicatorsChange }: SettingsProps) {
   const [sounds, setSounds] = useState(false);
   const previews = useApp(s => s.codexImagePreviews);
@@ -111,6 +133,7 @@ function ToolSettings({ onClose, indicatorsEnabled, onIndicatorsChange }: Settin
             <IndicatorLegend />
             <p class="sheet__note">Зелёная точка гаснет, когда вы прочитаете все новые результаты в проекте.</p>
           </details>
+          <MessageKeySettings />
         </div>
       </div>
       <div class="group">
