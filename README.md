@@ -60,8 +60,10 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
+| Шесть вариантов фанфар и «Герой» для уведомлений. У каждого события свой звук и громкость. | [feature/fanfares][sounds-branch] · [Код][sounds-code] | [#38][sounds-issue] |
+| Небольшая прокрутка вверх приостанавливает движение ленты во время ответа. Кнопка возвращает к последнему сообщению. | [feature/adaptive-layout][wide-branch] · [Код][scroll-code] | [#39][scroll-issue] |
 | Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [fix/markdown-image-width][image-branch] · [Код][image-code] | [#37][image-issue] |
-| На компьютере проекты, список чатов и переписка открываются рядом. Боковые панели можно свернуть. На планшете остаются две области, на телефоне одна. | [feature/adaptive-layout][wide-branch] · [Код][wide-code] | [#36][wide-issue] |
+| На компьютере проекты, список чатов и переписка открываются рядом. При выборе проекта открывается верхний чат. Боковые панели можно свернуть. На планшете остаются две области, на телефоне одна. | [feature/adaptive-layout][wide-branch] · [Код][wide-code] | [#36][wide-issue] |
 | «Работают» и «Ждут тебя» показывают число чатов с учётом выбранного проекта и поиска. | [fix/chat-filter-counts][counts-branch] · [Код][counts-code] | [#34][counts-issue] |
 | На значках проектов видны работа агента, запрос действия и завершённая работа. Индикаторы можно отключить в настройках. Ветка включает исправление счётчиков. | [feature/project-indicators][dots-branch] · [Код][dots-code] | [#35][dots-issue] |
 
@@ -164,8 +166,10 @@
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
+| Six fanfares and Hero for notifications. Each event has its own sound and volume. | [feature/fanfares][sounds-branch] · [Code][sounds-code] | [#38][sounds-issue] |
+| Scroll up slightly to pause automatic scrolling during a reply. Jump back to the latest message with one tap. | [feature/adaptive-layout][wide-branch] · [Code][scroll-code] | [#39][scroll-issue] |
 | Markdown images fit the message bubble. Select an image to open it full screen. | [fix/markdown-image-width][image-branch] · [Code][image-code] | [#37][image-issue] |
-| On desktop, projects, chats and the conversation appear side by side. The side panels collapse independently. Smaller windows show two panes or a single screen. | [feature/adaptive-layout][wide-branch] · [Code][wide-code] | [#36][wide-issue] |
+| On desktop, projects, chats and the conversation appear side by side. Choosing a project opens the top chat. The side panels collapse independently. Smaller windows show two panes or a single screen. | [feature/adaptive-layout][wide-branch] · [Code][wide-code] | [#36][wide-issue] |
 | The working and attention filters count chats matching the selected project and search query. | [fix/chat-filter-counts][counts-branch] · [Code][counts-code] | [#34][counts-issue] |
 | Project icons show work in progress, requests for action and completed work. You can turn the indicators off in Settings. This branch includes the counter fix. | [feature/project-indicators][dots-branch] · [Code][dots-code] | [#35][dots-issue] |
 
@@ -244,3 +248,8 @@
 [image-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/fix/markdown-image-width
 [image-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/13c43586faf5f674bc3e9721aa35db1ea0364799
 [image-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/37
+[sounds-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/fanfares
+[sounds-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/2f7e61a9418f599ff8da41e1cec5606b80443c59
+[sounds-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/38
+[scroll-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/ad20dcb3786c5e3a6b4d3e985bec1c86402d60bc
+[scroll-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/39
