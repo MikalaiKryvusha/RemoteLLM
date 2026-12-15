@@ -3,7 +3,7 @@ import { createInterface } from 'node:readline';
 
 export type Launch = (cwd: string) => ChildProcessWithoutNullStreams;
 export const launch: Launch = (cwd) =>
-  spawn(process.platform === 'win32' ? 'codex.exe' : 'codex', ['app-server', '--listen', 'stdio://'], {
+  spawn(process.platform === 'win32' ? 'codex.exe' : 'codex', ['app-server', '--listen', 'stdio://', '-c', 'features.instant_interrupt=false'], {
     cwd, windowsHide: true, stdio: 'pipe',
   });
 
