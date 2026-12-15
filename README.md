@@ -60,6 +60,7 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
+| Можно выбрать, отправляет Enter сообщение или добавляет новую строку. Настройка действует в первой задаче и в открытых чатах. | [feature/message-keys][keys-branch] · [Код][keys-code] | [#40][keys-issue] |
 | Шесть вариантов фанфар и «Герой» для уведомлений. У каждого события свой звук и громкость. | [feature/fanfares][sounds-branch] · [Код][sounds-code] | [#38][sounds-issue] |
 | Небольшая прокрутка вверх приостанавливает движение ленты во время ответа. Кнопка возвращает к последнему сообщению. | [feature/adaptive-layout][wide-branch] · [Код][scroll-code] | [#39][scroll-issue] |
 | Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [fix/markdown-image-width][image-branch] · [Код][image-code] | [#37][image-issue] |
@@ -166,6 +167,7 @@
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
+| Choose whether Enter sends the message or inserts a line break. The setting applies to the first task and existing chats. | [feature/message-keys][keys-branch] · [Code][keys-code] | [#40][keys-issue] |
 | Six fanfares and Hero for notifications. Each event has its own sound and volume. | [feature/fanfares][sounds-branch] · [Code][sounds-code] | [#38][sounds-issue] |
 | Scroll up slightly to pause automatic scrolling during a reply. Jump back to the latest message with one tap. | [feature/adaptive-layout][wide-branch] · [Code][scroll-code] | [#39][scroll-issue] |
 | Markdown images fit the message bubble. Select an image to open it full screen. | [fix/markdown-image-width][image-branch] · [Code][image-code] | [#37][image-issue] |
@@ -253,3 +255,6 @@
 [sounds-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/38
 [scroll-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/ad20dcb3786c5e3a6b4d3e985bec1c86402d60bc
 [scroll-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/39
+[keys-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/message-keys
+[keys-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/2e59c56f69c4af690f71e45abc52b848116aceb8
+[keys-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/40
