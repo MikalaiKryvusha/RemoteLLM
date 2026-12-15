@@ -653,7 +653,7 @@ export function ChatScreen({ id, listHidden, toggleList }: {
             </button>
           </div>
         ) : (
-          <>
+          <div class="composer-box">
             <Composer key={chat.id} chat={chat} offline={offline} onSent={() => toBottom(false)} />
             <div class="chat-tools">
               <button type="button" onClick={() => setSheet('model')}>
@@ -663,9 +663,8 @@ export function ChatScreen({ id, listHidden, toggleList }: {
                 <span>{chat.fullAuto ? AUTO_MODES[chat.fullAccess ? 'full' : 'project'].title : modeInfo(chat.permissionMode, chat.agent).title}</span>
                 <Icon name="down" size={15} />
               </button>
-              <span title={projectName}>{projectName}</span>
             </div>
-          </>
+          </div>
         )}
       </div>
 
