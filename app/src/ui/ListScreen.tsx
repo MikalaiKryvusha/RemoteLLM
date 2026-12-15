@@ -2,7 +2,7 @@ import { messageKeys, saveMessageKeys } from '../messageKeys';
 import { chatFilters, type Filter } from '../chatFilters';
 import { IndicatorLegend, ProjectIndicator, projectLabel } from './ProjectIndicators';
 import { SoundSheet } from './SoundSheet';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { relTime } from '../format';
 import { byRecentUse } from '../projects';
 import { go, href } from '../router';
@@ -267,6 +267,7 @@ export function ListScreen({ activeId, compact, toggleProjects, revealList }: Na
   const Menu = more === 'settings' ? ToolSettings : MoreSheet;
   const [filter, setFilter] = useSessionState<Filter>(FILTER_KEY, 'all');
   const [savedProject, setProject] = useSessionState<string | null>(PROJECT_KEY, null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState<string | null>(null);
 
   const byId = new Map(projects.map((p) => [p.id, p]));
@@ -276,6 +277,21 @@ export function ListScreen({ activeId, compact, toggleProjects, revealList }: Na
 
   const newChat = () => go(project ? { name: 'new', projectId: project } : { name: 'new' });
   const title = project ? byId.get(project)?.name : 'Чаты';
+  function selectProject(id: string) {
+    const next = project === id ? null : id;
+    setProject(next);
+    setFilter('all');
+    revealList();
+    // Only an explicit desktop selection opens a chat. Incoming events must not steal it.
+    if (!matchMedia('(min-width: 1200px)').matches) return;
+    setSearch(null);
+    listRef.current?.scrollTo(0, 0);
+    if (!next) return; // Снятие выбора меняет только список, оставляя правую область на месте.
+    const first = chatFilters(chats, next, '', 'all').list[0];
+    if (!first) go({ name: 'list' });
+    else if (first.id !== activeId) go({ name: 'chat', id: first.id });
+  }
+
   const chip = (id: Filter, label: string, count?: number) => (
     <button
       type="button"
@@ -321,11 +337,7 @@ export function ListScreen({ activeId, compact, toggleProjects, revealList }: Na
                 class={`project-dot${project === p.id ? ' project-dot--on' : ''}`}
                 aria-pressed={project === p.id}
                 aria-label={projectLabel(p.name, states)}
-                onClick={() => {
-                  setProject(project === p.id ? null : p.id);
-                  setFilter('all');
-                  revealList();
-                }}
+                onClick={() => selectProject(p.id)}
               >
                 <span class="project-dot__circle">
                   {p.name.trim()[0]?.toUpperCase()}
@@ -379,7 +391,7 @@ export function ListScreen({ activeId, compact, toggleProjects, revealList }: Na
           </div>
         )}
         <OfflineBanner conn={conn} onRetry={reconnect} />
-        <div class="scroll">
+        <div class="scroll" ref={listRef}>
           <div class="home__hrow">
             <h2 class="home__h">{title}</h2>
             {project && (

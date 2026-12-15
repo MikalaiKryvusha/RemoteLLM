@@ -10,6 +10,8 @@ const chats = projects.map(({ id }, index) => ({
   status: 'idle', unread: index === 1, permissionMode: 'default', pendingPermissions: [],
   context: { percentage: 38, maxTokens: 1000, totalTokens: 380, at: new Date().toISOString() },
 }))
+projects.push({ id: 'Empty', name: 'Empty', path: 'Empty' })
+chats.push({ ...chats[0], id: '2', projectId: 'Beta', title: 'Needs approval', status: 'waiting' })
 const entries = Array.from({ length: 80 }, (_, i) => ({
   seq: i + 1, at: new Date().toISOString(), kind: i % 2 ? 'assistant' : 'user',
   text: 'Entry ' + i + '. ' + 'A long line of text that wraps as the reading pane gets narrower. '.repeat(5),
@@ -47,6 +49,7 @@ async function run(browser) {
     if (name.endsWith('/entries')) loads++
     const fixtures = {
       '/api/projects': projects, '/api/chats': chats, '/api/chats/0': chats[0],
+      '/api/chats/2': chats[2], '/api/chats/2/entries': [],
       '/api/chats/0/entries': entries, '/api/settings/tools': { codexImagePreviews: true },
     }
     return route.fulfill({ json: fixtures[name] ?? agent })
@@ -137,9 +140,35 @@ async function run(browser) {
     assert.equal(await checkCanvas(), originalWidth)
   }
   await page.setViewportSize({ width: 1440, height: 900 })
+  for (const text of ['Draft', 'Line 1\nLine 2\nLine 3']) {
+    await field.fill(text)
+    await page.waitForFunction(() => {
+      const outer = document.querySelector('.composer-box').getBoundingClientRect()
+      const button = document.querySelector('.composer__send').getBoundingClientRect()
+      return Math.abs(outer.top + outer.height / 2 - button.top - button.height / 2) < 1
+    })
+  }
+  await field.fill('Draft')
+  await page.fill('.list-search input', 'Atlas')
   await page.click('.project-dot[title="Beta"]')
-  assert.equal(await page.locator('.chat-row').count(), 1)
-  assert.ok(page.url().endsWith('/chat/0'))
+  await page.waitForURL(/#\/chat\/2$/)
+  assert.equal(await page.locator('.chat-row').count(), 2)
+  assert.equal(await page.locator('.chat-row').first().getAttribute('aria-current'), 'page')
+  assert.equal(await page.locator('.chat-head__project').textContent(), 'Beta')
+  await field.fill('Beta draft')
+  await page.click('.project-dot[title="Beta"]')
+  assert.equal(await page.locator('.chat-row').count(), 3)
+  assert.ok(page.url().endsWith('/chat/2'))
+  assert.equal(await field.inputValue(), 'Beta draft')
+  await page.click('.project-dot[title="Empty"]')
+  await page.locator('.welcome').waitFor()
+  assert.equal(await field.count(), 0)
+  await page.click('.project-dot[title="Empty"]')
+  assert.equal(await page.locator('.chat-row').count(), 3)
+  assert.ok(await page.locator('.welcome').isVisible())
+  assert.equal(await field.count(), 0)
+  await page.click('.project-dot[title="Atlas"]')
+  await page.waitForURL(/#\/chat\/0$/)
   assert.equal(await field.inputValue(), 'Draft')
   await page.locator('.attachment__remove').click()
   await field.press('End')
