@@ -21,11 +21,17 @@ async function run(browser) {
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   let loads = 0
+  entries.at(-1).text = '![Preview](https://example.org/preview.webp)'
+
   await page.routeWebSocket('**/*', ws => ws.onMessage(() =>
     ws.send(JSON.stringify({ type: 'hello', serverTime: new Date().toISOString() }))))
   await page.route('**/*', route => {
     const req = route.request()
     const url = new URL(req.url())
+    if (url.href === 'https://example.org/preview.webp') {
+      assert.ok(!req.headers().authorization)
+      return route.fulfill({ path: path.join(__dirname, '../../docs/readme/prs.webp') })
+    }
     assert.equal(url.origin, 'http://localhost:38941')
     const name = url.pathname
     if (!name.startsWith('/api/')) {
@@ -58,6 +64,20 @@ async function run(browser) {
     assert.equal(await dial.evaluate(el => el.matches(':focus-visible')), method === 'escape')
   }
 
+  await page.setViewportSize({ width: 320, height: 800 })
+  const image = page.locator('.prose img')
+  await image.evaluate(el => el.decode())
+  assert.ok(await image.evaluate(el => {
+    const rect = el.getBoundingClientRect()
+    const bubble = el.closest('.bubble').getBoundingClientRect()
+    return rect.width > 0 && rect.left >= bubble.left && rect.right <= bubble.right &&
+      Math.abs(rect.width * el.naturalHeight / el.naturalWidth - rect.height) < 1
+  }))
+  await image.click()
+  await page.locator('.viewer img').waitFor()
+  await page.keyboard.press('Escape')
+  await page.locator('.viewer').waitFor({ state: 'hidden' })
+  await page.setViewportSize({ width: 1440, height: 900 })
   const field = page.locator('.composer__input')
   await field.fill('Draft')
   const original = await field.elementHandle()
