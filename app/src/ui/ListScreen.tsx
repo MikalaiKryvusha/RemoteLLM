@@ -10,7 +10,7 @@ import { go, href } from '../router';
 import { actions, logout, reconnect, useApp } from '../store';
 import { setTheme, themeChoice, type ThemeChoice } from '../theme';
 import type { Chat, Project } from '../types';
-import { Avatar, ConnIndicator, Empty, Icon, IconButton, navigateFromSheet, OfflineBanner, Sheet, dismissSheet } from './common';
+import { Avatar, ConnIndicator, Empty, Icon, IconButton, navigateFromSheet, OfflineBanner, Sheet, dismissSheet, type SheetNavigation } from './common';
 import { FoldersSheet } from './FoldersSheet';
 import { PairSheet } from './PairSheet';
 
@@ -68,8 +68,7 @@ const THEMES: { id: ThemeChoice; label: string }[] = [
 ];
 
 const INDICATORS_KEY = 'remotellm.projectIndicators';
-type SettingsProps = {
-  onClose: () => void;
+type SettingsProps = SheetNavigation & {
   indicatorsEnabled: boolean;
   onIndicatorsChange: (enabled: boolean) => void;
 };
@@ -95,8 +94,9 @@ function MessageKeySettings() {
   );
 }
 
-function ToolSettings({ onClose, indicatorsEnabled, onIndicatorsChange }: SettingsProps) {
+function ToolSettings({ onClose, onBack, indicatorsEnabled, onIndicatorsChange }: SettingsProps) {
   const [sounds, setSounds] = useState(false);
+  const [showColors, setShowColors] = useState(false);
   const previews = useApp(s => s.codexImagePreviews);
   const online = useApp(s => s.conn === 'online');
   const [busy, setBusy] = useState(false);
@@ -112,9 +112,9 @@ function ToolSettings({ onClose, indicatorsEnabled, onIndicatorsChange }: Settin
       setBusy(false);
     }
   }
-  if (sounds) return <SoundSheet onClose={onClose} />;
+  if (sounds) return <SoundSheet onClose={onClose} onBack={() => setSounds(false)} />;
   return (
-    <Sheet title="Настройки" onClose={onClose}>
+    <Sheet title="Настройки" onClose={onClose} onBack={onBack}>
       <div class="group">
         <span class="group__title">В этом браузере</span>
         <div class="settings-group">
@@ -128,11 +128,18 @@ function ToolSettings({ onClose, indicatorsEnabled, onIndicatorsChange }: Settin
             checked={indicatorsEnabled}
             onChange={onIndicatorsChange}
           />
-          <details class="indicator-key">
-            <summary><span class="color-key" aria-hidden="true" />Что означают цвета <Icon name="down" size={16} /></summary>
-            <IndicatorLegend />
-            <p class="sheet__note">Зелёная точка гаснет, когда вы прочитаете все новые результаты в проекте.</p>
-          </details>
+          <div class="indicator-key">
+            <button type="button" aria-expanded={showColors} aria-controls="indicator-legend"
+              onClick={() => setShowColors(value => !value)}>
+              <span class="color-key" aria-hidden="true" />Что означают цвета <Icon name="down" size={16} />
+            </button>
+            <div class="indicator-key__panel" id="indicator-legend" aria-hidden={!showColors}>
+              <div>
+                <IndicatorLegend />
+                <p class="sheet__note">Зелёная точка гаснет, когда вы прочитаете все новые результаты в проекте.</p>
+              </div>
+            </div>
+          </div>
           <MessageKeySettings />
         </div>
       </div>
@@ -159,9 +166,9 @@ function MoreSheet(props: SettingsProps) {
   const [theme, setThemeState] = useState(themeChoice());
   const [pair, setPair] = useState(false);
   const [folders, setFolders] = useState(false);
-  if (pair) return <PairSheet onClose={onClose} />;
-  if (folders) return <FoldersSheet onClose={onClose} />;
-  if (settings) return <ToolSettings {...props} />;
+  if (pair) return <PairSheet onClose={onClose} onBack={() => setPair(false)} />;
+  if (folders) return <FoldersSheet onClose={onClose} onBack={() => setFolders(false)} />;
+  if (settings) return <ToolSettings {...props} onBack={() => setSettings(false)} />;
   return (
     <Sheet title="Ещё" onClose={onClose}>
       <div class="menu">

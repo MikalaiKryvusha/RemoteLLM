@@ -16,21 +16,25 @@
 .color-key { width: 9px; height: 9px; background: #ffaf14; border-radius: 50%; margin-inline: 13px;
   box-shadow: -13px 0 #14d3ec, 13px 0 #10bb70; }
 
-.indicator-key summary {
-  display: flex; align-items: center; gap: 8px; min-height: 40px; padding-bottom: 10px;
+.sheet__back { margin-left: -10px; color: var(--accent); }
+.sheet__back + .sheet__title { flex: 1; min-width: 0; }
+.sheet__head > .btn { flex: none; }
+.indicator-key > button {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px;
+  padding: 0 0 10px; border: 0; background: none; text-align: left;
   cursor: pointer; color: var(--accent); font-size: var(--text-sm); font-weight: 600;
 }
-.indicator-key summary::-webkit-details-marker { display: none; }
-.indicator-key summary .icon { transition: transform 180ms var(--ease); }
-.indicator-key[open] summary .icon { transform: rotate(180deg); }
+.indicator-key > button .icon { transition: transform 240ms var(--ease); }
+.indicator-key > button[aria-expanded="true"] .icon { transform: rotate(180deg); }
 .indicator-key .project-legend { padding-top: 4px; }
-@supports (interpolate-size: allow-keywords) {
-  .indicator-key { interpolate-size: allow-keywords; }
-  .indicator-key::details-content {
-    block-size: 0; overflow: clip; opacity: 0;
-    transition: block-size 220ms var(--ease), opacity 180ms, content-visibility 220ms allow-discrete;
-  }
-  .indicator-key[open]::details-content { block-size: auto; opacity: 1; }
+.indicator-key__panel {
+  display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
+  transition: grid-template-rows 260ms var(--ease), opacity 180ms ease, visibility 0s 260ms;
+}
+.indicator-key__panel > div { min-height: 0; overflow: hidden; }
+.indicator-key__panel[aria-hidden="false"] {
+  grid-template-rows: 1fr; opacity: 1; visibility: visible;
+  transition-delay: 0s, 40ms, 0s;
 }
 @media (width < 768px) {
   .workspace:not([data-detail="list"]) .navigation { display: contents; }
@@ -174,7 +178,4 @@
     opacity: 0; transition: opacity 120ms ease;
   }
   .navigation :is(.project-dot,.rail-tools button,.rail-toggle):focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .indicator-key::details-content { transition: none; }
 }
