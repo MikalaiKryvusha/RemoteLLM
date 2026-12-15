@@ -61,7 +61,7 @@
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
 | Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [feature/project-reader][project-reader-branch] · [Код][project-reader-code] | [#46][project-reader-issue] |
-| Уточнение сразу видно в чате. Codex обрабатывает его между шагами. Если ответ прерван, уже полученный фрагмент остаётся в истории с пометкой. | [feature/codex-steering][codex-steering-branch] · [Код][codex-steering-code] | [#47][codex-steering-issue] |
+| Уточнение во время ответа остаётся под ним и после перезагрузки. Codex обрабатывает его между шагами. Если ответ прерван, уже полученный фрагмент остаётся в истории с пометкой. | [feature/codex-steering][codex-steering-branch] · [Код][codex-steering-code] | [#47][codex-steering-issue] |
 | В настройках выберите, откуда сохранять изображения после просмотра Codex. По умолчанию доступны текущий проект и разрешённые папки. При выборе всех локальных изображений в истории чата могут остаться личные снимки. | [feature/image-scope][image-scope-branch] · [Код][image-scope-code] | [#48][image-scope-issue] |
 | Цитаты и блоки кода можно [развернуть](docs/message-blocks/quote.gif) или [скопировать целиком](docs/message-blocks/python.gif) даже в свёрнутом виде. В длинном раскрытом блоке вторая кнопка копирования доступна внизу. | [feature/message-blocks][blocks-branch] · [Код][blocks-code] | [#49][blocks-issue] |
 | Fast ускоряет генерацию в выбранном чате Codex и может расходовать больше лимита. Доступность зависит от модели и плана. | [feature/codex-fast][fast-branch] · [Код][fast-code] | [#44][fast-issue] |
@@ -180,7 +180,7 @@
 | Feature | Branch and code | Discussion |
 |---|---|---|
 | Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [feature/project-reader][project-reader-branch] · [Code][project-reader-code] | [#46][project-reader-issue] |
-| Guidance appears in chat immediately. Codex processes it between steps. If a reply is interrupted, the text received so far stays in the conversation with an interruption label. | [feature/codex-steering][codex-steering-branch] · [Code][codex-steering-code] | [#47][codex-steering-issue] |
+| Guidance sent during a reply stays below it after reload. Codex processes it between steps. If a reply is interrupted, the text received so far stays in the conversation with an interruption label. | [feature/codex-steering][codex-steering-branch] · [Code][codex-steering-code] | [#47][codex-steering-issue] |
 | Choose which images to save after Codex views them. The default covers the current project and allowed image folders. Allowing all local images can leave copies of private pictures in chat history. | [feature/image-scope][image-scope-branch] · [Code][image-scope-code] | [#48][image-scope-issue] |
 | [Expand a long quote](docs/message-blocks/quote.gif) or [copy an entire code block](docs/message-blocks/python.gif) while it is still collapsed. Expanded blocks also have a copy button at the bottom. | [feature/message-blocks][blocks-branch] · [Code][blocks-code] | [#49][blocks-issue] |
 | Fast speeds up generation in one Codex chat and may use more of your allowance. Availability depends on your model and plan. | [feature/codex-fast][fast-branch] · [Code][fast-code] | [#44][fast-issue] |
@@ -298,7 +298,7 @@
 [project-reader-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/029645243118a322801d072ae46f51fffa951d8d
 [project-reader-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/46
 [codex-steering-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/codex-steering
-[codex-steering-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/3fc1aa2a37dcae0748f55ed1f63e432ee092af38
+[codex-steering-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/54d7ce31c2842c9297bb8e542166468291227eef
 [codex-steering-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/47
 [image-scope-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/image-scope
 [image-scope-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/9fe604738e6fdc99e19588bab2eee9336de3f356
