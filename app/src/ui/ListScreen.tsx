@@ -1,3 +1,5 @@
+import { chatFilters, type Filter } from '../chatFilters';
+import { IndicatorLegend, ProjectIndicator, projectLabel } from './ProjectIndicators';
 import { SoundSheet } from './SoundSheet';
 import { useEffect, useState } from 'preact/hooks';
 import { relTime } from '../format';
@@ -63,7 +65,14 @@ const THEMES: { id: ThemeChoice; label: string }[] = [
   { id: 'system', label: 'Как в системе' },
 ];
 
-function SettingsSheet({ onClose }: { onClose: () => void }) {
+const INDICATORS_KEY = 'remotellm.projectIndicators';
+type SettingsProps = {
+  onClose: () => void;
+  indicatorsEnabled: boolean;
+  onIndicatorsChange: (enabled: boolean) => void;
+};
+
+function SettingsSheet({ onClose, indicatorsEnabled, onIndicatorsChange }: SettingsProps) {
   const [sounds, setSounds] = useState(false);
   const previews = useApp(s => s.codexImagePreviews);
   const scope = useApp(s => s.codexImageScope);
@@ -90,6 +99,20 @@ function SettingsSheet({ onClose }: { onClose: () => void }) {
           <span class="menu__text">Звуковые оповещения</span>
           <Icon name="chevron" />
         </button>
+      </div>
+      <div class="group">
+        <Switch
+          label="Индикаторы состояния проектов"
+          hint="Цветные точки на значках проектов в этом браузере"
+          checked={indicatorsEnabled}
+          onChange={onIndicatorsChange}
+        />
+        {indicatorsEnabled && (
+          <>
+            <IndicatorLegend />
+            <p class="sheet__note">Зелёная точка гаснет, когда вы прочитаете все новые результаты в проекте.</p>
+          </>
+        )}
       </div>
       <div class="group">
         <span class="group__title">Инструменты · Codex</span>
@@ -121,12 +144,13 @@ function SettingsSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-function MoreSheet({ onClose }: { onClose: () => void }) {
+function MoreSheet(props: SettingsProps) {
+  const { onClose } = props;
   const [settings, setSettings] = useState(false);
   const [theme, setThemeState] = useState(themeChoice());
   const [pair, setPair] = useState(false);
   const [folders, setFolders] = useState(false);
-  if (settings) return <SettingsSheet onClose={onClose} />;
+  if (settings) return <SettingsSheet {...props} />;
   if (pair) return <PairSheet onClose={onClose} />;
   if (folders) return <FoldersSheet onClose={onClose} />;
   return (
@@ -186,8 +210,6 @@ function MoreSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-type Filter = 'all' | 'attention' | 'working';
-
 // Фильтры главной переживают переход в чат и обратно (экран пересоздаётся),
 // но не перезапуск приложения — поэтому sessionStorage.
 const FILTER_KEY = 'remotellm.home.filter';
@@ -210,6 +232,7 @@ export function ListScreen() {
   const projects = useApp((s) => s.projects);
   const loaded = useApp((s) => s.loaded);
   const now = useMinuteTick();
+  const [indicatorsEnabled, setIndicatorsEnabled] = useState(() => localStorage.getItem(INDICATORS_KEY) !== 'off');
   const [more, setMore] = useState(false);
   const [filter, setFilter] = useSessionState<Filter>(FILTER_KEY, 'all');
   const [savedProject, setProject] = useSessionState<string | null>(PROJECT_KEY, null);
@@ -218,18 +241,7 @@ export function ListScreen() {
   const byId = new Map(projects.map((p) => [p.id, p]));
   // Проект могли убрать из папок — тогда фильтр по нему не держим.
   const project = savedProject && (!loaded || byId.has(savedProject)) ? savedProject : null;
-  const active = Object.values(chats).filter((c) => !c.archived);
-  const needsYou = (c: Chat) => c.status === 'waiting' || c.status === 'error';
-  const rank = (c: Chat) => (c.status === 'waiting' ? 0 : c.status === 'error' ? 1 : 2);
-  const attentionCount = active.filter(needsYou).length;
-  const workingCount = active.filter((c) => c.status === 'working').length;
-
-  const q = search?.trim().toLowerCase() ?? '';
-  const list = active
-    .filter((c) => (filter === 'attention' ? needsYou(c) : filter === 'working' ? c.status === 'working' : true))
-    .filter((c) => !project || c.projectId === project)
-    .filter((c) => !q || c.title.toLowerCase().includes(q) || (c.lastPreview ?? '').toLowerCase().includes(q))
-    .sort((a, b) => rank(a) - rank(b) || b.updatedAt.localeCompare(a.updatedAt));
+  const { list, counts, indicators, hasChats } = chatFilters(chats, project, search ?? '', filter);
 
   const chip = (id: Filter, label: string, count?: number) => (
     <button
@@ -262,26 +274,36 @@ export function ListScreen() {
             </span>
             <span class="project-dot__name">Новый</span>
           </button>
-          {byRecentUse(projects, chats).map((p) => (
-            <button
-              type="button"
-              class={`project-dot${project === p.id ? ' project-dot--on' : ''}`}
-              aria-pressed={project === p.id}
-              aria-label={`Показать чаты проекта ${p.name}`}
-              onClick={() => setProject(project === p.id ? null : p.id)}
-            >
-              <span class="project-dot__circle">{p.name.trim()[0]?.toUpperCase()}</span>
-              <span class="project-dot__name">{p.name}</span>
-            </button>
-          ))}
+          {byRecentUse(projects, chats).map((p) => {
+            const states = indicatorsEnabled ? indicators.get(p.id) : undefined;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                class={`project-dot${project === p.id ? ' project-dot--on' : ''}`}
+                aria-pressed={project === p.id}
+                aria-label={projectLabel(p.name, states)}
+                onClick={() => {
+                  setProject(project === p.id ? null : p.id);
+                  setFilter('all');
+                }}
+              >
+                <span class="project-dot__circle">
+                  {p.name.trim()[0]?.toUpperCase()}
+                  {states && Array.from(states, state => <ProjectIndicator key={state} state={state} />)}
+                </span>
+                <span class="project-dot__name">{p.name}</span>
+              </button>
+            );
+          })}
         </nav>
       </header>
 
       <section class="home__sheet">
         <div class="chips">
           {chip('all', 'Все')}
-          {chip('attention', 'Ждут тебя', attentionCount)}
-          {chip('working', 'Работают', workingCount)}
+          {chip('attention', 'Ждут тебя', counts.attention)}
+          {chip('working', 'Работают', counts.working)}
           <span class="chips__search">
             <IconButton
               icon={search === null ? 'search' : 'x'}
@@ -315,7 +337,7 @@ export function ListScreen() {
             {list.map((c) => (
               <ChatRow chat={c} project={byId.get(c.projectId)} now={now} />
             ))}
-            {loaded && active.length === 0 && (
+            {loaded && !hasChats && (
               <Empty title="Здесь начнётся работа" text="Создайте чат или продолжите сессию с ноутбука">
                 <button class="btn btn--primary" onClick={() => go(project ? { name: 'new', projectId: project } : { name: 'new' })}>
                   Новый чат
@@ -327,8 +349,8 @@ export function ListScreen() {
                 )}
               </Empty>
             )}
-            {loaded && active.length > 0 && list.length === 0 && (
-              <Empty title="Ничего не нашлось" text={q ? 'Попробуйте другие слова' : 'В этом фильтре чатов нет'} />
+            {loaded && hasChats && list.length === 0 && (
+              <Empty title="Ничего не нашлось" text={search?.trim() ? 'Попробуйте другие слова' : 'В этом фильтре чатов нет'} />
             )}
             {!loaded && (
               <Empty title={conn === 'offline' ? 'Для первого подключения нужен доступ к ноутбуку' : 'Подключаемся к ноутбуку…'} />
@@ -336,7 +358,16 @@ export function ListScreen() {
           </div>
         </div>
       </section>
-      {more && <MoreSheet onClose={() => dismissSheet(() => setMore(false))} />}
+      {more && (
+        <MoreSheet
+          onClose={() => dismissSheet(() => setMore(false))}
+          indicatorsEnabled={indicatorsEnabled}
+          onIndicatorsChange={enabled => {
+            localStorage.setItem(INDICATORS_KEY, enabled ? 'on' : 'off');
+            setIndicatorsEnabled(enabled);
+          }}
+        />
+      )}
     </main>
   );
 }
