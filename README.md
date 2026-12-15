@@ -61,7 +61,7 @@
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
 | Fast ускоряет генерацию в выбранном чате Codex и может расходовать больше лимита. Доступность зависит от модели и плана. | [feature/codex-fast][fast-branch] · [Код][fast-code] | [#44][fast-issue] |
-| Уровень рассуждений можно выбрать на широкой шкале над списком моделей. Строки без описания занимают меньше места. | [feature/effort-slider][effort-branch] · [Код][effort-code] | [#43][effort-issue] |
+| Уровень рассуждений можно выбрать на широкой шкале над списком моделей. Строки без описания компактнее. У списка своя полоса прокрутки. | [feature/effort-slider][effort-branch] · [Код][effort-code] | [#43][effort-issue] |
 | Рядом с сообщением видны время и кнопка копирования. Текст копируется с разметкой и переносами строк. | [feature/copy-message][copy-branch] · [Код][copy-code] | [#42][copy-issue] |
 | Стрелка возвращает из звуковых оповещений в настройки. Пояснения цветов плавно раскрываются и сворачиваются. | [feature/settings-back][nav-branch] · [Код][nav-code] | [#41][nav-issue] |
 | Можно выбрать, отправляет Enter сообщение или добавляет новую строку. Настройка действует в первой задаче и в открытых чатах. | [feature/message-keys][keys-branch] · [Код][keys-code] | [#40][keys-issue] |
@@ -172,7 +172,7 @@
 | Feature | Branch and code | Discussion |
 |---|---|---|
 | Fast speeds up generation in one Codex chat and may use more of your allowance. Availability depends on your model and plan. | [feature/codex-fast][fast-branch] · [Code][fast-code] | [#44][fast-issue] |
-| Choose reasoning effort with a full-width slider above the model list. Models without descriptions use shorter rows. | [feature/effort-slider][effort-branch] · [Code][effort-code] | [#43][effort-issue] |
+| Choose reasoning effort with a full-width slider above the model list. Models without descriptions use shorter rows. The list scrolls independently in tall windows. | [feature/effort-slider][effort-branch] · [Code][effort-code] | [#43][effort-issue] |
 | Timestamps and a copy button next to each text message. Copying preserves Markdown and line breaks. | [feature/copy-message][copy-branch] · [Code][copy-code] | [#42][copy-issue] |
 | Go back one level from sound settings. The color legend expands and collapses smoothly. | [feature/settings-back][nav-branch] · [Code][nav-code] | [#41][nav-issue] |
 | Choose whether Enter sends the message or inserts a line break. The setting applies to the first task and existing chats. | [feature/message-keys][keys-branch] · [Code][keys-code] | [#40][keys-issue] |
@@ -273,7 +273,7 @@
 [nav-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/1185201f866b06fa0736383bc0fb969eea9b908d
 [nav-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/41
 [effort-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/effort-slider
-[effort-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/756af23...3690170
+[effort-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/756af23...027d2e3
 [effort-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/43
 [fast-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/codex-fast
 [fast-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/9311038c87428d21074a4698bbc4fdfff4e29fd4
