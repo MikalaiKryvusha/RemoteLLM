@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="3 открытых PR"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="4 открытых PR"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
@@ -56,7 +56,7 @@
 
 ### 3. Оригинал и форк
 
-**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом][base] на 16 декабря 2026 года.
+**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом][base85] на 16 декабря 2026 года.
 
 #### Ветки и обсуждения
 
@@ -84,7 +84,7 @@
 | Небольшая прокрутка вверх приостанавливает движение ленты во время ответа. Кнопка возвращает к последнему сообщению. | [pr/scroll-pause][scroll-branch] · [Код][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [pr/markdown-image-width][image-branch] · [Код][image-code] | ✅ [#52] · [#37][image-issue] |
 | [Ссылки из собственных сообщений](docs/small/links.webp) открываются в новой вкладке. Копирование сохраняет исходный текст. | [pr/user-links][links-branch] · [Код][links-code] | ✅ [#78] |
-| [Автоматический выбор индикатора][weekly-card] для Claude и Codex. При смене чата кольца сохраняют размер и используют общую плавную цветовую шкалу. При одном периоде расход и контекст в одной кнопке. При двух периодах контекст слева, лимиты справа. [Настройки][usage-settings] | [fix/stable-chat-dials][weekly-branch] · [Код][weekly-code] | [#82][weekly-issue] |
+| [Автоматический выбор индикатора][weekly-card] для Claude и Codex. При смене чата кольца сохраняют размер и используют общую плавную цветовую шкалу. При одном периоде расход и контекст в одной кнопке. При двух периодах контекст слева, лимиты справа. [Настройки][usage-settings] | [pr/adaptive-indicators][weekly-branch] · [Код][weekly-code] | 💡 [#90] · [#82][weekly-issue] |
 | На телефоне [названию чата доступно больше места][header-shot]. На планшете и компьютере увеличены отступы по краям шапки. | [pr/compact-chat-header][compact-branch] · [Код][compact-code] | 💡 [#86] |
 | После простоя чата Codex фоновая задача может продолжать работу. Если прежний процесс ещё закрывается, через две секунды ожидания [текст остаётся в поле ввода](docs/idle-send/draft.webp). | [pr/idle-send-84][idle-branch] · [Код][idle-code] | 💡 [#88] · [#80][idle-issue] |
 | Широкую таблицу можно прокрутить [от первого](docs/small/left.webp) [до последнего столбца](docs/small/right.webp) внутри сообщения. | [pr/markdown-tables][tables-branch] · [Код][tables-code] | ✅ [#79] |
@@ -104,7 +104,7 @@
 
 **3.2.** Автор принял 39 PR. [Отчёт о ребейзе #89][report84].
 
-✅ Есть · ➖ Нет · 💡 [Открыто 3 PR][pulls] на 16 декабря 2026 года
+✅ Есть · ➖ Нет · 💡 [Открыто 4 PR][pulls] на 16 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
@@ -132,6 +132,7 @@
 | Анимация выбора радиокнопки | ✅ | ✅ | ✅ [#27] |
 | Чтение и скачивание документов проекта | ➖ | ✅ | 💡 [#87] |
 | Ограничение ожидания закрытия сессии при отправке | ➖ | ✅ | 💡 [#88] |
+| Индикаторы расхода | Контекст и лимиты рядом | Автовыбор по доступным периодам, общее кольцо или отдельные кнопки | 💡 [#90] |
 | Компактная шапка на телефоне | ➖ | ✅ | 💡 [#86] |
 
 ❤️ Спасибо [JustTryingAI][author], автору RemoteLLM, за возможность с телефона работать с проектами на своём компьютере.
@@ -158,7 +159,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="3 open PRs"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="4 open PRs"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
 
@@ -198,7 +199,7 @@ Each phone has full access to the same projects and chats until the server resta
 
 ### 3. Upstream and fork
 
-**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream][base] as of December 16, 2026.
+**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream][base85] as of December 16, 2026.
 
 #### Branches and discussions
 
@@ -226,7 +227,7 @@ The [combined fork build][rebased] uses [main after #84][base] and includes adap
 | Scroll up slightly to pause automatic scrolling during a reply. Jump back to the latest message with one tap. | [pr/scroll-pause][scroll-branch] · [Code][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Markdown images fit the message bubble. Select an image to open it full screen. | [pr/markdown-image-width][image-branch] · [Code][image-code] | ✅ [#52] · [#37][image-issue] |
 | [Open links in your own messages](docs/small/links.webp) in a new tab. Copying preserves the original text. | [pr/user-links][links-branch] · [Code][links-code] | ✅ [#78] |
-| [Automatic indicators][weekly-card] for Claude and Codex. Rings keep their size when switching chats and share the same continuous color scale. With one usage window, context and usage share a button. With two, context is on the left and usage on the right. [Settings][usage-settings] | [fix/stable-chat-dials][weekly-branch] · [Code][weekly-code] | [#82][weekly-issue] |
+| [Automatic indicators][weekly-card] for Claude and Codex. Rings keep their size when switching chats and share the same continuous color scale. With one usage window, context and usage share a button. With two, context is on the left and usage on the right. [Settings][usage-settings] | [pr/adaptive-indicators][weekly-branch] · [Code][weekly-code] | 💡 [#90] · [#82][weekly-issue] |
 | [More room for chat titles][header-shot] on phones and wider margins around the controls on tablets and computers. | [pr/compact-chat-header][compact-branch] · [Code][compact-code] | 💡 [#86] |
 | Background tasks can keep running after an idle Codex chat closes. If the previous process still needs time to exit, [the draft stays in the composer](docs/idle-send/draft.webp) after a two-second wait. | [pr/idle-send-84][idle-branch] · [Code][idle-code] | 💡 [#88] · [#80][idle-issue] |
 | Scroll a wide table from the [first](docs/small/left.webp) to the [last column](docs/small/right.webp) inside the message. | [pr/markdown-tables][tables-branch] · [Code][tables-code] | ✅ [#79] |
@@ -246,7 +247,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 **3.2.** Upstream has accepted 39 PRs. [Rebase report #89][report84].
 
-✅ Available · ➖ Unavailable · 💡 [3 open PRs][pulls] as of December 16, 2026
+✅ Available · ➖ Unavailable · 💡 [4 open PRs][pulls] as of December 16, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
@@ -274,6 +275,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 | Animated radio buttons | ✅ | ✅ | ✅ [#27] |
 | Read and download project documents | ➖ | ✅ | 💡 [#87] |
 | Bounded wait for a closing session when sending | ➖ | ✅ | 💡 [#88] |
+| Usage indicators | Context and limits side by side | Automatic layout based on available windows, paired ring or separate buttons | 💡 [#90] |
 | Compact chat header on phones | ➖ | ✅ | 💡 [#86] |
 
 ❤️ Thanks to [JustTryingAI][author] for creating RemoteLLM so you can use your phone to work on projects on your own computer.
@@ -413,12 +415,14 @@ A picker for sounds and image sources, plus the Claude context ring.
 [links-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/user-links
 [links-code]: https://github.com/JustTryingAI/RemoteLLM/pull/78/files
 
-[weekly-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/fix/stable-chat-dials
-[weekly-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/bc6eeaf2bdfb0d13d39dd36295abef1f70f0bd85
+[weekly-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/adaptive-indicators
+[weekly-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/19fd08c49943a732c4a643f55005aee2d944d801
 [weekly-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/82
 [weekly-demo]: https://mikalaikryvusha.github.io/RemoteLLM/usage/two-limits.html
-[weekly-card]: https://raw.githubusercontent.com/MikalaiKryvusha/RemoteLLM/6414bdc3042380e78142f0b1baec0ebe4aafa506/usage/auto/usage-codex-card.webp
-[usage-settings]: https://raw.githubusercontent.com/MikalaiKryvusha/RemoteLLM/6414bdc3042380e78142f0b1baec0ebe4aafa506/usage/auto/usage-claude-settings.webp
+[weekly-card]: https://raw.githubusercontent.com/MikalaiKryvusha/RemoteLLM/8d5947881f7478aa2fbcd54fb375d5fba21c0f11/usage/adaptive/codex-card.webp
+[usage-settings]: https://raw.githubusercontent.com/MikalaiKryvusha/RemoteLLM/8d5947881f7478aa2fbcd54fb375d5fba21c0f11/usage/adaptive/claude-settings.webp
+[base85]: https://github.com/JustTryingAI/RemoteLLM/tree/bb4326e9b3f7b1546b2fd6e2ecc1634e20c51fba
+[#90]: https://github.com/JustTryingAI/RemoteLLM/pull/90
 [header-shot]: https://raw.githubusercontent.com/MikalaiKryvusha/RemoteLLM/6414bdc3042380e78142f0b1baec0ebe4aafa506/usage/auto/header-after-390.webp
 [compact-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/compact-chat-header
 [compact-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/820c4d0d48b54d19b2858cd8458dfee19f4e9d96
