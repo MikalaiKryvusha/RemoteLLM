@@ -90,7 +90,7 @@
 
 #### Сравнение возможностей
 
-**3.2.** Автор принял 26 PR. Последние шесть вошли в [#60](https://github.com/JustTryingAI/RemoteLLM/pull/60). [Отчёт о ребейзе](https://github.com/JustTryingAI/RemoteLLM/pull/60#issuecomment-7765259609).
+**3.2.** Автор принял 26 PR. Последние шесть вошли в [#60](https://github.com/JustTryingAI/RemoteLLM/pull/60). [Отчёт о ребейзе](https://github.com/JustTryingAI/RemoteLLM/issues/66).
 
 ✅ Есть · ➖ Нет · 💡 [Открыто 5 PR][pulls] на 16 декабря 2026 года
 
@@ -217,7 +217,7 @@ The five open PRs are based on [main after #60][base] and can be tested independ
 
 #### Feature comparison
 
-**3.2.** Upstream has accepted 26 PRs. The latest six landed in [#60](https://github.com/JustTryingAI/RemoteLLM/pull/60). [Rebase report](https://github.com/JustTryingAI/RemoteLLM/pull/60#issuecomment-7765259609).
+**3.2.** Upstream has accepted 26 PRs. The latest six landed in [#60](https://github.com/JustTryingAI/RemoteLLM/pull/60). [Rebase report](https://github.com/JustTryingAI/RemoteLLM/issues/66).
 
 ✅ Available · ➖ Unavailable · 💡 [5 open PRs][pulls] as of December 16, 2026
 
