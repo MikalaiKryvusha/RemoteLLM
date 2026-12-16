@@ -64,6 +64,7 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
+| В карточке хука видны событие, итог и число сообщений. [Передача контекста](docs/hook-runs/run-0.webp) · [Ошибка](docs/hook-runs/run-1.webp) · [Старая запись](docs/hook-runs/run-3.webp) | [feature/hook-run-details][run-branch] · [Код][run-code] | [#59][run-issue] |
 | [Сканер в клиенте](docs/qr/connect.webp) и [одноразовый код на компьютере](docs/qr/panel.webp). Два телефона видят одни и те же чаты. | [feature/qr-pairing][qr-branch] · [Код][qr-code] | [#58][qr-issue] |
 | В интерфейсе, подсказках и документации устройство с агентом называется компьютером. [Экран подключения](docs/computer/after.webp) | [feature/computer-wording][computer-branch] · [Код][computer-code] | [#57][computer-issue] |
 | Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [rebase-80a6d3d/project-reader][project-reader-branch] · [Код][project-reader-code] | [#46][project-reader-issue] |
@@ -190,6 +191,7 @@ The six open PRs can each be tested independently. Fast builds on the effort sli
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
+| Expand a hook to see the event, outcome and message counts. [Context](docs/hook-runs/run-0.webp) · [Failure](docs/hook-runs/run-1.webp) · [Older entry](docs/hook-runs/run-3.webp) | [feature/hook-run-details][run-branch] · [Code][run-code] | [#59][run-issue] |
 | [Scan in the client](docs/qr/connect.webp) using a [one-time code on the computer](docs/qr/panel.webp). Two phones share the same chats. | [feature/qr-pairing][qr-branch] · [Code][qr-code] | [#58][qr-issue] |
 | The interface, prompts and documentation refer to the device running the agent as a computer. [Connection screen](docs/computer/after.webp) | [feature/computer-wording][computer-branch] · [Code][computer-code] | [#57][computer-issue] |
 | Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [rebase-80a6d3d/project-reader][project-reader-branch] · [Code][project-reader-code] | [#46][project-reader-issue] |
@@ -342,3 +344,7 @@ The six open PRs can each be tested independently. Fast builds on the effort sli
 [qr-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/qr-pairing
 [qr-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/b627e948e7a5bf1b923d2a3b7dfff99be3a58923
 [qr-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/58
+
+[run-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/hook-run-details
+[run-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/a87b1e2eae55f1b477167f3f34a38f6fb7f96910
+[run-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/59
