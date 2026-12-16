@@ -4,22 +4,20 @@ import type { Chat, ContextSummary, EffortLevel } from '../types';
 import { useAgent } from '../store';
 import { useBackClose } from './common';
 import { EFFORT_TEXT } from './ModelContext';
-import { LimitRing, resolveMode, useDialMode, useLimits, LimitBlock } from './WeeklyLimit';
+import { ringStyle, LimitRing, resolveMode, useDialMode, useLimits, LimitBlock } from './WeeklyLimit';
 
 const DISPLAY_MS = 10_000;
 const number = new Intl.NumberFormat('ru-RU');
 
+function contextPercent(summary?: ContextSummary) {
+  return summary?.maxTokens ? Math.min(100, 100 * summary.totalTokens / summary.maxTokens) : 0;
+}
+
 function Ring({ summary }: { summary?: ContextSummary }) {
   const value = summary?.percentage;
-  const pct = summary?.maxTokens ? Math.min(100, 100 * summary.totalTokens / summary.maxTokens) : 0;
-  const colors = ['var(--accent)', 'var(--ring-gold)', 'var(--ring-orange)', 'var(--ring-coral)', 'var(--ring-red)'];
-  const position = Math.min(4, Math.max(0, (pct - 50) / 10));
-  const index = Math.min(3, Math.floor(position));
-  const style = {
-    '--from': colors[index], '--to': colors[index + 1], '--mix': (position - index) * 100 + '%',
-  };
+  const pct = contextPercent(summary);
   return (
-    <span class="context-ring" style={style} aria-hidden="true">
+    <span class="context-ring" style={ringStyle(pct)} aria-hidden="true">
       <svg viewBox="0 0 48 48" fill="none" stroke-width="3.5">
         <circle cx="24" cy="24" r="21" stroke="var(--border)" />
         <circle class="context-ring__arc" cx="24" cy="24" r="21" pathLength="100"
@@ -68,12 +66,12 @@ export function ContextDial(props: Props & { open: boolean; onOpen: () => void }
       <button ref={anchor} type="button" class="context-dial" hidden={!showContext} aria-haspopup="dialog"
         aria-expanded={props.open && !limitsOnly}
         aria-label={compact ? contextLabel + '. ' + (shortOutside ? shortLabel : weekLabel) : contextLabel} onClick={() => open(false)}>
-        {compact ? <LimitRing used={shortOutside ? short : week} dual inner={pct} /> : <Ring summary={props.chat.context} />}
+        {compact ? <LimitRing used={shortOutside ? short : week} dual inner={pct} contextPct={contextPercent(props.chat.context)} /> : <Ring summary={props.chat.context} />}
       </button>
       {showLimits && <button ref={limitsAnchor} type="button" class="context-dial limits-dial" aria-haspopup="dialog"
         aria-expanded={limitsOnly} aria-label={dual ? shortLabel + '. ' + weekLabel : showShort ? shortLabel : weekLabel}
         onClick={() => open(true)}>
-        <LimitRing used={showWeek ? week : short} dual={dual} inner={short} outerWeek={dual} />
+        <LimitRing used={showWeek ? week : short} dual={dual} inner={short} />
       </button>}
       {props.open && <ContextCard {...props} anchor={limitsOnly ? limitsAnchor : anchor}
         limitsOnly={limitsOnly} limits={limits}

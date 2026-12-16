@@ -120,21 +120,29 @@ export function useLimits(id: string, engine: string, enabled: boolean, open: bo
   return { weekly: display(value?.weekly), fiveHour: display(value?.fiveHour), retry: () => setAttempt(n => n + 1) };
 }
 
-function arc(radius: number, pct: number | undefined, color: string) {
+export function ringStyle(pct: number) {
+  const colors = ['var(--accent)', 'var(--ring-gold)', 'var(--ring-orange)', 'var(--ring-coral)', 'var(--ring-red)'];
+  const position = Math.min(4, Math.max(0, (pct - 50) / 10));
+  const index = Math.min(3, Math.floor(position));
+  return { '--from': colors[index], '--to': colors[index + 1], '--mix': (position - index) * 100 + '%' };
+}
+
+function arc(radius: number, pct = 0) {
   return <>
     <circle cx="22" cy="22" r={radius} stroke="var(--border)" />
-    <circle cx="22" cy="22" r={radius} pathLength="100" stroke={color} stroke-dasharray={`${pct ?? 0} 100`}
+    <circle class="context-ring__arc" style={ringStyle(pct)} cx="22" cy="22" r={radius} pathLength="100" stroke-dasharray={`${pct} 100`}
       stroke-linecap={pct ? 'round' : 'butt'} transform="rotate(-90 22 22)" />
   </>;
 }
 
-export function LimitRing({ used, inner, dual, outerWeek }: { outerWeek?: boolean; used?: number; inner?: number; dual?: boolean }) {
-  const color = used == null ? 'border' : used >= 90 ? 'ring-red' : outerWeek || used >= 70 ? 'ring-orange' : 'accent';
+export function LimitRing({ used, inner, dual, contextPct }: {
+  used?: number; inner?: number; dual?: boolean; contextPct?: number;
+}) {
   const value = dual ? inner : used;
   return <span aria-hidden="true" class={'context-ring' + (dual ? ' context-ring--double' : '') + (value === 100 ? ' context-ring--full' : '')}>
     <svg viewBox="0 0 44 44" fill="none" stroke-width={dual ? 2.8 : 3.2}>
-      {arc(dual ? 20 : 19.25, used, `var(--${color})`)}
-      {dual && arc(15, inner, (inner ?? 0) >= 90 ? 'var(--ring-red)' : 'var(--accent)')}
+      {arc(dual ? 20 : 19.25, used)}
+      {dual && arc(15, contextPct ?? inner)}
     </svg>
     {value == null ? '—' : value + '%'}
   </span>;
@@ -148,9 +156,9 @@ function Preview({ mode }: { mode: Mode }) {
     case 'week': return <LimitRing used={76} />;
     case 'compactShort': return <LimitRing used={28} inner={43} dual />;
     case 'both': return <LimitRing used={76} inner={43} dual />;
-    case 'caps': return <LimitRing used={76} inner={28} dual outerWeek />;
+    case 'caps': return <LimitRing used={76} inner={28} dual />;
     case 'split': return <><LimitRing used={43} /><LimitRing used={76} /></>;
-    case 'all': return <><LimitRing used={43} /><LimitRing used={76} inner={28} dual outerWeek /></>;
+    case 'all': return <><LimitRing used={43} /><LimitRing used={76} inner={28} dual /></>;
   }
 }
 
@@ -205,7 +213,7 @@ export function LimitBlock({ value, retry, offline, name, short = false }: {
   const used = value?.usedPercent;
   return <div class="context-card__body weekly-block">
     <div class="context-card__head">
-      <LimitRing used={used} outerWeek={!short && name === 'Claude'} />
+      <LimitRing used={used} />
       <div class="context-card__detail">
         <h2 class="sheet__title">{title}</h2>
         <span class="hint">{name} · Весь аккаунт</span>
