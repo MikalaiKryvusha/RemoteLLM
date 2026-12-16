@@ -1,3 +1,4 @@
+import { Receiver } from './Pairing';
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { api, token } from '../api';
 import { qrSvg } from '../qr';
@@ -28,6 +29,12 @@ export function PairSheet({ onClose }: { onClose: () => void }) {
   const url = info?.tailscale.serveUrl ?? here;
   const svg = useMemo(() => (url && shown ? qrSvg(connectLink(url, token.get())) : ''), [url, shown]);
 
+  if (token.get().startsWith('device_')) return (
+    <Sheet title="Подключить телефон" onClose={onClose}>
+      <p class="sheet__note">Подключить ещё один телефон можно с компьютера, где выполнен вход по основному токену.</p>
+    </Sheet>
+  );
+
   let problem = '';
   if (info && !url) {
     const ts = info.tailscale;
@@ -41,6 +48,7 @@ export function PairSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet title="Подключить телефон" onClose={onClose}>
+      <Receiver />
       {!info && !error && <div class="skeleton" />}
       {error && (
         <p class="form-error" role="alert">
@@ -57,23 +65,26 @@ export function PairSheet({ onClose }: { onClose: () => void }) {
       )}
       {url && (
         <div class="pair">
-          <ol class="pair__steps">
-            <li>На телефоне включите Tailscale.</li>
-            <li>Наведите камеру телефона на код и откройте ссылку.</li>
-            <li>В браузере телефона выберите «Добавить на главный экран».</li>
-          </ol>
-          {shown ? (
-            <div class="pair__qr" dangerouslySetInnerHTML={{ __html: svg }} />
-          ) : (
-            <button type="button" class="btn btn--primary btn--block" onClick={() => setShown(true)}>
-              Показать QR-код
-            </button>
-          )}
-          <p class="pair__url">{url}</p>
-          <p class="sheet__note">
-            В коде — ключ доступа к ноутбуку. Не показывайте его посторонним и не фотографируйте. Если код увидел кто-то
-            чужой: удалите строку token в server/config.json и перезапустите сервер — появится новый ключ.
-          </p>
+          <details onToggle={e => { if (!e.currentTarget.open) setShown(false); }}>
+            <summary>Вход через обычную камеру по постоянному токену</summary>
+            <ol class="pair__steps">
+              <li>На телефоне включите Tailscale.</li>
+              <li>Наведите камеру телефона на код и откройте ссылку.</li>
+              <li>В браузере телефона выберите «Добавить на главный экран».</li>
+            </ol>
+            {shown ? (
+              <div class="pair__qr" dangerouslySetInnerHTML={{ __html: svg }} />
+            ) : (
+              <button type="button" class="btn btn--primary btn--block" onClick={() => setShown(true)}>
+                Показать QR-код
+              </button>
+            )}
+            <p class="pair__url">{url}</p>
+            <p class="sheet__note">
+              В коде — ключ доступа к компьютеру. Не показывайте его посторонним и не фотографируйте. Если код увидел кто-то
+              чужой: удалите строку token в server/config.json и перезапустите сервер — появится новый ключ.
+            </p>
+          </details>
         </div>
       )}
     </Sheet>

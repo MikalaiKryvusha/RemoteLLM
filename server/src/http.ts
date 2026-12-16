@@ -1,4 +1,4 @@
-import { timingSafeEqual, createHash } from 'node:crypto';
+import { Pairing, tokenMatches } from './pairing.js';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
@@ -63,14 +63,6 @@ export function chatView(chat: Chat, runtime: Runtime): ChatView {
   };
 }
 
-/** Сравнение токена без утечки по времени. */
-export function tokenMatches(given: string | undefined, expected: string): boolean {
-  if (!given) return false;
-  const a = createHash('sha256').update(given).digest();
-  const b = createHash('sha256').update(expected).digest();
-  return timingSafeEqual(a, b);
-}
-
 type Ctx = { req: IncomingMessage; url: URL; params: string[]; body: unknown };
 type Handler = (ctx: Ctx) => Promise<unknown> | unknown;
 type Route = { method: string; pattern: RegExp; handler: Handler; status?: number; maxBody?: number };
@@ -117,7 +109,7 @@ function reqString(v: unknown, field: string, max = 200): string {
   return s;
 }
 
-export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Media) {
+export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Media, pairing = new Pairing()) {
   const view = (c: Chat) => chatView(c, runtime);
 
   async function hooks(id: string, change?: { key: string; hash: string; enabled: boolean }) {
@@ -357,7 +349,15 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
 
       const auth = req.headers.authorization;
       const token = auth?.startsWith('Bearer ') ? auth.slice(7) : undefined;
-      if (!tokenMatches(token, cfg.token)) return send(res, 401, { error: 'Нужен токен' });
+      const owner = tokenMatches(token, cfg.token);
+      if (method === 'POST' && url.pathname.startsWith('/api/pair/')) {
+        const site = req.headers['sec-fetch-site'];
+        if ((site && site !== 'same-origin') || req.headers['content-type']?.split(';')[0] !== 'application/json')
+          return send(res, 403, { error: 'Откройте приложение на этом сервере' });
+        const action = url.pathname.slice('/api/pair/'.length);
+        return send(res, 200, pairing.handle(action, owner, obj(await readBody(req, 1024))));
+      }
+      if (!owner && !pairing.accepts(token)) return send(res, 401, { error: 'Нужен токен' });
 
       for (const route of routes) {
         if (route.method !== method) continue;

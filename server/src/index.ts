@@ -2,7 +2,8 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import { WebSocketServer, WebSocket } from 'ws';
 import { CONFIG_FILE, loadConfig } from './config.js';
-import { chatView, createApi, tokenMatches } from './http.js';
+import { Pairing, tokenMatches } from './pairing.js';
+import { chatView, createApi } from './http.js';
 import { Media } from './media.js';
 import { refreshProjects } from './projects.js';
 import { Runtime, type ServerEvent } from './runtime.js';
@@ -31,7 +32,8 @@ runtime = new Runtime(cfg, store, media, (ev: ServerEvent) => broadcast(ev));
 refreshProjects(cfg, true); // после Runtime: он подключает движки, а они знают, где уже работали
 store.recoverAfterRestart();
 
-const server = createServer(createApi(cfg, store, runtime, media));
+const pairing = new Pairing();
+const server = createServer(createApi(cfg, store, runtime, media, pairing));
 
 // WebSocket: живые события по всем чатам. Первое сообщение — {"type":"auth","token":"..."}.
 const wss = new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 });
@@ -62,7 +64,7 @@ wss.on('connection', (ws: WebSocket) => {
       return ws.close(4000, 'bad json');
     }
     if (!clients.has(ws)) {
-      if (msg.type !== 'auth' || !tokenMatches(msg.token, cfg.token)) return ws.close(4003, 'bad token');
+      if (msg?.type !== 'auth' || (!tokenMatches(msg.token, cfg.token) && !pairing.accepts(msg.token))) return ws.close(4003, 'bad token');
       clearTimeout(authTimer);
       clients.add(ws);
       ws.send(JSON.stringify({ type: 'hello', serverTime: new Date().toISOString() }));

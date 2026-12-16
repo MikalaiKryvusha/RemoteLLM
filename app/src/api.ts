@@ -55,6 +55,16 @@ export type ProjectHook = {
 };
 
 export const api = {
+  pairEnable: () => request<{ id: string }>('POST', '/api/pair/enable', {}),
+  pairPoll: (id: string) => request<{
+    remaining: number; count: number; qr?: { code: string; number: string; remaining: number };
+  }>('POST', '/api/pair/poll', { id }),
+  pairClose: (id: string) => request('POST', '/api/pair/close', { id }),
+  pairDismiss: (id: string, code: string) => request('POST', '/api/pair/dismiss', { id, code }),
+  pairRequest: () => request<{ phone: string; number: string; remaining: number }>('POST', '/api/pair/request', {}, ''),
+  pairCancel: (phone: string) => request('POST', '/api/pair/cancel', { phone }, ''),
+  pairExchange: (phone: string, code: string) =>
+    request<{ token: string }>('POST', '/api/pair/exchange', { phone, code }, ''),
   hooks: (id: string) => request<ProjectHook[]>('GET', `/api/chats/${id}/hooks`),
   setHook: (id: string, hook: ProjectHook, enabled: boolean) =>
     request<ProjectHook[]>('POST', `/api/chats/${id}/hooks`, { key: hook.key, hash: hook.hash, enabled, confirmed: enabled }),
