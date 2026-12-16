@@ -156,7 +156,7 @@ export function StatusBadge({ status }: { status: ChatStatus }) {
 }
 
 const CONN_TEXT: Record<ConnState, string> = {
-  online: 'Ноутбук на связи',
+  online: 'Компьютер на связи',
   connecting: 'Переподключение…',
   offline: 'Нет связи',
   unauthorized: 'Нужно подключиться заново',
@@ -177,7 +177,7 @@ export function OfflineBanner({ conn, onRetry }: { conn: ConnState; onRetry?: ()
   return (
     <div class="banner" role="status" aria-live="polite">
       <div>
-        <div class="banner__title">{reconnecting ? 'Переподключение…' : 'Нет связи с ноутбуком'}</div>
+        <div class="banner__title">{reconnecting ? 'Переподключение…' : 'Нет связи с компьютером'}</div>
         <div class="banner__text">{reconnecting ? 'Восстанавливаем связь. История сохранена' : 'История доступна для чтения'}</div>
       </div>
       {!reconnecting && onRetry && (
