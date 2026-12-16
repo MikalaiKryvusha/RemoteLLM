@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="5 открытых PR"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="7 открытых PR"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
@@ -60,10 +60,12 @@
 
 #### Ветки и обсуждения
 
-Пять открытых PR подготовлены от [main после #60][base]. Их можно проверить по отдельности. Ветки с префиксом `rebase-80a6d3d/` содержат более ранние разработки.
+Семь открытых PR подготовлены от [main после #60][base]. Их можно проверить по отдельности. Ветки с префиксом `rebase-80a6d3d/` содержат более ранние разработки.
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
+| [Готовые изображения](docs/after-60/attachment-return.webp) остаются в черновике своего чата при переключении в той же вкладке до отправки, удаления, выхода или перезагрузки. | [pr/attachment-drafts][drafts-branch] · [Код][drafts-code] | 💡 [#67] |
+| После щелчка вне карточки контекста рамка фокуса исчезает. [Escape возвращает фокус](docs/after-60/context-escape.webp) на индикатор. | [pr/context-focus][focus-branch] · [Код][focus-code] | 💡 [#68] |
 | В карточке хука видны событие, итог и число сообщений. [Передача контекста](docs/hook-runs/run-0.webp) · [Ошибка](docs/hook-runs/run-1.webp) · [Старая запись](docs/hook-runs/run-3.webp) | [pr/hook-run-details][run-branch] · [Код][run-code] | 💡 [#62] · [#59][run-issue] |
 | [Сканер в клиенте](docs/qr/connect.webp) и [одноразовый код на компьютере](docs/qr/panel.webp). Два телефона видят одни и те же чаты. | [feature/qr-pairing][qr-branch] · [Код][qr-code] | [#58][qr-issue] |
 | В интерфейсе, подсказках и документации устройство с агентом называется компьютером. [Экран подключения](docs/computer/after.webp) | [pr/computer-wording][computer-branch] · [Код][computer-code] | 💡 [#61] · [#57][computer-issue] |
@@ -92,7 +94,7 @@
 
 **3.2.** Автор принял 26 PR. Последние шесть вошли в [#60](https://github.com/JustTryingAI/RemoteLLM/pull/60). [Отчёт о ребейзе](https://github.com/JustTryingAI/RemoteLLM/issues/66).
 
-✅ Есть · ➖ Нет · 💡 [Открыто 5 PR][pulls] на 16 декабря 2026 года
+✅ Есть · ➖ Нет · 💡 [Открыто 7 PR][pulls] на 16 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
@@ -143,7 +145,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="5 open PRs"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="7 open PRs"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
 
@@ -187,10 +189,12 @@ Each phone has full access to the same projects and chats until the server resta
 
 #### Branches and discussions
 
-The five open PRs are based on [main after #60][base] and can be tested independently. Branches under `rebase-80a6d3d/` contain earlier work.
+The seven open PRs are based on [main after #60][base] and can be tested independently. Branches under `rebase-80a6d3d/` contain earlier work.
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
+| [Prepared images](docs/after-60/attachment-return.webp) stay with their chat when switching chats in the same tab. Sending, removing, signing out or reloading clears them. | [pr/attachment-drafts][drafts-branch] · [Code][drafts-code] | 💡 [#67] |
+| Clicking outside the context card clears the focus outline. [Escape restores focus](docs/after-60/context-escape.webp) to the dial. | [pr/context-focus][focus-branch] · [Code][focus-code] | 💡 [#68] |
 | Expand a hook to see the event, outcome and message counts. [Context](docs/hook-runs/run-0.webp) · [Failure](docs/hook-runs/run-1.webp) · [Older entry](docs/hook-runs/run-3.webp) | [pr/hook-run-details][run-branch] · [Code][run-code] | 💡 [#62] · [#59][run-issue] |
 | [Scan in the client](docs/qr/connect.webp) using a [one-time code on the computer](docs/qr/panel.webp). Two phones share the same chats. | [feature/qr-pairing][qr-branch] · [Code][qr-code] | [#58][qr-issue] |
 | The interface, prompts and documentation refer to the device running the agent as a computer. [Connection screen](docs/computer/after.webp) | [pr/computer-wording][computer-branch] · [Code][computer-code] | 💡 [#61] · [#57][computer-issue] |
@@ -219,7 +223,7 @@ The five open PRs are based on [main after #60][base] and can be tested independ
 
 **3.2.** Upstream has accepted 26 PRs. The latest six landed in [#60](https://github.com/JustTryingAI/RemoteLLM/pull/60). [Rebase report](https://github.com/JustTryingAI/RemoteLLM/issues/66).
 
-✅ Available · ➖ Unavailable · 💡 [5 open PRs][pulls] as of December 16, 2026
+✅ Available · ➖ Unavailable · 💡 [7 open PRs][pulls] as of December 16, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
@@ -355,3 +359,11 @@ The five open PRs are based on [main after #60][base] and can be tested independ
 [#63]: https://github.com/JustTryingAI/RemoteLLM/pull/63
 [#64]: https://github.com/JustTryingAI/RemoteLLM/pull/64
 [#65]: https://github.com/JustTryingAI/RemoteLLM/pull/65
+
+[#67]: https://github.com/JustTryingAI/RemoteLLM/pull/67
+[drafts-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/attachment-drafts
+[drafts-code]: https://github.com/JustTryingAI/RemoteLLM/pull/67/files
+
+[#68]: https://github.com/JustTryingAI/RemoteLLM/pull/68
+[focus-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/context-focus
+[focus-code]: https://github.com/JustTryingAI/RemoteLLM/pull/68/files
