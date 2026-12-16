@@ -46,7 +46,9 @@
 
 **2.3.** Для доступа с другого устройства подключите оба устройства к одной сети Tailscale. На основном компьютере выполните `tailscale serve --bg 8787` (порт по умолчанию). В браузере второго устройства откройте адрес, который покажет Tailscale, и введите токен.
 
-**2.4.** На телефоне можно войти по QR-коду без ручного ввода токена. На основном компьютере откройте «Ещё → Подключить телефон → Показать QR-код» и отсканируйте код телефоном. Храните QR-код в тайне. Он содержит токен доступа.
+**2.4.** Войдите на компьютере с основным токеном и откройте «Ещё → Подключить телефон → Включить приём на 5 минут». Оставьте окно открытым. На телефоне откройте тот же сервер через HTTPS, нажмите «Сканировать QR-код» и разрешите доступ к камере. Сверьте номера запроса и наведите камеру на код на компьютере. Второй телефон подключайте по новому коду.
+
+Каждый телефон получает доступ ко всем проектам и чатам. Ключи действуют до перезапуска сервера. Вход через обычную камеру остаётся доступен в отдельном разделе. Его QR содержит постоянный токен, держите его в тайне.
 
 **2.5.** Откройте «Ещё → Настройки → Звуковые оповещения». Включите звук и выберите сигнал и громкость для каждого события в чатах Claude и Codex. Браузер запомнит настройки. В фоновом режиме звук может прерываться.
 
@@ -62,6 +64,7 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
+| [Сканер в клиенте](docs/qr/connect.webp) и [одноразовый код на компьютере](docs/qr/panel.webp). Два телефона видят одни и те же чаты. | [feature/qr-pairing][qr-branch] · [Код][qr-code] | [#58][qr-issue] |
 | В интерфейсе, подсказках и документации устройство с агентом называется компьютером. [Экран подключения](docs/computer/after.webp) | [feature/computer-wording][computer-branch] · [Код][computer-code] | [#57][computer-issue] |
 | Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [rebase-80a6d3d/project-reader][project-reader-branch] · [Код][project-reader-code] | [#46][project-reader-issue] |
 | Уточнение во время ответа остаётся под ним и после перезагрузки. Codex обрабатывает его между шагами. Если ответ прерван, уже полученный фрагмент остаётся в истории с пометкой. | [pr/chat-steer][codex-steering-branch] · [Код][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
@@ -169,7 +172,9 @@
 
 **2.3.** To connect from another device, join both devices to the same Tailscale network. On your main computer, run `tailscale serve --bg 8787` if you use the default port. Open the address shown by Tailscale in the other device’s browser and enter the token.
 
-**2.4.** To sign in on your phone without typing the token, open “Ещё → Подключить телефон → Показать QR-код” (More → Connect phone → Show QR code) on your main computer. Scan the code with your phone. Keep it private because it contains your access token.
+**2.4.** Sign in on the computer with the main token. Open More → Connect phone and enable pairing for five minutes. Leave this panel visible. Open the same server over HTTPS on your phone, tap Scan QR code and allow camera access. Check that the request numbers match and scan the code on the computer. Use a fresh code for each additional phone.
+
+Each phone has full access to the same projects and chats until the server restarts. The separate system camera option still uses the permanent token. Keep that QR code private.
 
 **2.5.** To enable sound, open “Ещё → Настройки → Звуковые оповещения” (More → Settings → Sound alerts). Turn on sound and choose a tone and volume for each event in Claude and Codex chats. Your browser remembers these settings. Your browser may pause playback in the background.
 
@@ -185,6 +190,7 @@ The six open PRs can each be tested independently. Fast builds on the effort sli
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
+| [Scan in the client](docs/qr/connect.webp) using a [one-time code on the computer](docs/qr/panel.webp). Two phones share the same chats. | [feature/qr-pairing][qr-branch] · [Code][qr-code] | [#58][qr-issue] |
 | The interface, prompts and documentation refer to the device running the agent as a computer. [Connection screen](docs/computer/after.webp) | [feature/computer-wording][computer-branch] · [Code][computer-code] | [#57][computer-issue] |
 | Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [rebase-80a6d3d/project-reader][project-reader-branch] · [Code][project-reader-code] | [#46][project-reader-issue] |
 | Guidance sent during a reply stays below it after reload. Codex processes it between steps. If a reply is interrupted, the text received so far stays in the conversation with an interruption label. | [pr/chat-steer][codex-steering-branch] · [Code][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
@@ -332,3 +338,7 @@ The six open PRs can each be tested independently. Fast builds on the effort sli
 [computer-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/computer-wording
 [computer-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...66c251c
 [computer-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/57
+
+[qr-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/qr-pairing
+[qr-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/b627e948e7a5bf1b923d2a3b7dfff99be3a58923
+[qr-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/58
