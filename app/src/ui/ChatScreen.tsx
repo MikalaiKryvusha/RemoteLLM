@@ -482,6 +482,7 @@ export function ChatScreen({ id, listHidden, toggleList }: {
   }, [count, streaming, chat?.pendingPermissions.length]);
 
   useEffect(() => {
+    setPaused(false);
     stick.current = true;
     seen.current = 0;
   }, [id]);
@@ -523,7 +524,7 @@ export function ChatScreen({ id, listHidden, toggleList }: {
   // может перерисовать ленту, поэтому снимаем привязку сразу.
   function pauseFollow() {
     const el = scrollRef.current;
-    if (!el || el.scrollTop <= 0 || !stick.current) return;
+    if (!el || !stick.current) return;
     if (autoScrolling.current) el.scrollTo({ top: el.scrollTop, behavior: 'instant' });
     autoScrolling.current = false;
     stick.current = false;
@@ -634,23 +635,22 @@ export function ChatScreen({ id, listHidden, toggleList }: {
           ref={scrollRef}
           onClickCapture={event => {
             if ((event.target as Element).closest('.block-toggle[aria-expanded="false"]')) {
-              stick.current = false;
-              autoScrolling.current = false;
+              pauseFollow();
             }
           }}
           onScroll={onScroll}
           onTouchStart={e => {
-            if ((e.target as Element).closest('.viewer')) return;
-            touchY.current = e.touches.length === 1 ? e.touches[0].clientY : null;
+            touchY.current = e.touches.length === 1 && !(e.target as Element).closest('.viewer')
+              ? e.touches[0].clientY : null;
           }}
           onTouchMove={e => {
-            if ((e.target as Element).closest('.viewer')) return;
             if (e.touches.length !== 1) touchY.current = null;
-            if (touchY.current !== null && e.touches[0].clientY - touchY.current > 6) pauseFollow();
+            if (touchY.current !== null && e.touches[0].clientY - touchY.current > 6 &&
+                e.currentTarget.scrollTop > 0) pauseFollow();
           }}
           onWheel={e => {
-            if ((e.target as Element).closest('.viewer')) return;
-            if (!e.ctrlKey && e.deltaY < 0 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) pauseFollow();
+            if (e.ctrlKey || (e.target as Element).closest('.viewer')) return;
+            if (e.deltaY < -Math.abs(e.deltaX) && e.currentTarget.scrollTop > 0) pauseFollow();
           }}
         >
           {loadError ? (
