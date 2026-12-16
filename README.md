@@ -84,6 +84,7 @@
 | Небольшая прокрутка вверх приостанавливает движение ленты во время ответа. Кнопка возвращает к последнему сообщению. | [pr/scroll-pause][scroll-branch] · [Код][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [pr/markdown-image-width][image-branch] · [Код][image-code] | ✅ [#52] · [#37][image-issue] |
 | [Ссылки из собственных сообщений](docs/small/links.webp) открываются в новой вкладке. Копирование сохраняет исходный текст. | [pr/user-links][links-branch] · [Код][links-code] | 💡 [#78] |
+| После простоя чата Codex фоновая задача может продолжать работу. Если прежний процесс ещё закрывается, через две секунды ожидания [текст остаётся в поле ввода](docs/idle-send/draft.webp). | [fix/80-idle-send][idle-branch] · [Код][idle-code] | [#80][idle-issue] |
 | Широкую таблицу можно прокрутить [от первого](docs/small/left.webp) [до последнего столбца](docs/small/right.webp) внутри сообщения. | [pr/markdown-tables][tables-branch] · [Код][tables-code] | 💡 [#79] |
 | На компьютере проекты, список чатов и переписка открываются рядом. При выборе проекта открывается верхний чат. Боковые панели можно свернуть. На планшете остаются две области, на телефоне одна. | [pr/adaptive-workspace][wide-branch] · [Код][wide-code] | 💡 [#77] · [#36][wide-issue] |
 | «Работают» и «Ждут тебя» показывают число чатов с учётом выбранного проекта и поиска. | [pr/chat-filter-counts][counts-branch] · [Код][counts-code] | ✅ [#51] · [#34][counts-issue] |
@@ -220,6 +221,7 @@ The [combined fork build][rebased] uses [main after #75][base] and includes adap
 | Scroll up slightly to pause automatic scrolling during a reply. Jump back to the latest message with one tap. | [pr/scroll-pause][scroll-branch] · [Code][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Markdown images fit the message bubble. Select an image to open it full screen. | [pr/markdown-image-width][image-branch] · [Code][image-code] | ✅ [#52] · [#37][image-issue] |
 | [Open links in your own messages](docs/small/links.webp) in a new tab. Copying preserves the original text. | [pr/user-links][links-branch] · [Code][links-code] | 💡 [#78] |
+| Background tasks can keep running after an idle Codex chat closes. If the previous process still needs time to exit, [the draft stays in the composer](docs/idle-send/draft.webp) after a two-second wait. | [fix/80-idle-send][idle-branch] · [Code][idle-code] | [#80][idle-issue] |
 | Scroll a wide table from the [first](docs/small/left.webp) to the [last column](docs/small/right.webp) inside the message. | [pr/markdown-tables][tables-branch] · [Code][tables-code] | 💡 [#79] |
 | On desktop, projects, chats and the conversation appear side by side. Choosing a project opens the top chat. The side panels collapse independently. Smaller windows show two panes or a single screen. | [pr/adaptive-workspace][wide-branch] · [Code][wide-code] | 💡 [#77] · [#36][wide-issue] |
 | The working and attention filters count chats matching the selected project and search query. | [pr/chat-filter-counts][counts-branch] · [Code][counts-code] | ✅ [#51] · [#34][counts-issue] |
@@ -399,6 +401,9 @@ A picker for sounds and image sources, plus the Claude context ring.
 [links-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/user-links
 [links-code]: https://github.com/JustTryingAI/RemoteLLM/pull/78/files
 
+[idle-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/fix/80-idle-send
+[idle-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/0606939f8c57cb379a5c33bf0746fcb17a1e3994
+[idle-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/80
 [#79]: https://github.com/JustTryingAI/RemoteLLM/pull/79
 [tables-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/markdown-tables
 [tables-code]: https://github.com/JustTryingAI/RemoteLLM/pull/79/files
