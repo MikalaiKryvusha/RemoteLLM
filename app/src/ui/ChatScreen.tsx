@@ -2,12 +2,13 @@ import { ChatTitle } from './ChatTitle';
 import { ProjectHooks } from './ProjectHooks';
 import { ContextDial } from './ContextDial';
 import { CommandSettings } from './CommandSettings';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { onMessageKey } from '../messageKeys';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useAttachments } from '../attachments';
 import { pendingPermissions } from '../feed';
 import { cost } from '../format';
 import { back } from '../router';
+import { resolveFile } from '../files';
 import { actions, reconnect, useAgent, useApp } from '../store';
 import type { Chat, ModelInfo } from '../types';
 import { AUTO_MODES, Avatar, Empty, Icon, IconButton, modeInfo, ModeSheet, navigateFromSheet, OfflineBanner, Sheet, StatusBadge, dismissSheet } from './common';
@@ -17,7 +18,7 @@ import { ContextSheet, ModelSheet, modelLabel } from './ModelContext';
 import { rememberMode, rememberModel } from './NewChatScreen';
 import { PermissionCard } from './Permission';
 
-// Допуск на округление при масштабировании страницы.
+// Допуск только на округление scrollTop при масштабировании страницы.
 const NEAR_BOTTOM_PX = 2;
 const draftKey = (id: string) => `remotellm.draft.${id}`;
 
@@ -34,7 +35,9 @@ function ChatMenu({
   onContext: () => void;
   onClose: () => void;
 }) {
-  const [view, setView] = useState<'menu' | 'rename' | 'about' | 'delivery' | 'hooks' | 'commands'>('menu');
+  const [view, setView] = useState<'menu' | 'rename' | 'about' | 'delivery' | 'hooks' | 'commands' | 'file'>('menu');
+  const [path, setPath] = useState('');
+  const projects = useApp(s => s.projects);
   const project = useApp(s => s.projects.find(p => p.id === chat.projectId)?.name ?? chat.projectId);
   const [models, setModels] = useState<ModelInfo[]>();
   useEffect(() => void actions.models(chat).then(setModels, () => undefined), []);
@@ -73,6 +76,25 @@ function ChatMenu({
     }
   }
 
+  if (view === 'file') return (
+    <Sheet title="Открыть файл" onClose={onClose} onBack={() => setView('menu')}>
+      <form onSubmit={e => {
+        e.preventDefault();
+        const file = resolveFile(path.trim(), { project: chat.projectId, file: '' }, projects);
+        if (!file) return setError('Проверьте ссылку или путь к файлу');
+        navigateFromSheet({ name: 'chat', id: chat.id, file });
+        onClose();
+      }}>
+        <label class="field">
+          <span class="field__label">Ссылка или путь в проекте {project}</span>
+          <input class="input" placeholder="researches/notes.md" autoFocus autoCapitalize="off" spellcheck={false}
+            value={path} onInput={e => { setPath(e.currentTarget.value); setError(''); }} />
+        </label>
+        {error && <p class="form-error" role="alert">{error}</p>}
+        <div class="sheet__actions"><button type="submit" class="btn btn--primary" disabled={!path.trim()}>Открыть</button></div>
+      </form>
+    </Sheet>
+  );
   if (view === 'delivery')
     return (
       <Sheet title="Обработка последующих сообщений" onClose={onClose}>
@@ -151,6 +173,9 @@ function ChatMenu({
   return (
     <Sheet title="Меню чата" onClose={onClose}>
       <div class="menu">
+        <button type="button" class="menu__item" onClick={() => { setView('file'); setError(''); }}>
+          <Icon name="file" /><span class="menu__text">Открыть файл</span><Icon name="chevron" />
+        </button>
         <button type="button" class="menu__item" onClick={onMode}>
           <Icon name="shield" />
           <span class="menu__text">
@@ -288,8 +313,20 @@ function Composer({ chat, offline, onSent }: { chat: Chat; offline: boolean; onS
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    el.style.height = 'auto';
-    el.style.height = `${el.scrollHeight}px`;
+    const fit = () => {
+      el.style.height = 'auto';
+      el.style.height = `${el.scrollHeight}px`;
+    };
+    fit();
+    if (typeof ResizeObserver === 'undefined') return;
+    let width = el.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (width === el.clientWidth) return;
+      width = el.clientWidth;
+      fit();
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [text]);
 
   async function send() {
@@ -383,7 +420,26 @@ function Composer({ chat, offline, onSent }: { chat: Chat; offline: boolean; onS
   );
 }
 
-export function ChatScreen({ id }: { id: string }) {
+// Запоминаем верхнюю видимую запись. В длинном чате ищем её по высоте за O(log n).
+function readingPosition(scroller: HTMLElement) {
+  const items = scroller.querySelector('.feed')?.children;
+  if (!items?.length) return null;
+  const top = scroller.getBoundingClientRect().top;
+  let lo = 0, hi = items.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if (items[mid].getBoundingClientRect().bottom <= top) lo = mid + 1;
+    else hi = mid;
+  }
+  const item = items[lo];
+  return { item, offset: item.getBoundingClientRect().top - top };
+}
+
+export function ChatScreen({ id, listHidden, toggleList }: {
+  id: string;
+  listHidden: boolean;
+  toggleList: () => void;
+}) {
   const chat = useApp((s) => s.chats[id]);
   const entries = useApp((s) => s.entries[id]);
   const streaming = useApp((s) => s.streaming[id]);
@@ -402,6 +458,8 @@ export function ChatScreen({ id }: { id: string }) {
   const touchY = useRef<number | null>(null);
   const autoScrolling = useRef(false);
   const lastHeight = useRef(0);
+  const lastWidth = useRef(0);
+  const anchor = useRef<ReturnType<typeof readingPosition>>(null);
   const seen = useRef(0);
   const offline = conn !== 'online';
 
@@ -442,20 +500,30 @@ export function ChatScreen({ id }: { id: string }) {
     const el = scrollRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
     lastHeight.current = el.clientHeight;
+    lastWidth.current = el.clientWidth;
     const ro = new ResizeObserver(() => {
       // Окно ленты сжалось/выросло (клавиатура, поле ввода): если ты не внизу,
       // держим на месте нижний край того, что читаешь, — как в мессенджерах.
       const shrunk = lastHeight.current - el.clientHeight;
       lastHeight.current = el.clientHeight;
+      const reflow = lastWidth.current !== el.clientWidth;
+      lastWidth.current = el.clientWidth;
+      const saved = anchor.current;
       if (stick.current) pinBottom();
-      else if (shrunk) el.scrollTop += shrunk;
+      else if (reflow && saved && el.contains(saved.item)) {
+        const rect = saved.item.getBoundingClientRect();
+        // При переносе строк запись может стать короче. Оставляем видимой хотя бы одну строку.
+        const offset = Math.max(saved.offset, Math.min(0, 22 - rect.height));
+        el.scrollTop += rect.top - el.getBoundingClientRect().top - offset;
+      } else if (shrunk) el.scrollTop += shrunk;
     });
     ro.observe(el);
     for (const child of el.children) ro.observe(child);
     return () => ro.disconnect();
   }, [id, !!chat, !!entries, entries?.length === 0]);
 
-  // Снимаем привязку до scroll, пока очередной фрагмент ответа не вернул ленту вниз.
+  // Колесо и касание приходят раньше scroll. Следующий фрагмент ответа уже
+  // может перерисовать ленту, поэтому снимаем привязку сразу.
   function pauseFollow() {
     const el = scrollRef.current;
     if (!el || !stick.current) return;
@@ -463,6 +531,7 @@ export function ChatScreen({ id }: { id: string }) {
     autoScrolling.current = false;
     stick.current = false;
     setPaused(true);
+    anchor.current = readingPosition(el);
   }
 
   function onScroll() {
@@ -470,7 +539,7 @@ export function ChatScreen({ id }: { id: string }) {
     const near = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
     // Экран сжался (открылась клавиатура) — эту прокрутку сделал браузер, а не ты:
     // решение «прилипать ли к низу» не меняем, ResizeObserver докрутит.
-    if (el.clientHeight !== lastHeight.current) {
+    if (el.clientHeight !== lastHeight.current || (lastWidth.current && el.clientWidth !== lastWidth.current)) {
       if (stick.current) el.scrollTop = el.scrollHeight;
       return;
     }
@@ -481,6 +550,7 @@ export function ChatScreen({ id }: { id: string }) {
     }
     if (stick.current !== near) setPaused(!near);
     stick.current = near;
+    anchor.current = near ? null : readingPosition(el);
     if (near) {
       seen.current = count;
       setNewCount(0);
@@ -498,8 +568,8 @@ export function ChatScreen({ id }: { id: string }) {
   function toBottom(smooth = true) {
     const el = scrollRef.current;
     if (!el) return;
-    setPaused(false);
     stick.current = true;
+    setPaused(false);
     seen.current = count;
     setNewCount(0);
     const animate = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -509,11 +579,21 @@ export function ChatScreen({ id }: { id: string }) {
     else el.scrollTop = el.scrollHeight;
   }
 
+  const navigation = (
+    <>
+      <span class="phone-back"><IconButton icon="back" label="Назад" onClick={back} /></span>
+      <button type="button" class="icon-btn list-toggle" aria-expanded={!listHidden} aria-controls="chat-list"
+        aria-label={listHidden ? 'Показать чаты' : 'Скрыть чаты'} onClick={toggleList}>
+        <Icon name="list" />
+      </button>
+    </>
+  );
+
   if (!chat) {
     return (
       <main class="screen">
         <header class="chat-head">
-          <IconButton icon="back" label="Назад" onClick={back} />
+          {navigation}
         </header>
         <Empty title={conn === 'online' ? 'Чат не найден' : 'Загружаем чат…'} />
       </main>
@@ -528,7 +608,7 @@ export function ChatScreen({ id }: { id: string }) {
   return (
     <main class="screen">
       <header class="chat-head">
-        <IconButton icon="back" label="Назад" onClick={back} />
+        {navigation}
         <button type="button" class="chat-head__titles" onClick={() => setSheet('title')} aria-label={chat.title}>
           <Avatar name={projectName} small />
           <span class="chat-head__text">
@@ -629,7 +709,18 @@ export function ChatScreen({ id }: { id: string }) {
             </button>
           </div>
         ) : (
-          <Composer key={chat.id} chat={chat} offline={offline} onSent={() => toBottom(false)} />
+          <div class="composer-box">
+            <Composer key={chat.id} chat={chat} offline={offline} onSent={() => toBottom(false)} />
+            <div class="chat-tools">
+              <button type="button" onClick={() => setSheet('model')}>
+                <span>{modelLabel(chat)}</span><Icon name="down" size={15} />
+              </button>
+              <button type="button" onClick={() => setSheet('mode')}>
+                <span>{chat.fullAuto ? AUTO_MODES[chat.fullAccess ? 'full' : 'project'].title : modeInfo(chat.permissionMode, chat.agent).title}</span>
+                <Icon name="down" size={15} />
+              </button>
+            </div>
+          </div>
         )}
       </div>
 

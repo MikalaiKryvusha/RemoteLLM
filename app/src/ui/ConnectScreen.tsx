@@ -1,8 +1,10 @@
+import { Scanner } from './Pairing';
 import { useState } from 'preact/hooks';
 import { api, ApiError, token } from '../api';
 import { Icon } from './common';
 
 export function ConnectScreen({ rejected }: { rejected: boolean }) {
+  const [scanning, setScanning] = useState(false);
   const [value, setValue] = useState('');
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -18,6 +20,12 @@ export function ConnectScreen({ rejected }: { rejected: boolean }) {
     }
   }
 
+  function enter(t: string) {
+    token.set(t);
+    if (!/^#\/(?:chat\/[^/]+\/)?file\//.test(location.hash)) location.hash = '#/';
+    location.reload();
+  }
+
   async function connect(e: Event) {
     e.preventDefault();
     const t = value.trim();
@@ -27,9 +35,7 @@ export function ConnectScreen({ rejected }: { rejected: boolean }) {
     setBusy(true);
     try {
       await api.check(t);
-      token.set(t);
-      location.hash = '#/';
-      location.reload();
+      enter(t);
     } catch (err) {
       if (err instanceof ApiError && (err.status === 401 || err.status === 403))
         setTokenError('Токен не подошёл. Скопируйте новый токен на компьютере');
@@ -53,6 +59,9 @@ export function ConnectScreen({ rejected }: { rejected: boolean }) {
           <input class="input input--mono" value={location.origin} readOnly />
         </label>
 
+        <button type="button" class="btn btn--block" disabled={busy} onClick={() => setScanning(true)}>
+          Сканировать QR-код
+        </button>
         <div class="field">
           <label class="field__label" for="token">
             Токен доступа
@@ -96,6 +105,7 @@ export function ConnectScreen({ rejected }: { rejected: boolean }) {
           </button>
         </div>
       </form>
+      {scanning && <Scanner onClose={() => setScanning(false)} onToken={enter} />}
     </main>
   );
 }

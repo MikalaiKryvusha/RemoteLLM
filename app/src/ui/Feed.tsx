@@ -10,6 +10,7 @@ import { useAgent, useApp } from '../store';
 import type { StoredEntry } from '../types';
 import { Icon, reserveBackEntry, toolIcon } from './common';
 import { imagePaths, ImageStrip, ImageViewer } from './Images';
+import { openFile, resolveFile } from '../files';
 
 const KIND: Record<string, string> = {
   Hook: 'Хук',
@@ -48,9 +49,6 @@ function itemAt(item: FeedItem): string {
 }
 
 /** Markdown → HTML (HTML из исходника не исполняется) + горизонтальный скролл для таблиц. */
-function markdownHtml(text: string): string {
-  return renderMarkdown(text).replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>');
-}
 
 const isWide = (text: string) => /```|\n\|.*\|/.test(text);
 
@@ -95,21 +93,31 @@ function MessageTools({ text, at, mine }: { text: string; at?: string; mine: boo
   );
 }
 
-const ClaudeBubble = memo(function ClaudeBubble({ text, cursor }: { text: string; cursor?: boolean }) {
+const TextMessage = memo(function TextMessage({ text, at, mine = false, cursor }: {
+  text: string; at?: string; mine?: boolean; cursor?: boolean;
+}) {
   return (
-    <div class={`bubble bubble--claude${isWide(text) ? ' bubble--wide' : ''}`}>
-      <MessageBody html={markdownHtml(text)} />
-      {cursor && <span class="stream__cursor" aria-hidden="true" />}
+    <div class={mine ? 'message-line message-line--me' : 'message-line'}>
+      {mine ? (
+        <div class="bubble bubble--me">{text.split(/(https?:\/\/[^\s<>]+)/gi).map((part, i) =>
+          i % 2 ? <a href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part)}</div>
+      ) : (
+        <div class={`bubble bubble--claude${isWide(text) ? ' bubble--wide' : ''}`}>
+          <MessageBody html={renderMarkdown(text)} />
+          {cursor && <span class="stream__cursor" aria-hidden="true" />}
+        </div>
+      )}
+      <MessageTools text={text} at={at} mine={mine} />
     </div>
   );
 });
 
 /** Ответ Claude и картинки, пути к которым он упомянул. */
-function AssistantItem({ chatId, text, cursor }: { chatId: string; text: string; cursor?: boolean }) {
+function AssistantItem({ chatId, text, at, cursor }: { chatId: string; text: string; at?: string; cursor?: boolean }) {
   const images = useMemo(() => cursor ? [] : imagePaths(text).map((p) => ({ url: fileImageUrl(chatId, p), alt: p })), [chatId, text, cursor]);
   return (
     <>
-      <ClaudeBubble text={text} cursor={cursor} />
+      <TextMessage text={text} at={at} cursor={cursor} />
       <ImageStrip items={images} hideMissing />
     </>
   );
@@ -400,10 +408,22 @@ export function Feed(props: {
   onContinue?: () => Promise<unknown>;
 }) {
   const agent = useAgent(useApp((s) => s.chats[props.chatId]));
+  const project = useApp(s => s.chats[props.chatId]?.projectId);
+  const projects = useApp(s => s.projects);
   const [preview, setPreview] = useState<{ src: string; alt: string } | null>(null);
 
   function openInlineImage(event: MouseEvent) {
     if (!(event.target instanceof Element)) return;
+    const anchor = event.target.closest('.prose a, .bubble--me a');
+    const raw = anchor?.getAttribute('href') || event.target.closest('[data-project-file]')?.getAttribute('data-project-file');
+    if (raw && project && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      const target = resolveFile(raw, { project, file: '' }, projects);
+      if (target) {
+        event.preventDefault();
+        openFile(target);
+        return;
+      }
+    }
     const image = event.target.closest('.inline-image')?.querySelector('img');
     if (!image?.naturalWidth) return;
     reserveBackEntry();
@@ -482,17 +502,12 @@ export function Feed(props: {
                   </span>
                 )}
                 <ImageStrip items={mediaItems(item.entry.images)} align="end" />
-                {item.entry.text && (
-                  <div class="message-line message-line--me">
-                    <div class="bubble bubble--me">{item.entry.text}</div>
-                    <MessageTools mine text={item.entry.text} at={item.entry.at} />
-                  </div>
-                )}
+                {item.entry.text && <TextMessage mine text={item.entry.text} at={item.entry.at} />}
               </>
             );
             break;
           case 'assistant':
-            body = <AssistantItem chatId={props.chatId} text={item.entry.text} cursor={item === pending} />;
+            body = <AssistantItem chatId={props.chatId} text={item.entry.text} at={item.entry.at || undefined} cursor={item === pending} />;
             break;
           case 'actions':
             body = (
@@ -530,12 +545,7 @@ export function Feed(props: {
         return (
           <Fragment key={item.type === 'assistant' ? `${props.chatId}:a${answer++}` : item.type === 'actions' ? `g${item.key}` : item.entry.seq}>
             {datePill}
-            {item.type === 'assistant' ? (
-              <div class="message-line">
-                {body}
-                <MessageTools mine={false} text={item.entry.text} at={item.entry.at} />
-              </div>
-            ) : body}
+            {body}
             {canContinue && item === lastItem && <ContinueButton onContinue={props.onContinue!} />}
           </Fragment>
         );
