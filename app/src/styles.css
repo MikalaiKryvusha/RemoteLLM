@@ -610,9 +610,13 @@ a { color: inherit; }
 .dial-settings legend { padding: 0 0 8px; font-size: var(--text-lg); font-weight: var(--weight-bold); }
 .dial-option { display: flex; align-items: center; gap: 12px; cursor: pointer; border-radius: var(--radius-sm); padding: 8px 12px; background: var(--surface-raised); }
 .dial-option:has(:checked) { background: var(--accent-soft); outline: 1px solid var(--accent); }
-.dial-option input { margin-left: auto; accent-color: var(--accent); width: 18px; height: 18px; flex: none; }
-.dial-off, .dial-option .context-ring { display: grid; place-items: center; width: 44px; height: 44px; flex: none; }
-.context-card .weekly-block { margin: 0 16px; padding: 16px 0; border-top: 1px solid var(--border); }
+.dial-option input { margin: 0; accent-color: var(--accent); width: 18px; height: 18px; flex: none; }
+.dial-option__label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dial-option .context-ring { display: grid; place-items: center; width: 44px; height: 44px; flex: none; }
+.dial-option:has(:checked) .context-ring { --border: var(--border-strong); }
+.dial-option .context-ring--double { font-size: 11px; }
+.context-ring.context-ring--double.context-ring--full { font-size: 9px; }
+.context-card .weekly-block + .weekly-block, .context-card .context-card__body:not(.weekly-block) + .weekly-block { margin: 0 16px; padding: 16px 0; border-top: 1px solid var(--border); }
 .weekly-block .ctx__row { align-items: center; gap: 5px; }
 .weekly-block .ctx__tokens { text-align: right; max-width: 65%; }
 .weekly-state button { border: 0; color: var(--accent); background: transparent; font-weight: bold; min-height: 44px; }
