@@ -154,6 +154,7 @@ async function test(browser, width, engine) {
   }
   await page.goto('http://localhost:38941/#/new/demo')
   await page.locator('.select-row[aria-label^="Модель"]').click()
+  if (engine === 'claude') assert.equal(await bolt.count(), 0)
   await slider.press('Home')
   await page.getByRole('button',{name:'Применить',exact:true}).click()
   await page.locator('.sheet').waitFor({state:'hidden'})
