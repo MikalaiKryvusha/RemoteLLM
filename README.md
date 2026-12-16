@@ -1,25 +1,404 @@
-# RemoteLLM
+<a name="russian"></a>
 
-Пульт на телефоне для ИИ-агента, который работает на вашем компьютере.
+<p align="center"><img src="app/public/icon-192.png" width="80" height="80" alt=""></p>
+<h2 align="center">RemoteLLM</h2>
 
-Вы пишете задачу с телефона — агент (Claude Code или Codex CLI) выполняет её в папке проекта на компьютере. Ответ виден по мере написания, запросы на команды и правки файлов приходят на телефон кнопками «Разрешить / Запретить». Чаты, история, картинки, «Стоп», выбор модели и усилия, продолжение сессий, начатых на компьютере (Claude Code).
+<p align="center">
+  <a href="#english"><img src="docs/readme/english.webp" width="122" alt="English"></a>
+  &nbsp;
+  <a href="#russian"><img src="docs/readme/russian.webp" width="122" alt="Русский"></a>
+</p>
 
-- `server/` — сервер на компьютере (Node.js). Запуск, настройки, API, безопасность — в [server/README.md](server/README.md).
-- `app/` — приложение для телефона (PWA, Preact). Сервер раздаёт его сам.
-- `remotellm.cmd` — запуск на Windows двойным кликом.
+<p align="center">
+  <b>Вайбкодинг в браузере с Codex CLI и Claude Code</b><br>
+  Форк <a href="https://github.com/JustTryingAI/RemoteLLM">JustTryingAI/RemoteLLM</a> для разработки и проверки изменений перед отправкой автору проекта.
+</p>
 
-## Быстрый старт
+<p align="center">
+  <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="3 открытых PR"></a>
+  <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
+</p>
 
-1. Node.js 20+ и Claude Code с выполненным входом (`claude`, затем `/login`) или [Codex CLI](server/README.md#codex-cli).
-2. Дважды кликнуть `remotellm.cmd` (или `cd server && npm install && npm start`; приложение собирается из `app/` через `npm run build`).
-3. Доступ с телефона — через [Tailscale](https://tailscale.com): `tailscale serve` на компьютере, затем «Ещё → Подключить телефон» и QR-код.
+[Карта экранов KUIPS](https://mikalaikryvusha.github.io/RemoteLLM/) · [Попробовать настройки и жесты](https://mikalaikryvusha.github.io/RemoteLLM/projects.html?settings)
 
-Наружу сервер по умолчанию не слушает (только `127.0.0.1`), все запросы — по токену из `server/config.json`.
+[Макеты для телефона, планшета и компьютера](https://mikalaikryvusha.github.io/RemoteLLM/adaptive-map.html) · [Изменить ширину окна и попробовать](https://mikalaikryvusha.github.io/RemoteLLM/adaptive.html)
 
-## Другие агенты
+### 1. Что даёт RemoteLLM
 
-По умолчанию новые чаты ведёт Claude Code. Как выбрать Codex CLI или подключить другой движок — в [документации сервера](server/README.md#движки).
+**1.1.** **Вайбкодинг в браузере.** RemoteLLM — кроссплатформенная система для разработки ПО с ИИ-агентами. Открыть проект можно хоть с телефона, хоть с другого компьютера, хоть с холодильника. Достаточно совместимого браузера и доступа к серверу.
 
-## Лицензия
+**1.2.** **Работа на своём компьютере.** Ваш личный компьютер служит сервером для сайта RemoteLLM. На нём агент правит файлы проекта, выполняет команды и запускает тесты. На устройстве, с которого вы открыли сайт, устанавливать среду разработки не нужно.
 
-MIT — см. [LICENSE](LICENSE).
+**1.3.** **Два провайдера ИИ.** Форк поддерживает флагманские инструменты **Codex CLI от OpenAI** и **Claude Code от Anthropic**. В [настройках сервера][engines] можно выбрать агента для новых чатов. В уже созданных чатах сохранится прежний агент.
+
+**1.4.** **Управление из чата.** Вы описываете задачу, следите за ответом по мере его появления и можете остановить работу. Когда агент запрашивает разрешение на команду или правку файла, решение можно принять прямо в браузере.
+
+**1.5.** **Удобство в повседневной работе (QoL).** В чате Codex можно уточнить задачу на ходу, увидеть, сколько контекста осталось, и настроить звуковые оповещения. Например, сигнал о запросе разрешения позволяет отвлечься от экрана, пока агент работает.
+
+**1.6.** **Открытый исходный код.** Проект доступен по [лицензии MIT](LICENSE). Два активных участника проекта, автор RemoteLLM и автор форка, сами разрабатывают ПО с помощью вайбкодинга. Форк объединяет полезные для них возможности, которые, по их опыту, редко встречаются вместе.
+
+### 2. Как подключиться
+
+**2.1.** Установите на основном компьютере Node.js 20 или новее и [запустите сервер][server] (в Windows откройте `remotellm.cmd`). При первом запуске сервер создаст `server/config.json`.
+
+**2.2.** [Войдите в Claude Code][claude] или [настройте Codex CLI][codex]. На компьютере откройте `http://127.0.0.1:8787` и введите токен из `server/config.json`.
+
+**2.3.** Для доступа с другого устройства подключите оба устройства к одной сети Tailscale. На основном компьютере выполните `tailscale serve --bg 8787` (порт по умолчанию). В браузере второго устройства откройте адрес, который покажет Tailscale, и введите токен.
+
+**2.4.** Войдите на компьютере с основным токеном и откройте «Ещё → Подключить телефон → Включить приём на 5 минут». Оставьте окно открытым. На телефоне откройте тот же сервер через HTTPS, нажмите «Сканировать QR-код» и разрешите доступ к камере. Сверьте номера запроса и наведите камеру на код на компьютере. Второй телефон подключайте по новому коду.
+
+Каждый телефон получает доступ ко всем проектам и чатам. Ключи действуют до перезапуска сервера. Вход через обычную камеру остаётся доступен в отдельном разделе. Его QR содержит постоянный токен, держите его в тайне.
+
+**2.5.** Откройте «Ещё → Настройки → Звуковые оповещения». Включите звук и выберите сигнал и громкость для каждого события в чатах Claude и Codex. Браузер запомнит настройки. В фоновом режиме звук может прерываться.
+
+<a name="pr-ru"></a>
+
+### 3. Оригинал и форк
+
+**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом][base] на 16 декабря 2026 года.
+
+#### Ветки и обсуждения
+
+[Общая сборка форка][rebased] основана на [main после #75][base]. В неё входят адаптивная вёрстка, читалка файлов и подключение по одноразовому QR-коду.
+
+| Возможность | Ветка и код | Обсуждение |
+|---|---|---|
+| [Готовые изображения](docs/after-60/attachment-return.webp) остаются в черновике своего чата при переключении в той же вкладке до отправки, удаления, выхода или перезагрузки. | [pr/attachment-drafts][drafts-branch] · [Код][drafts-code] | ✅ [#67] |
+| После щелчка вне карточки контекста рамка фокуса исчезает. [Escape возвращает фокус](docs/after-60/context-escape.webp) на индикатор. | [pr/context-focus][focus-branch] · [Код][focus-code] | ✅ [#68] |
+| В Windows проверка хуков находит Codex CLI, установленный через npm. [Результаты проверки](docs/after-69/hooks-npm.webp) | [pr/hooks-npm][npm-branch] · [Код][npm-code] | ✅ [#70] |
+| В карточке хука видны событие, итог и число сообщений. [Передача контекста](docs/hook-runs/run-0.webp) · [Ошибка](docs/hook-runs/run-1.webp) · [Старая запись](docs/hook-runs/run-3.webp) | [pr/hook-run-details][run-branch] · [Код][run-code] | ✅ [#62] · [#59][run-issue] |
+| [Сканер в клиенте](docs/qr/connect.webp) и [одноразовый код на компьютере](docs/qr/panel.webp). Два телефона видят одни и те же чаты. | [feature/qr-pairing][qr-branch] · [Код][qr-code] | [#58][qr-issue] |
+| В интерфейсе, подсказках и документации устройство с агентом называется компьютером. [Экран подключения](docs/computer/after.webp) | [pr/computer-wording][computer-branch] · [Код][computer-code] | ✅ [#61] · [#57][computer-issue] |
+| Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [rebase-80a6d3d/project-reader][project-reader-branch] · [Код][project-reader-code] | [#46][project-reader-issue] |
+| Уточнение во время ответа остаётся под ним и после перезагрузки. Codex обрабатывает его между шагами. Если ответ прерван, уже полученный фрагмент остаётся в истории с пометкой. | [pr/chat-steer][codex-steering-branch] · [Код][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
+| В настройках выберите, откуда сохранять изображения после просмотра Codex. По умолчанию доступны текущий проект и разрешённые папки. При выборе всех локальных изображений в истории чата могут остаться личные снимки. | [pr/tool-images][image-scope-branch] · [Код][image-scope-code] | ✅ [#23] · [#48][image-scope-issue] |
+| Цитаты и блоки кода можно [развернуть](docs/message-blocks/quote.gif) или [скопировать целиком](docs/message-blocks/python.gif) даже в свёрнутом виде. В длинном раскрытом блоке вторая кнопка копирования доступна внизу. | [pr/message-blocks][blocks-branch] · [Код][blocks-code] | ✅ [#55] · [#49][blocks-issue] |
+| Для автоматически найденных проектов Codex использует регистр диска из корня поиска. [Список хуков](docs/hook-trust/list.webp) и [карточка команды](docs/hook-trust/details.webp) показывают путь сессии. Изменения доверия действуют со следующего хода в том же чате. | [pr/windows-hook-path][hook-trust-branch] · [Код][hook-trust-code] | ✅ [#13] · [#12][hook-trust-issue] |
+| Fast ускоряет генерацию в выбранном чате Codex и может расходовать больше лимита. Доступность зависит от модели и плана. | [pr/chat-fast][fast-branch] · [Код][fast-code] | ✅ [#65] · [#44][fast-issue] |
+| Уровень рассуждений можно выбрать на широкой шкале над списком моделей. Строки без описания компактнее. У списка своя полоса прокрутки. | [pr/effort-slider][effort-branch] · [Код][effort-code] | ✅ [#54] · [#43][effort-issue] |
+| Рядом с сообщением видны время и кнопка копирования. Текст копируется с разметкой и переносами строк. | [pr/message-time-copy][copy-branch] · [Код][copy-code] | ✅ [#56] · [#42][copy-issue] |
+| Стрелка возвращает из звуковых оповещений в настройки. Из настроек можно вернуться в «Ещё». | [pr/settings-back][nav-branch] · [Код][nav-code] | ✅ [#64] · [#41][nav-issue] |
+| Можно выбрать, отправляет Enter сообщение или добавляет новую строку. Без явного выбора Enter на телефоне и планшете переносит строку, на компьютере отправляет сообщение. | [pr/message-keys][keys-branch] · [Код][keys-code] | ✅ [#71] · [#40][keys-issue] |
+| Шесть вариантов фанфар и «Герой» для уведомлений. У каждого события свой звук и громкость. | [pr/fanfares][sounds-branch] · [Код][sounds-code] | ✅ [#53] · [#38][sounds-issue] |
+| Небольшая прокрутка вверх приостанавливает движение ленты во время ответа. Кнопка возвращает к последнему сообщению. | [pr/scroll-pause][scroll-branch] · [Код][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
+| Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [pr/markdown-image-width][image-branch] · [Код][image-code] | ✅ [#52] · [#37][image-issue] |
+| [Ссылки из собственных сообщений](docs/small/links.webp) открываются в новой вкладке. Копирование сохраняет исходный текст. | [pr/user-links][links-branch] · [Код][links-code] | 💡 [#78] |
+| Широкую таблицу можно прокрутить [от первого](docs/small/left.webp) [до последнего столбца](docs/small/right.webp) внутри сообщения. | [pr/markdown-tables][tables-branch] · [Код][tables-code] | 💡 [#79] |
+| На компьютере проекты, список чатов и переписка открываются рядом. При выборе проекта открывается верхний чат. Боковые панели можно свернуть. На планшете остаются две области, на телефоне одна. | [pr/adaptive-workspace][wide-branch] · [Код][wide-code] | 💡 [#77] · [#36][wide-issue] |
+| «Работают» и «Ждут тебя» показывают число чатов с учётом выбранного проекта и поиска. | [pr/chat-filter-counts][counts-branch] · [Код][counts-code] | ✅ [#51] · [#34][counts-issue] |
+| На значках проектов видны работа агента, запрос действия и завершённая работа. Индикаторы можно отключить в настройках. [Пояснения цветов](docs/after-69/legend.webp) | [pr/project-indicators][dots-branch] · [Код][dots-code] | ✅ [#72] · [#35][dots-issue] |
+
+[Компьютер](docs/adaptive-75/desktop.webp) · [Свёрнутые панели](docs/adaptive-75/folded.webp) · [Планшет](docs/adaptive-75/tablet.webp) · [Телефон](docs/adaptive-75/phone.webp) · [Тёмная тема](docs/adaptive-75/dark.webp)
+
+#### Реализовано автором в [#74](https://github.com/JustTryingAI/RemoteLLM/pull/74)
+
+Панель выбора звуков и источников изображений, а также кольцо контекста Claude.
+
+[Нижняя панель выбора][select-demo] с поиском по звукам и пояснениями к источникам изображений. Это интерактивный макет с тестовыми данными. [Сравнить три варианта в KUIPS][select-map] · [Код макета][select-code] · [Обсуждение #45][select-issue]
+
+#### Сравнение возможностей
+
+**3.2.** Автор принял 36 PR. [Отчёт о ребейзе #76][report75].
+
+✅ Есть · ➖ Нет · 💡 [Открыто 3 PR][pulls] на 16 декабря 2026 года
+
+| Возможность | Оригинал | Форк | PR |
+|---|---|---|---|
+| Чаты с Claude Code, история, остановка агента | ✅ | ✅ | — |
+| Подключение телефона по QR-коду | ✅ | ✅ | — |
+| Чаты с Codex CLI | ✅ | ✅ | ✅ [#3] |
+| Список моделей | Для агента текущего чата | Для агента текущего чата | ✅ [#1] |
+| Режимы работы и доступные действия | Для каждого агента | Для каждого агента | ✅ [#2] |
+| Сообщение во время работы агента | Очередь или корректировка задачи в Codex | Очередь или корректировка задачи в Codex | ✅ [#14] |
+| Режимы «Авто в проекте» и «Авто» для Codex | ✅ | ✅ | ✅ [#15] |
+| Доверие к хукам Codex и регистр буквы диска в Windows | ✅ | ✅ | ✅ [#13] |
+| Запуски хуков Codex в ленте чата | ✅ | ✅ | ✅ [#28] |
+| Остаток контекста Claude и Codex | ✅ | ✅ | ✅ [#21] · [#74] |
+| Просмотр изображений из инструментов Codex | ✅ | ✅ | ✅ [#23] |
+| Звуковые оповещения для Claude и Codex | ✅ | ✅ | ✅ [#29] |
+| Подтверждение и прокрутка команд | Настройки проекта | Настройки проекта | ✅ [#20] |
+| Обновление кнопки подтверждения при изменении размера блока команды | ✅ | ✅ | ✅ [#10] |
+| Проверка, ждёт ли сервер решения по запросу, если чат обновился с задержкой | ✅ | ✅ | ✅ [#19] |
+| Прокрутка длинного названия чата | ✅ | ✅ | ✅ [#17] |
+| Закрытие нижних панелей жестом вниз | ✅ | ✅ | ✅ [#18] |
+| «Выбрать всё» в Chrome в пределах одного сообщения | ✅ | ✅ | ✅ [#22] |
+| Предпросмотр жеста «Назад» при открытой картинке | Экран чата | Экран чата | ✅ [#26] |
+| Индикатор связи с компьютером | Пульсирующий | Пульсирующий | ✅ [#24] |
+| Переключатель с анимацией и управлением с клавиатуры | ✅ | ✅ | ✅ [#25] |
+| Анимация выбора радиокнопки | ✅ | ✅ | ✅ [#27] |
+
+❤️ Спасибо [JustTryingAI][author], автору RemoteLLM, за возможность с телефона работать с проектами на своём компьютере.
+
+[Лицензия MIT](LICENSE) · © 2026 JustTryingAI
+
+---
+
+<a name="english"></a>
+
+<p align="center"><img src="app/public/icon-192.png" width="80" height="80" alt=""></p>
+<h2 align="center">RemoteLLM</h2>
+
+<p align="center">
+  <a href="#english"><img src="docs/readme/english.webp" width="122" alt="English"></a>
+  &nbsp;
+  <a href="#russian"><img src="docs/readme/russian.webp" width="122" alt="Русский"></a>
+</p>
+
+<p align="center">
+  <b>Vibe coding in your browser with Codex CLI and Claude Code</b><br>
+  A fork of <a href="https://github.com/JustTryingAI/RemoteLLM">JustTryingAI/RemoteLLM</a> for developing and testing contributions to the original project.
+</p>
+
+<p align="center">
+  <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="3 open PRs"></a>
+  <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
+</p>
+
+[KUIPS screen map](https://mikalaikryvusha.github.io/RemoteLLM/) · [Try settings and gestures](https://mikalaikryvusha.github.io/RemoteLLM/projects.html?settings)
+
+[Phone, tablet and desktop mockups](https://mikalaikryvusha.github.io/RemoteLLM/adaptive-map.html) · [Try the responsive prototype](https://mikalaikryvusha.github.io/RemoteLLM/adaptive.html)
+
+### 1. What RemoteLLM offers
+
+**1.1.** **Vibe coding in your browser.** RemoteLLM is a cross-platform system for developing software with AI agents. Open a project from a phone, another computer or even a fridge. All you need is a compatible browser and access to the server.
+
+**1.2.** **Your own computer hosts the site.** The agent edits project files, runs commands and tests the code on that same computer. You can connect from another device without installing development tools on it.
+
+**1.3.** **Two AI providers.** The fork supports two flagship coding tools, **OpenAI’s Codex CLI** and **Anthropic’s Claude Code**. Choose the agent for new chats in the [server settings][engines]. Existing chats keep their original agent.
+
+**1.4.** **Control from chat.** Describe a task, watch the response appear and stop the agent at any time. When the agent asks to run a command or edit a file, you can approve or deny the request in your browser.
+
+**1.5.** **Quality-of-life features.** In a Codex chat, you can steer a task in progress, see how much context is left and customize sound alerts. An approval alert lets you step away from the screen while the agent works.
+
+**1.6.** **Open source.** RemoteLLM is available under the [MIT License](LICENSE). The project’s two active contributors, the original author and the fork maintainer, both use vibe coding to develop software. The fork brings together features they rarely find in a single tool.
+
+### 2. How to connect
+
+**2.1.** Install Node.js 20 or later on your main computer and [start the server][server] (on Windows, run `remotellm.cmd`). The server creates `server/config.json` on first launch.
+
+**2.2.** [Sign in to Claude Code][claude] or [set up Codex CLI][codex]. On your computer, open `http://127.0.0.1:8787` and enter the token from `server/config.json`.
+
+**2.3.** To connect from another device, join both devices to the same Tailscale network. On your main computer, run `tailscale serve --bg 8787` if you use the default port. Open the address shown by Tailscale in the other device’s browser and enter the token.
+
+**2.4.** Sign in on the computer with the main token. Open More → Connect phone and enable pairing for five minutes. Leave this panel visible. Open the same server over HTTPS on your phone, tap Scan QR code and allow camera access. Check that the request numbers match and scan the code on the computer. Use a fresh code for each additional phone.
+
+Each phone has full access to the same projects and chats until the server restarts. The separate system camera option still uses the permanent token. Keep that QR code private.
+
+**2.5.** To enable sound, open “Ещё → Настройки → Звуковые оповещения” (More → Settings → Sound alerts). Turn on sound and choose a tone and volume for each event in Claude and Codex chats. Your browser remembers these settings. Your browser may pause playback in the background.
+
+<a name="pr-en"></a>
+
+### 3. Upstream and fork
+
+**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream][base] as of December 16, 2026.
+
+#### Branches and discussions
+
+The [combined fork build][rebased] uses [main after #75][base] and includes adaptive layout, a file reader and one-time QR pairing.
+
+| Feature | Branch and code | Discussion |
+|---|---|---|
+| [Prepared images](docs/after-60/attachment-return.webp) stay with their chat when switching chats in the same tab. Sending, removing, signing out or reloading clears them. | [pr/attachment-drafts][drafts-branch] · [Code][drafts-code] | ✅ [#67] |
+| Clicking outside the context card clears the focus outline. [Escape restores focus](docs/after-60/context-escape.webp) to the dial. | [pr/context-focus][focus-branch] · [Code][focus-code] | ✅ [#68] |
+| The Windows hook test locates Codex CLI installed via npm. [Test results](docs/after-69/hooks-npm.webp) | [pr/hooks-npm][npm-branch] · [Code][npm-code] | ✅ [#70] |
+| Expand a hook to see the event, outcome and message counts. [Context](docs/hook-runs/run-0.webp) · [Failure](docs/hook-runs/run-1.webp) · [Older entry](docs/hook-runs/run-3.webp) | [pr/hook-run-details][run-branch] · [Code][run-code] | ✅ [#62] · [#59][run-issue] |
+| [Scan in the client](docs/qr/connect.webp) using a [one-time code on the computer](docs/qr/panel.webp). Two phones share the same chats. | [feature/qr-pairing][qr-branch] · [Code][qr-code] | [#58][qr-issue] |
+| The interface, prompts and documentation refer to the device running the agent as a computer. [Connection screen](docs/computer/after.webp) | [pr/computer-wording][computer-branch] · [Code][computer-code] | ✅ [#61] · [#57][computer-issue] |
+| Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [rebase-80a6d3d/project-reader][project-reader-branch] · [Code][project-reader-code] | [#46][project-reader-issue] |
+| Guidance sent during a reply stays below it after reload. Codex processes it between steps. If a reply is interrupted, the text received so far stays in the conversation with an interruption label. | [pr/chat-steer][codex-steering-branch] · [Code][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
+| Choose which images to save after Codex views them. The default covers the current project and allowed image folders. Allowing all local images can leave copies of private pictures in chat history. | [pr/tool-images][image-scope-branch] · [Code][image-scope-code] | ✅ [#23] · [#48][image-scope-issue] |
+| [Expand a long quote](docs/message-blocks/quote.gif) or [copy an entire code block](docs/message-blocks/python.gif) while it is still collapsed. Expanded blocks also have a copy button at the bottom. | [pr/message-blocks][blocks-branch] · [Code][blocks-code] | ✅ [#55] · [#49][blocks-issue] |
+| For discovered projects, Codex uses the drive letter case of the configured search root. The [hook list](docs/hook-trust/list.webp) and [command details](docs/hook-trust/details.webp) show the session path. Trust changes take effect on the next turn in the same chat. | [pr/windows-hook-path][hook-trust-branch] · [Code][hook-trust-code] | ✅ [#13] · [#12][hook-trust-issue] |
+| Fast speeds up generation in one Codex chat and may use more of your allowance. Availability depends on your model and plan. | [pr/chat-fast][fast-branch] · [Code][fast-code] | ✅ [#65] · [#44][fast-issue] |
+| Choose reasoning effort with a full-width slider above the model list. Models without descriptions use shorter rows. The list scrolls independently in tall windows. | [pr/effort-slider][effort-branch] · [Code][effort-code] | ✅ [#54] · [#43][effort-issue] |
+| Timestamps and a copy button next to each text message. Copying preserves Markdown and line breaks. | [pr/message-time-copy][copy-branch] · [Code][copy-code] | ✅ [#56] · [#42][copy-issue] |
+| Go back one level from sound settings. Go back again to return to More. | [pr/settings-back][nav-branch] · [Code][nav-code] | ✅ [#64] · [#41][nav-issue] |
+| Choose whether Enter sends the message or inserts a line break. By default Enter inserts a line break on touch devices and sends on computers. | [pr/message-keys][keys-branch] · [Code][keys-code] | ✅ [#71] · [#40][keys-issue] |
+| Six fanfares and Hero for notifications. Each event has its own sound and volume. | [pr/fanfares][sounds-branch] · [Code][sounds-code] | ✅ [#53] · [#38][sounds-issue] |
+| Scroll up slightly to pause automatic scrolling during a reply. Jump back to the latest message with one tap. | [pr/scroll-pause][scroll-branch] · [Code][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
+| Markdown images fit the message bubble. Select an image to open it full screen. | [pr/markdown-image-width][image-branch] · [Code][image-code] | ✅ [#52] · [#37][image-issue] |
+| [Open links in your own messages](docs/small/links.webp) in a new tab. Copying preserves the original text. | [pr/user-links][links-branch] · [Code][links-code] | 💡 [#78] |
+| Scroll a wide table from the [first](docs/small/left.webp) to the [last column](docs/small/right.webp) inside the message. | [pr/markdown-tables][tables-branch] · [Code][tables-code] | 💡 [#79] |
+| On desktop, projects, chats and the conversation appear side by side. Choosing a project opens the top chat. The side panels collapse independently. Smaller windows show two panes or a single screen. | [pr/adaptive-workspace][wide-branch] · [Code][wide-code] | 💡 [#77] · [#36][wide-issue] |
+| The working and attention filters count chats matching the selected project and search query. | [pr/chat-filter-counts][counts-branch] · [Code][counts-code] | ✅ [#51] · [#34][counts-issue] |
+| Project icons show work in progress, requests for action and completed work. You can turn the indicators off in Settings. [Color legend](docs/after-69/legend.webp) | [pr/project-indicators][dots-branch] · [Code][dots-code] | ✅ [#72] · [#35][dots-issue] |
+
+[Desktop](docs/adaptive-75/desktop.webp) · [Collapsed panels](docs/adaptive-75/folded.webp) · [Tablet](docs/adaptive-75/tablet.webp) · [Phone](docs/adaptive-75/phone.webp) · [Dark theme](docs/adaptive-75/dark.webp)
+
+#### Implemented upstream in [#74](https://github.com/JustTryingAI/RemoteLLM/pull/74)
+
+A picker for sounds and image sources, plus the Claude context ring.
+
+[Try a bottom sheet][select-demo] with sound search and explanations for image access settings. This interactive prototype uses sample data. [Compare three layouts in KUIPS][select-map] · [Prototype source][select-code] · [Discussion #45][select-issue]
+
+#### Feature comparison
+
+**3.2.** Upstream has accepted 36 PRs. [Rebase report #76][report75].
+
+✅ Available · ➖ Unavailable · 💡 [3 open PRs][pulls] as of December 16, 2026
+
+| Feature | Upstream | Fork | PR |
+|---|---|---|---|
+| Claude Code chats, history and stop button | ✅ | ✅ | — |
+| Pairing by QR code | ✅ | ✅ | — |
+| Codex CLI chats | ✅ | ✅ | ✅ [#3] |
+| Model list | Agent in the current chat | Agent in the current chat | ✅ [#1] |
+| Modes and available actions | Per agent | Per agent | ✅ [#2] |
+| Messages while the agent is working | Queue or steer the current task in Codex | Queue or steer the current task in Codex | ✅ [#14] |
+| Codex automation modes for project access and full access | ✅ | ✅ | ✅ [#15] |
+| Codex hook trust and drive letter case on Windows | ✅ | ✅ | ✅ [#13] |
+| Codex hook runs in the chat feed | ✅ | ✅ | ✅ [#28] |
+| Remaining context in Claude and Codex | ✅ | ✅ | ✅ [#21] · [#74] |
+| Image previews from Codex tools | ✅ | ✅ | ✅ [#23] |
+| Sound alerts for Claude and Codex | ✅ | ✅ | ✅ [#29] |
+| Command confirmation and scrolling requirements | Per project | Per project | ✅ [#20] |
+| Approval button updates when the command area resizes | ✅ | ✅ | ✅ [#10] |
+| Permission status checks when chat updates lag | ✅ | ✅ | ✅ [#19] |
+| Scrolling long chat titles | ✅ | ✅ | ✅ [#17] |
+| Swipe down to dismiss bottom sheets | ✅ | ✅ | ✅ [#18] |
+| “Select all” within one message in Chrome | ✅ | ✅ | ✅ [#22] |
+| Back gesture preview in the image viewer | Chat screen | Chat screen | ✅ [#26] |
+| Computer connection indicator | Pulsing | Pulsing | ✅ [#24] |
+| Animated toggle with keyboard support | ✅ | ✅ | ✅ [#25] |
+| Animated radio buttons | ✅ | ✅ | ✅ [#27] |
+
+❤️ Thanks to [JustTryingAI][author] for creating RemoteLLM so you can use your phone to work on projects on your own computer.
+
+[MIT License](LICENSE) · © 2026 JustTryingAI
+
+[base]: https://github.com/JustTryingAI/RemoteLLM/tree/12c26110ff0314b0222768f70baf9a8cb8c7bfd8
+[author]: https://github.com/JustTryingAI
+[server]: server/README.md
+[engines]: server/README.md#configjson
+[claude]: server/README.md#вход-в-claude
+[codex]: server/README.md#codex-cli
+[pulls]: https://github.com/JustTryingAI/RemoteLLM/pulls?q=is%3Apr+is%3Aopen+author%3AMikalaiKryvusha
+[#1]: https://github.com/JustTryingAI/RemoteLLM/pull/1
+[#2]: https://github.com/JustTryingAI/RemoteLLM/pull/2
+[#3]: https://github.com/JustTryingAI/RemoteLLM/pull/3
+[#10]: https://github.com/JustTryingAI/RemoteLLM/pull/10
+[#13]: https://github.com/JustTryingAI/RemoteLLM/pull/13
+[#14]: https://github.com/JustTryingAI/RemoteLLM/pull/14
+[#15]: https://github.com/JustTryingAI/RemoteLLM/pull/15
+[#17]: https://github.com/JustTryingAI/RemoteLLM/pull/17
+[#18]: https://github.com/JustTryingAI/RemoteLLM/pull/18
+[#19]: https://github.com/JustTryingAI/RemoteLLM/pull/19
+[#20]: https://github.com/JustTryingAI/RemoteLLM/pull/20
+[#21]: https://github.com/JustTryingAI/RemoteLLM/pull/21
+[#22]: https://github.com/JustTryingAI/RemoteLLM/pull/22
+[#23]: https://github.com/JustTryingAI/RemoteLLM/pull/23
+[#24]: https://github.com/JustTryingAI/RemoteLLM/pull/24
+[#25]: https://github.com/JustTryingAI/RemoteLLM/pull/25
+[#26]: https://github.com/JustTryingAI/RemoteLLM/pull/26
+[#27]: https://github.com/JustTryingAI/RemoteLLM/pull/27
+[#28]: https://github.com/JustTryingAI/RemoteLLM/pull/28
+[#29]: https://github.com/JustTryingAI/RemoteLLM/pull/29
+
+[counts-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-filter-counts
+[counts-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...adf9f8733c
+[counts-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/34
+[dots-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-indicators
+[dots-code]: https://github.com/JustTryingAI/RemoteLLM/pull/72/files
+[dots-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/35
+[wide-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/adaptive-workspace
+[wide-code]: https://github.com/JustTryingAI/RemoteLLM/pull/77/files
+[wide-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/36
+[image-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/markdown-image-width
+[image-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...64c97a2207
+[image-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/37
+[sounds-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/fanfares
+[sounds-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...c722594be8
+[sounds-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/38
+[scroll-code]: https://github.com/JustTryingAI/RemoteLLM/pull/63/files
+[scroll-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/39
+[keys-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/message-keys
+[keys-code]: https://github.com/JustTryingAI/RemoteLLM/pull/71/files
+[keys-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/40
+[copy-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/message-time-copy
+[copy-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...0ebe0aa368
+[copy-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/42
+[nav-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/settings-back
+[nav-code]: https://github.com/JustTryingAI/RemoteLLM/pull/64/files
+[nav-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/41
+[effort-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/effort-slider
+[effort-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...184b333d27
+[effort-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/43
+[fast-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-fast
+[fast-code]: https://github.com/JustTryingAI/RemoteLLM/pull/65/files
+[fast-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/44
+[project-reader-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-80a6d3d/project-reader
+[project-reader-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...1b3e78b319
+[project-reader-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/46
+[codex-steering-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-steer
+[codex-steering-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/b02ffceb25375ebe3dbded889462f02bffd26c22
+[codex-steering-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/47
+[image-scope-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/tool-images
+[image-scope-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/2b9f87959835ab19ea2ae5357d61ad32a1493d70
+[image-scope-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/48
+[blocks-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/message-blocks
+[blocks-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...ddf13a6300
+[blocks-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/49
+[hook-trust-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/windows-hook-path
+[hook-trust-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/218cb2308c41b93b822da86d63b5a87dcfe65370
+[hook-trust-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/12
+[select-demo]: https://mikalaikryvusha.github.io/RemoteLLM/select.html?v=c&e=sounds
+[select-map]: https://mikalaikryvusha.github.io/RemoteLLM/select-map.html
+[select-code]: https://github.com/MikalaiKryvusha/RemoteLLM/blob/a537ebb3d5ac5c4ce9ea148bb4ff2a6b7086924e/select.html
+[select-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/45
+
+[#51]: https://github.com/JustTryingAI/RemoteLLM/pull/51
+[#52]: https://github.com/JustTryingAI/RemoteLLM/pull/52
+[#53]: https://github.com/JustTryingAI/RemoteLLM/pull/53
+[#54]: https://github.com/JustTryingAI/RemoteLLM/pull/54
+[#55]: https://github.com/JustTryingAI/RemoteLLM/pull/55
+[#56]: https://github.com/JustTryingAI/RemoteLLM/pull/56
+
+[computer-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/computer-wording
+[computer-code]: https://github.com/JustTryingAI/RemoteLLM/pull/61/files
+[computer-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/57
+
+[qr-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/qr-pairing
+[qr-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/b627e948e7a5bf1b923d2a3b7dfff99be3a58923
+[qr-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/58
+
+[run-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/hook-run-details
+[run-code]: https://github.com/JustTryingAI/RemoteLLM/pull/62/files
+[run-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/59
+
+[scroll-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/scroll-pause
+[#61]: https://github.com/JustTryingAI/RemoteLLM/pull/61
+[#62]: https://github.com/JustTryingAI/RemoteLLM/pull/62
+[#63]: https://github.com/JustTryingAI/RemoteLLM/pull/63
+[#64]: https://github.com/JustTryingAI/RemoteLLM/pull/64
+[#65]: https://github.com/JustTryingAI/RemoteLLM/pull/65
+
+[#67]: https://github.com/JustTryingAI/RemoteLLM/pull/67
+[drafts-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/attachment-drafts
+[drafts-code]: https://github.com/JustTryingAI/RemoteLLM/pull/67/files
+
+[#68]: https://github.com/JustTryingAI/RemoteLLM/pull/68
+[focus-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/context-focus
+[focus-code]: https://github.com/JustTryingAI/RemoteLLM/pull/68/files
+
+[rebased]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-12c2611/combined
+[report69]: https://github.com/JustTryingAI/RemoteLLM/issues/73
+[npm-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/hooks-npm
+[npm-code]: https://github.com/JustTryingAI/RemoteLLM/pull/70/files
+[#70]: https://github.com/JustTryingAI/RemoteLLM/pull/70
+[#71]: https://github.com/JustTryingAI/RemoteLLM/pull/71
+[#72]: https://github.com/JustTryingAI/RemoteLLM/pull/72
+
+[#74]: https://github.com/JustTryingAI/RemoteLLM/pull/74
+[report75]: https://github.com/JustTryingAI/RemoteLLM/issues/76
+
+[#77]: https://github.com/JustTryingAI/RemoteLLM/pull/77
+
+[#78]: https://github.com/JustTryingAI/RemoteLLM/pull/78
+[links-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/user-links
+[links-code]: https://github.com/JustTryingAI/RemoteLLM/pull/78/files
+
+[#79]: https://github.com/JustTryingAI/RemoteLLM/pull/79
+[tables-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/markdown-tables
+[tables-code]: https://github.com/JustTryingAI/RemoteLLM/pull/79/files
