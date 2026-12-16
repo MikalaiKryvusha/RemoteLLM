@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контекст и два лимита · Предложение для RemoteLLM</title>
+<style>
+/* Дизайн: design/screens/pair-dusty-blue.png (Codex по референсам design/refs). Пыльный синий, светлая тема основная. */
+:root {
+  --font-ui: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 28px;
+  --weight-medium: 600;
+  --weight-bold: 700;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-bubble: 20px;
+  --radius-sheet: 28px;
+  --radius-pill: 999px;
+  --tap-min: 44px;
+  --control-height: 48px;
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --duration-status: 1400ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f6f9;
+  --header: #5b7fa6;
+  --header-ink: #ffffff;
+  --header-soft: rgb(255 255 255 / 22%);
+  --surface: #ffffff;
+  --surface-raised: #f1f3f6;
+  --surface-hover: #e8edf3;
+  --chat-bg: #edf2f7;
+  --text: #1e2a36;
+  --text-secondary: #5f6e7e;
+  --text-muted: #748292;
+  --border: #e3e8ee;
+  --border-strong: #c5cfda;
+  --accent: #5b7fa6;
+  --accent-hover: #4d6f94;
+  --accent-ink: #ffffff;
+  --accent-soft: #dfe8f2;
+  --avatar-bg: #dfe6ee;
+  --avatar-ink: #3b5675;
+  --status-waiting: #b86e0a;
+  --status-waiting-fill: #e9a23b;
+  --status-waiting-bg: #fdf0dc;
+  --status-error: #c8423d;
+  --status-error-bg: #fdeceb;
+  --status-online: #64ec9b;
+  --status-online-ring: rgb(25 113 69 / 22%);
+  /* Отметки состояния на значках проектов (ProjectIndicators.tsx). */
+  --signal-working: #14d3ec;
+  --signal-attention: #ffaf14;
+  --signal-attention-peak: #ff9318;
+  --signal-done: #10bb70;
+  --ring-gold: #dab300;
+  --ring-orange: #ef8520;
+  --ring-coral: #ed5525;
+  --ring-red: #d32b32;
+  --code-bg: #eef2f6;
+  --code-text: #2b3a4a;
+  --overlay: rgb(30 42 54 / 40%);
+  --shadow: 0 8px 28px rgb(30 50 75 / 12%);
+  --shadow-soft: 0 2px 8px rgb(30 50 75 / 6%);
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f151c;
+  --header: #22364d;
+  --header-ink: #eaf1f8;
+  --header-soft: rgb(255 255 255 / 12%);
+  --surface: #18212b;
+  --surface-raised: #212c38;
+  --surface-hover: #283545;
+  --chat-bg: #121a23;
+  --text: #e6edf4;
+  --text-secondary: #a7b4c2;
+  --text-muted: #8d9bab;
+  --border: #2a3644;
+  --border-strong: #3d4c5d;
+  --accent: #82a5cd;
+  --accent-hover: #9ab7d8;
+  --accent-ink: #0d1620;
+  --accent-soft: #24374d;
+  --avatar-bg: #2a3a4d;
+  --avatar-ink: #c4d6ea;
+  --status-waiting: #f0b254;
+  --status-waiting-fill: #e9a23b;
+  --status-waiting-bg: #3a2c17;
+  --status-error: #f07a74;
+  --status-error-bg: #3b2122;
+  --status-online: #64ec9b;
+  --status-online-ring: rgb(25 113 69 / 22%);
+  --signal-working: #14d3ec;
+  --signal-attention: #ffaf14;
+  --signal-attention-peak: #ff9318;
+  --signal-done: #10bb70;
+  --ring-gold: #f5ce38;
+  --ring-orange: #ff9a3c;
+  --ring-coral: #ff6a3d;
+  --ring-red: #ff4049;
+  --code-bg: #0f171f;
+  --code-text: #d5e1ec;
+  --overlay: rgb(0 0 0 / 60%);
+  --shadow: 0 8px 28px rgb(0 0 0 / 35%);
+  --shadow-soft: 0 2px 8px rgb(0 0 0 / 20%);
+}
+
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--font-ui)}
+main{max-width:890px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding:24px 16px}
+header,.top,.choice,.choice span,.key,.info,.bar,.range{display:flex;align-items:center;gap:10px}
+header{background:var(--header);color:white;padding:10px max(16px,calc((100% - 858px)/2))}
+button{font:inherit;color:inherit;background:transparent;border:0;border-radius:12px;min-height:44px;padding:6px;cursor:pointer}
+button:hover{background:#8095af23}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
+.grow{flex:1;min-width:0}
+strong,h2{font-weight:700}
+h1{font-size:17px;margin:0}
+h2{font-size:17px;margin:0 0 4px}
+small,p,.range,.key{font-size:13px;color:var(--text-secondary)}
+p{margin:5px 0 12px}
+.top{justify-content:space-between;margin-bottom:12px}
+.top button{font-weight:600;color:var(--avatar-ink)}
+.bar,article,.controls,.menu{border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow-soft);border-radius:20px;padding:16px}
+.bar{gap:6px;padding:9px 10px 9px 16px;margin-bottom:12px}
+.bar small,.bar strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{padding:0;border-radius:50%;box-shadow:var(--shadow-soft)}
+.key{margin:14px 0;align-items:flex-start}
+.key:before{content:'';flex:none;width:10px;height:10px;margin-top:5px;background:var(--accent);border-radius:50%}
+.key.week:before{background:var(--ring-orange)}
+.controls{margin-top:16px}
+.range{margin:8px 0;gap:8px}
+.range span{width:65px}
+.range input{flex:1;min-width:0;accent-color:var(--accent);height:30px}
+output{min-width:42px;text-align:right;font-weight:700}
+.dial{display:grid;place-items:center;position:relative;width:44px;height:44px;flex:none;font-weight:700;font-size:11px;font-variant-numeric:tabular-nums}
+.dial svg{position:absolute;inset:0;width:100%;height:100%}
+.info .dial{width:70px;height:70px;font-size:17px}
+.info{margin-bottom:14px}
+.info small{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:9px 10px;border-radius:9px;background:var(--surface-raised);margin:2px 0;gap:6px}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.divider{border-top:1px solid var(--border);margin:16px 0}
+.choice{cursor:pointer;min-height:60px;background:var(--surface-raised);border-radius:12px;padding:8px;margin:6px 0;font-size:14px}
+.choice input{margin:0;width:17px;height:17px;accent-color:var(--accent);flex:none}
+.choice:has(:checked){outline:1px solid var(--accent);background:var(--accent-soft)}
+.primary{margin-top:12px;background:var(--accent);color:var(--accent-ink);width:100%;font-weight:600}
+.primary:hover{background:var(--accent-hover)}
+.menu button{width:100%;text-align:left}
+.screen{min-width:0}
+[hidden]{display:none!important}
+@media(max-width:720px){main{grid-template-columns:1fr;padding:12px;max-width:440px;margin:auto;gap:16px}header{font-size:13px}h1{font-size:15px}.intro{order:2}.screen{order:1}.top{margin:0 0 6px}}
+@media(prefers-reduced-motion:no-preference){article,.menu{animation:appear .18s ease-out}@keyframes appear{from{opacity:0;transform:translateY(-5px)}}}
+</style>
+<header><h1 class="grow">RemoteLLM · Макет KUIPS</h1><button id="theme">Тёмная тема</button></header>
+<main>
+ <div class="intro">
+  <div class="controls" style="margin-top:0"><h2>Два индикатора в шапке</h2>
+   <p>Пример для обсуждения. Все значения вымышлены.</p>
+   <div class="key">Слева — заполненность контекста чата.</div>
+   <div class="key">Справа внутри — расход за пять часов. В центре указан его процент.</div>
+   <div class="key week">Справа снаружи — недельный расход.</div>
+   <p>Нажмите на индикатор, чтобы открыть подробности. Вид шапки можно изменить в «Ещё → Настройки».</p>
+  </div>
+  <div class="controls"><h2>Расход в примере</h2>
+   <label class="range"><span>Контекст</span><input id="chat" type="range" value="43"><output></output></label>
+   <label class="range"><span>5 часов</span><input id="short" type="range" value="28"><output></output></label>
+   <label class="range"><span>Неделя</span><input id="week" type="range" value="76"><output></output></label>
+  </div>
+ </div>
+ <div class="screen"><div class="top"><small>Пример чата · Claude</small><button id="more">⋮ Ещё</button></div>
+  <div class="bar"><div class="grow"><strong>Проверка сборки</strong><small>Claude · Готово</small></div><div style="display:contents" id="meters"></div></div>
+  <div id="panel"></div>
+ </div>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const modes={off:'Скрыть',chat:'Только контекст',short:'Только пять часов',week:'Только неделя',caps:'Оба лимита',all:'Контекст и оба лимита'}
+const params=new URLSearchParams(location.search)
+let mode=Object.hasOwn(modes,params.get('mode'))?params.get('mode'):'all'
+let view=params.get('view')||'caps'
+function theme(dark){
+ document.documentElement.dataset.theme=dark?'dark':'light'
+ $('theme').textContent=dark?'Светлая тема':'Тёмная тема'
+}
+theme(params.get('theme')==='dark')
+$('theme').onclick=()=>theme(document.documentElement.dataset.theme!=='dark')
+function ring(key,dual=false){
+ const val=Number($(key).value)
+ const arc=(r,v,tint)=>`<circle cx="22" cy="22" r="${r}" stroke="var(--border)"/><circle cx="22" cy="22" r="${r}" pathLength="100" stroke="var(--${v>=90?'ring-red':tint})" stroke-linecap="${v?'round':'butt'}" stroke-dasharray="${v} 100" transform="rotate(-90 22 22)"/>`
+ return `<span class="dial"><svg viewBox="0 0 44 44" fill="none" stroke-width="${dual?2.8:3.2}">${dual?arc(20,+$('week').value,'ring-orange'):''}${arc(dual?15:19,val,key==='week'?'ring-orange':'accent')}</svg>${val}%</span>`
+}
+function indicators(k,clickable){
+ const btn=(id,label,r)=>clickable?`<button data-screen="${id}" aria-label="${label}">${r}</button>`:r
+ let html=''
+ if(k==='chat'||k==='all')html+=btn('chat','Контекст чата',ring('chat'))
+ if(k==='short'||k==='week')html+=btn('caps','Лимиты аккаунта',ring(k))
+ if(k==='caps'||k==='all')html+=btn('caps','Лимиты аккаунта',ring('short',true))
+ return html
+}
+function block(id,title,time){
+ const value=Number($(id).value)
+ const row=(a,b)=>`<div class="row"><span>${a}</span><span>${b}</span></div>`
+ return `<div class="info">${ring(id)}<div><h2>${title}</h2><small>${time?'Общий для аккаунта':'Текущая беседа'}</small></div></div>`+row(time?'Использовано':'Занято',value+'%')+row(time?'Осталось':'Свободно','<strong>'+(100-value)+'%</strong>')+(time?row('До сброса',time):'')
+}
+function render(){
+ for(const slider of document.querySelectorAll('.range input'))slider.nextElementSibling.value=slider.value+'%'
+ $('meters').innerHTML=indicators(mode,true)
+ const panel=$('panel')
+ if(view==='more')panel.innerHTML='<div class="menu"><h2>Ещё</h2><button data-screen="settings">Настройки →</button></div>'
+ else if(view==='settings')panel.innerHTML='<article><h2>Индикатор в шапке чата</h2>'+Object.entries(modes).map(([k,label])=>`<label class="choice"><span class="grow">${label}</span>${indicators(k,false)}<input type="radio" name="mode" value="${k}" ${k===mode?'checked':''}></label>`).join('')+'<button class="primary" data-screen="closed">Готово</button></article>'
+ else if(view==='chat')panel.innerHTML='<article>'+block('chat','Контекст чата')+'</article>'
+ else if(view==='caps')panel.innerHTML='<article>'+block('short','Лимит на 5 часов','2 ч 15 мин')+'<div class="divider"></div>'+block('week','Недельный лимит','3 д 4 ч')+'</article>'
+ else panel.innerHTML='<article>Сборка готова. Все проверки прошли.</article>'
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-screen]')
+ if(b){view=b.dataset.screen===view?'closed':b.dataset.screen;render()}
+})
+$('more').onclick=()=>{view=view==='more'?'closed':'more';render()}
+document.addEventListener('input',e=>{
+ if(e.target.name==='mode'){mode=e.target.value;$('meters').innerHTML=indicators(mode,true)}
+ else if(e.target.type==='range')render()
+})
+render()
+</script>
+</html>
