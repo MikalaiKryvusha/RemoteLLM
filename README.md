@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="3 открытых PR"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="0 открытых PR"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
@@ -60,13 +60,13 @@
 
 #### Ветки и обсуждения
 
-Три открытых PR подготовлены от [main после #69][base]. Их можно проверить по отдельности. [Общая сборка форка][rebased] включает также адаптивную вёрстку, читалку и QR. Ветки с префиксом `rebase-80a6d3d/` содержат ранние варианты.
+[Общая сборка форка][rebased] основана на [main после #69][base]. Автор принял ещё три PR через [#75](https://github.com/JustTryingAI/RemoteLLM/pull/75). Изменения автора после #69 пока не перенесены в сборку форка.
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
 | [Готовые изображения](docs/after-60/attachment-return.webp) остаются в черновике своего чата при переключении в той же вкладке до отправки, удаления, выхода или перезагрузки. | [pr/attachment-drafts][drafts-branch] · [Код][drafts-code] | ✅ [#67] |
 | После щелчка вне карточки контекста рамка фокуса исчезает. [Escape возвращает фокус](docs/after-60/context-escape.webp) на индикатор. | [pr/context-focus][focus-branch] · [Код][focus-code] | ✅ [#68] |
-| В Windows проверка хуков находит Codex CLI, установленный через npm. [Результаты проверки](docs/after-69/hooks-npm.webp) | [pr/hooks-npm][npm-branch] · [Код][npm-code] | 💡 [#70] |
+| В Windows проверка хуков находит Codex CLI, установленный через npm. [Результаты проверки](docs/after-69/hooks-npm.webp) | [pr/hooks-npm][npm-branch] · [Код][npm-code] | ✅ [#70] |
 | В карточке хука видны событие, итог и число сообщений. [Передача контекста](docs/hook-runs/run-0.webp) · [Ошибка](docs/hook-runs/run-1.webp) · [Старая запись](docs/hook-runs/run-3.webp) | [pr/hook-run-details][run-branch] · [Код][run-code] | ✅ [#62] · [#59][run-issue] |
 | [Сканер в клиенте](docs/qr/connect.webp) и [одноразовый код на компьютере](docs/qr/panel.webp). Два телефона видят одни и те же чаты. | [feature/qr-pairing][qr-branch] · [Код][qr-code] | [#58][qr-issue] |
 | В интерфейсе, подсказках и документации устройство с агентом называется компьютером. [Экран подключения](docs/computer/after.webp) | [pr/computer-wording][computer-branch] · [Код][computer-code] | ✅ [#61] · [#57][computer-issue] |
@@ -79,23 +79,25 @@
 | Уровень рассуждений можно выбрать на широкой шкале над списком моделей. Строки без описания компактнее. У списка своя полоса прокрутки. | [pr/effort-slider][effort-branch] · [Код][effort-code] | ✅ [#54] · [#43][effort-issue] |
 | Рядом с сообщением видны время и кнопка копирования. Текст копируется с разметкой и переносами строк. | [pr/message-time-copy][copy-branch] · [Код][copy-code] | ✅ [#56] · [#42][copy-issue] |
 | Стрелка возвращает из звуковых оповещений в настройки. Из настроек можно вернуться в «Ещё». | [pr/settings-back][nav-branch] · [Код][nav-code] | ✅ [#64] · [#41][nav-issue] |
-| Можно выбрать, отправляет Enter сообщение или добавляет новую строку. В форке по умолчанию отправляет Enter, в PR для основной версии — Ctrl+Enter или ⌘+Enter. | [pr/message-keys][keys-branch] · [Код][keys-code] | 💡 [#71] · [#40][keys-issue] |
+| Можно выбрать, отправляет Enter сообщение или добавляет новую строку. В форке Enter по умолчанию отправляет сообщение. В оригинале на телефоне и планшете он переносит строку, на компьютере отправляет. | [pr/message-keys][keys-branch] · [Код][keys-code] | ✅ [#71] · [#40][keys-issue] |
 | Шесть вариантов фанфар и «Герой» для уведомлений. У каждого события свой звук и громкость. | [pr/fanfares][sounds-branch] · [Код][sounds-code] | ✅ [#53] · [#38][sounds-issue] |
 | Небольшая прокрутка вверх приостанавливает движение ленты во время ответа. Кнопка возвращает к последнему сообщению. | [pr/scroll-pause][scroll-branch] · [Код][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [pr/markdown-image-width][image-branch] · [Код][image-code] | ✅ [#52] · [#37][image-issue] |
 | На компьютере проекты, список чатов и переписка открываются рядом. При выборе проекта открывается верхний чат. Боковые панели можно свернуть. На планшете остаются две области, на телефоне одна. | [rebase-80a6d3d/adaptive-layout][wide-branch] · [Код][wide-code] | [#36][wide-issue] |
 | «Работают» и «Ждут тебя» показывают число чатов с учётом выбранного проекта и поиска. | [pr/chat-filter-counts][counts-branch] · [Код][counts-code] | ✅ [#51] · [#34][counts-issue] |
-| На значках проектов видны работа агента, запрос действия и завершённая работа. Индикаторы можно отключить в настройках. [Пояснения цветов](docs/after-69/legend.webp) | [pr/project-indicators][dots-branch] · [Код][dots-code] | 💡 [#72] · [#35][dots-issue] |
+| На значках проектов видны работа агента, запрос действия и завершённая работа. Индикаторы можно отключить в настройках. [Пояснения цветов](docs/after-69/legend.webp) | [pr/project-indicators][dots-branch] · [Код][dots-code] | ✅ [#72] · [#35][dots-issue] |
 
-#### Макет для обсуждения
+#### Реализовано автором в [#74](https://github.com/JustTryingAI/RemoteLLM/pull/74)
+
+Панель выбора звуков и источников изображений, а также кольцо контекста Claude.
 
 [Нижняя панель выбора][select-demo] с поиском по звукам и пояснениями к источникам изображений. Это интерактивный макет с тестовыми данными. [Сравнить три варианта в KUIPS][select-map] · [Код макета][select-code] · [Обсуждение #45][select-issue]
 
 #### Сравнение возможностей
 
-**3.2.** Автор принял 33 PR. Последние семь вошли в [#69](https://github.com/JustTryingAI/RemoteLLM/pull/69). [Отчёт о ребейзе #73][report69].
+**3.2.** Автор принял 36 PR. [Отчёт о ребейзе #73][report69].
 
-✅ Есть · ➖ Нет · 💡 [Открыто 3 PR][pulls] на 16 декабря 2026 года
+✅ Есть · ➖ Нет · 💡 [Открыто 0 PR][pulls] на 16 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
@@ -146,7 +148,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="3 open PRs"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="0 open PRs"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
 
@@ -190,13 +192,13 @@ Each phone has full access to the same projects and chats until the server resta
 
 #### Branches and discussions
 
-Three open PRs are based on [main after #69][base]. Each can be tested independently. The [combined branch][rebased] also includes adaptive layout, the reader and QR pairing. Branches under `rebase-80a6d3d/` contain earlier versions.
+The [combined fork build][rebased] uses [main after #69][base]. The author merged three more PRs in [#75](https://github.com/JustTryingAI/RemoteLLM/pull/75). Upstream changes after #69 are pending integration here.
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
 | [Prepared images](docs/after-60/attachment-return.webp) stay with their chat when switching chats in the same tab. Sending, removing, signing out or reloading clears them. | [pr/attachment-drafts][drafts-branch] · [Code][drafts-code] | ✅ [#67] |
 | Clicking outside the context card clears the focus outline. [Escape restores focus](docs/after-60/context-escape.webp) to the dial. | [pr/context-focus][focus-branch] · [Code][focus-code] | ✅ [#68] |
-| The Windows hook test locates Codex CLI installed via npm. [Test results](docs/after-69/hooks-npm.webp) | [pr/hooks-npm][npm-branch] · [Code][npm-code] | 💡 [#70] |
+| The Windows hook test locates Codex CLI installed via npm. [Test results](docs/after-69/hooks-npm.webp) | [pr/hooks-npm][npm-branch] · [Code][npm-code] | ✅ [#70] |
 | Expand a hook to see the event, outcome and message counts. [Context](docs/hook-runs/run-0.webp) · [Failure](docs/hook-runs/run-1.webp) · [Older entry](docs/hook-runs/run-3.webp) | [pr/hook-run-details][run-branch] · [Code][run-code] | ✅ [#62] · [#59][run-issue] |
 | [Scan in the client](docs/qr/connect.webp) using a [one-time code on the computer](docs/qr/panel.webp). Two phones share the same chats. | [feature/qr-pairing][qr-branch] · [Code][qr-code] | [#58][qr-issue] |
 | The interface, prompts and documentation refer to the device running the agent as a computer. [Connection screen](docs/computer/after.webp) | [pr/computer-wording][computer-branch] · [Code][computer-code] | ✅ [#61] · [#57][computer-issue] |
@@ -209,23 +211,25 @@ Three open PRs are based on [main after #69][base]. Each can be tested independe
 | Choose reasoning effort with a full-width slider above the model list. Models without descriptions use shorter rows. The list scrolls independently in tall windows. | [pr/effort-slider][effort-branch] · [Code][effort-code] | ✅ [#54] · [#43][effort-issue] |
 | Timestamps and a copy button next to each text message. Copying preserves Markdown and line breaks. | [pr/message-time-copy][copy-branch] · [Code][copy-code] | ✅ [#56] · [#42][copy-issue] |
 | Go back one level from sound settings. Go back again to return to More. | [pr/settings-back][nav-branch] · [Code][nav-code] | ✅ [#64] · [#41][nav-issue] |
-| Choose whether Enter sends the message or inserts a line break. The fork defaults to Enter. The upstream PR defaults to Ctrl+Enter or ⌘+Enter. | [pr/message-keys][keys-branch] · [Code][keys-code] | 💡 [#71] · [#40][keys-issue] |
+| Choose whether Enter sends the message or inserts a line break. The fork defaults to Enter. Upstream defaults to a new line on touch devices and sending on computers. | [pr/message-keys][keys-branch] · [Code][keys-code] | ✅ [#71] · [#40][keys-issue] |
 | Six fanfares and Hero for notifications. Each event has its own sound and volume. | [pr/fanfares][sounds-branch] · [Code][sounds-code] | ✅ [#53] · [#38][sounds-issue] |
 | Scroll up slightly to pause automatic scrolling during a reply. Jump back to the latest message with one tap. | [pr/scroll-pause][scroll-branch] · [Code][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Markdown images fit the message bubble. Select an image to open it full screen. | [pr/markdown-image-width][image-branch] · [Code][image-code] | ✅ [#52] · [#37][image-issue] |
 | On desktop, projects, chats and the conversation appear side by side. Choosing a project opens the top chat. The side panels collapse independently. Smaller windows show two panes or a single screen. | [rebase-80a6d3d/adaptive-layout][wide-branch] · [Code][wide-code] | [#36][wide-issue] |
 | The working and attention filters count chats matching the selected project and search query. | [pr/chat-filter-counts][counts-branch] · [Code][counts-code] | ✅ [#51] · [#34][counts-issue] |
-| Project icons show work in progress, requests for action and completed work. You can turn the indicators off in Settings. [Color legend](docs/after-69/legend.webp) | [pr/project-indicators][dots-branch] · [Code][dots-code] | 💡 [#72] · [#35][dots-issue] |
+| Project icons show work in progress, requests for action and completed work. You can turn the indicators off in Settings. [Color legend](docs/after-69/legend.webp) | [pr/project-indicators][dots-branch] · [Code][dots-code] | ✅ [#72] · [#35][dots-issue] |
 
-#### Design proposal
+#### Implemented upstream in [#74](https://github.com/JustTryingAI/RemoteLLM/pull/74)
+
+A picker for sounds and image sources, plus the Claude context ring.
 
 [Try a bottom sheet][select-demo] with sound search and explanations for image access settings. This interactive prototype uses sample data. [Compare three layouts in KUIPS][select-map] · [Prototype source][select-code] · [Discussion #45][select-issue]
 
 #### Feature comparison
 
-**3.2.** Upstream has accepted 33 PRs. The latest seven landed in [#69](https://github.com/JustTryingAI/RemoteLLM/pull/69). [Rebase report #73][report69].
+**3.2.** Upstream has accepted 36 PRs. [Rebase report #73][report69].
 
-✅ Available · ➖ Unavailable · 💡 [3 open PRs][pulls] as of December 16, 2026
+✅ Available · ➖ Unavailable · 💡 [0 open PRs][pulls] as of December 16, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
