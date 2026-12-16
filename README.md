@@ -60,7 +60,7 @@
 
 #### Ветки и обсуждения
 
-[Общая сборка форка][rebased] основана на [main после #69][base]. Автор принял ещё три PR через [#75](https://github.com/JustTryingAI/RemoteLLM/pull/75). Изменения автора после #69 пока не перенесены в сборку форка.
+[Общая сборка форка][rebased] основана на [main после #75][base]. В неё входят адаптивная вёрстка, читалка файлов и подключение по одноразовому QR-коду.
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
@@ -79,7 +79,7 @@
 | Уровень рассуждений можно выбрать на широкой шкале над списком моделей. Строки без описания компактнее. У списка своя полоса прокрутки. | [pr/effort-slider][effort-branch] · [Код][effort-code] | ✅ [#54] · [#43][effort-issue] |
 | Рядом с сообщением видны время и кнопка копирования. Текст копируется с разметкой и переносами строк. | [pr/message-time-copy][copy-branch] · [Код][copy-code] | ✅ [#56] · [#42][copy-issue] |
 | Стрелка возвращает из звуковых оповещений в настройки. Из настроек можно вернуться в «Ещё». | [pr/settings-back][nav-branch] · [Код][nav-code] | ✅ [#64] · [#41][nav-issue] |
-| Можно выбрать, отправляет Enter сообщение или добавляет новую строку. В форке Enter по умолчанию отправляет сообщение. В оригинале на телефоне и планшете он переносит строку, на компьютере отправляет. | [pr/message-keys][keys-branch] · [Код][keys-code] | ✅ [#71] · [#40][keys-issue] |
+| Можно выбрать, отправляет Enter сообщение или добавляет новую строку. Без явного выбора Enter на телефоне и планшете переносит строку, на компьютере отправляет сообщение. | [pr/message-keys][keys-branch] · [Код][keys-code] | ✅ [#71] · [#40][keys-issue] |
 | Шесть вариантов фанфар и «Герой» для уведомлений. У каждого события свой звук и громкость. | [pr/fanfares][sounds-branch] · [Код][sounds-code] | ✅ [#53] · [#38][sounds-issue] |
 | Небольшая прокрутка вверх приостанавливает движение ленты во время ответа. Кнопка возвращает к последнему сообщению. | [pr/scroll-pause][scroll-branch] · [Код][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [pr/markdown-image-width][image-branch] · [Код][image-code] | ✅ [#52] · [#37][image-issue] |
@@ -95,7 +95,7 @@
 
 #### Сравнение возможностей
 
-**3.2.** Автор принял 36 PR. [Отчёт о ребейзе #73][report69].
+**3.2.** Автор принял 36 PR. [Отчёт о ребейзе #76][report75].
 
 ✅ Есть · ➖ Нет · 💡 [Открыто 0 PR][pulls] на 16 декабря 2026 года
 
@@ -110,7 +110,7 @@
 | Режимы «Авто в проекте» и «Авто» для Codex | ✅ | ✅ | ✅ [#15] |
 | Доверие к хукам Codex и регистр буквы диска в Windows | ✅ | ✅ | ✅ [#13] |
 | Запуски хуков Codex в ленте чата | ✅ | ✅ | ✅ [#28] |
-| Сколько контекста осталось у Codex | ✅ | ✅ | ✅ [#21] |
+| Остаток контекста Claude и Codex | ✅ | ✅ | ✅ [#21] · [#74] |
 | Просмотр изображений из инструментов Codex | ✅ | ✅ | ✅ [#23] |
 | Звуковые оповещения для Claude и Codex | ✅ | ✅ | ✅ [#29] |
 | Подтверждение и прокрутка команд | Настройки проекта | Настройки проекта | ✅ [#20] |
@@ -192,7 +192,7 @@ Each phone has full access to the same projects and chats until the server resta
 
 #### Branches and discussions
 
-The [combined fork build][rebased] uses [main after #69][base]. The author merged three more PRs in [#75](https://github.com/JustTryingAI/RemoteLLM/pull/75). Upstream changes after #69 are pending integration here.
+The [combined fork build][rebased] uses [main after #75][base] and includes adaptive layout, a file reader and one-time QR pairing.
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
@@ -211,7 +211,7 @@ The [combined fork build][rebased] uses [main after #69][base]. The author merge
 | Choose reasoning effort with a full-width slider above the model list. Models without descriptions use shorter rows. The list scrolls independently in tall windows. | [pr/effort-slider][effort-branch] · [Code][effort-code] | ✅ [#54] · [#43][effort-issue] |
 | Timestamps and a copy button next to each text message. Copying preserves Markdown and line breaks. | [pr/message-time-copy][copy-branch] · [Code][copy-code] | ✅ [#56] · [#42][copy-issue] |
 | Go back one level from sound settings. Go back again to return to More. | [pr/settings-back][nav-branch] · [Code][nav-code] | ✅ [#64] · [#41][nav-issue] |
-| Choose whether Enter sends the message or inserts a line break. The fork defaults to Enter. Upstream defaults to a new line on touch devices and sending on computers. | [pr/message-keys][keys-branch] · [Code][keys-code] | ✅ [#71] · [#40][keys-issue] |
+| Choose whether Enter sends the message or inserts a line break. By default Enter inserts a line break on touch devices and sends on computers. | [pr/message-keys][keys-branch] · [Code][keys-code] | ✅ [#71] · [#40][keys-issue] |
 | Six fanfares and Hero for notifications. Each event has its own sound and volume. | [pr/fanfares][sounds-branch] · [Code][sounds-code] | ✅ [#53] · [#38][sounds-issue] |
 | Scroll up slightly to pause automatic scrolling during a reply. Jump back to the latest message with one tap. | [pr/scroll-pause][scroll-branch] · [Code][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Markdown images fit the message bubble. Select an image to open it full screen. | [pr/markdown-image-width][image-branch] · [Code][image-code] | ✅ [#52] · [#37][image-issue] |
@@ -227,7 +227,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 #### Feature comparison
 
-**3.2.** Upstream has accepted 36 PRs. [Rebase report #73][report69].
+**3.2.** Upstream has accepted 36 PRs. [Rebase report #76][report75].
 
 ✅ Available · ➖ Unavailable · 💡 [0 open PRs][pulls] as of December 16, 2026
 
@@ -242,7 +242,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 | Codex automation modes for project access and full access | ✅ | ✅ | ✅ [#15] |
 | Codex hook trust and drive letter case on Windows | ✅ | ✅ | ✅ [#13] |
 | Codex hook runs in the chat feed | ✅ | ✅ | ✅ [#28] |
-| Remaining context in Codex | ✅ | ✅ | ✅ [#21] |
+| Remaining context in Claude and Codex | ✅ | ✅ | ✅ [#21] · [#74] |
 | Image previews from Codex tools | ✅ | ✅ | ✅ [#23] |
 | Sound alerts for Claude and Codex | ✅ | ✅ | ✅ [#29] |
 | Command confirmation and scrolling requirements | Per project | Per project | ✅ [#20] |
@@ -260,7 +260,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 [MIT License](LICENSE) · © 2026 JustTryingAI
 
-[base]: https://github.com/JustTryingAI/RemoteLLM/tree/b7db801fd06271621faba26de03f8c65b2c66987
+[base]: https://github.com/JustTryingAI/RemoteLLM/tree/12c26110ff0314b0222768f70baf9a8cb8c7bfd8
 [author]: https://github.com/JustTryingAI
 [server]: server/README.md
 [engines]: server/README.md#configjson
@@ -374,10 +374,13 @@ A picker for sounds and image sources, plus the Claude context ring.
 [focus-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/context-focus
 [focus-code]: https://github.com/JustTryingAI/RemoteLLM/pull/68/files
 
-[rebased]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-b7db801/combined
+[rebased]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-12c2611/combined
 [report69]: https://github.com/JustTryingAI/RemoteLLM/issues/73
 [npm-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/hooks-npm
 [npm-code]: https://github.com/JustTryingAI/RemoteLLM/pull/70/files
 [#70]: https://github.com/JustTryingAI/RemoteLLM/pull/70
 [#71]: https://github.com/JustTryingAI/RemoteLLM/pull/71
 [#72]: https://github.com/JustTryingAI/RemoteLLM/pull/72
+
+[#74]: https://github.com/JustTryingAI/RemoteLLM/pull/74
+[report75]: https://github.com/JustTryingAI/RemoteLLM/issues/76
