@@ -967,6 +967,10 @@ a { color: inherit; }
 
 /* --- Подключить телефон ------------------------------------------------------ */
 .pair { display: grid; gap: var(--space-3); }
+.pair__camera { width: min(100%, 42vh); aspect-ratio: 1; object-fit: cover; background: #152431; border-radius: var(--radius-md); justify-self: center; }
+.pair__number { text-align: center; font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
+.pair summary { cursor: pointer; color: var(--text-secondary); font-size: var(--text-sm); }
+.pair details[open] { display: grid; gap: var(--space-3); }
 .pair__steps { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; color: var(--text-secondary); font-size: var(--text-sm); }
 .pair__qr { justify-self: center; width: min(280px, 72vw); aspect-ratio: 1; padding: 8px; border-radius: var(--radius-md); background: #fff; }
 .pair__qr svg { width: 100%; height: 100%; display: block; }
