@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="1 открытый PR"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="3 открытых PR"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
@@ -60,7 +60,7 @@
 
 #### Ветки и обсуждения
 
-[Общая сборка форка][rebased] основана на [main после #75][base]. В неё входят адаптивная вёрстка, читалка файлов и подключение по одноразовому QR-коду.
+[Общая сборка форка][rebased] основана на [main после #84][base]. В неё входят адаптивная вёрстка, читалка файлов и подключение по одноразовому QR-коду.
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
@@ -70,7 +70,7 @@
 | В карточке хука видны событие, итог и число сообщений. [Передача контекста](docs/hook-runs/run-0.webp) · [Ошибка](docs/hook-runs/run-1.webp) · [Старая запись](docs/hook-runs/run-3.webp) | [pr/hook-run-details][run-branch] · [Код][run-code] | ✅ [#62] · [#59][run-issue] |
 | [Сканер в клиенте](docs/qr/connect.webp) и [одноразовый код на компьютере](docs/qr/panel.webp). Два телефона видят одни и те же чаты. | [feature/qr-pairing][qr-branch] · [Код][qr-code] | [#58][qr-issue] |
 | В интерфейсе, подсказках и документации устройство с агентом называется компьютером. [Экран подключения](docs/computer/after.webp) | [pr/computer-wording][computer-branch] · [Код][computer-code] | ✅ [#61] · [#57][computer-issue] |
-| Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [rebase-80a6d3d/project-reader][project-reader-branch] · [Код][project-reader-code] | [#46][project-reader-issue] |
+| Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [pr/reader-84][project-reader-branch] · [Код][project-reader-code] | 💡 [#87] · [#46][project-reader-issue] |
 | Уточнение во время ответа остаётся под ним и после перезагрузки. Codex обрабатывает его между шагами. Если ответ прерван, уже полученный фрагмент остаётся в истории с пометкой. | [pr/chat-steer][codex-steering-branch] · [Код][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
 | В настройках выберите, откуда сохранять изображения после просмотра Codex. По умолчанию доступны текущий проект и разрешённые папки. При выборе всех локальных изображений в истории чата могут остаться личные снимки. | [pr/tool-images][image-scope-branch] · [Код][image-scope-code] | ✅ [#23] · [#48][image-scope-issue] |
 | Цитаты и блоки кода можно [развернуть](docs/message-blocks/quote.gif) или [скопировать целиком](docs/message-blocks/python.gif) даже в свёрнутом виде. В длинном раскрытом блоке вторая кнопка копирования доступна внизу. | [pr/message-blocks][blocks-branch] · [Код][blocks-code] | ✅ [#55] · [#49][blocks-issue] |
@@ -84,9 +84,9 @@
 | Небольшая прокрутка вверх приостанавливает движение ленты во время ответа. Кнопка возвращает к последнему сообщению. | [pr/scroll-pause][scroll-branch] · [Код][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [pr/markdown-image-width][image-branch] · [Код][image-code] | ✅ [#52] · [#37][image-issue] |
 | [Ссылки из собственных сообщений](docs/small/links.webp) открываются в новой вкладке. Копирование сохраняет исходный текст. | [pr/user-links][links-branch] · [Код][links-code] | ✅ [#78] |
-| [Автоматический выбор индикатора][weekly-card] для Claude и Codex. При одном периоде расход и контекст в одной кнопке. При двух периодах контекст слева, лимиты справа. [Настройки][usage-settings] | [feature/usage-dials][weekly-branch] · [Код][weekly-code] | [#82][weekly-issue] |
+| [Автоматический выбор индикатора][weekly-card] для Claude и Codex. Все кольца используют одну плавную цветовую шкалу. При одном периоде расход и контекст в одной кнопке. При двух периодах контекст слева, лимиты справа. [Настройки][usage-settings] | [feature/usage-dials][weekly-branch] · [Код][weekly-code] | [#82][weekly-issue] |
 | На телефоне [названию чата доступно больше места][header-shot]. На планшете и компьютере увеличены отступы по краям шапки. | [pr/compact-chat-header][compact-branch] · [Код][compact-code] | 💡 [#86] |
-| После простоя чата Codex фоновая задача может продолжать работу. Если прежний процесс ещё закрывается, через две секунды ожидания [текст остаётся в поле ввода](docs/idle-send/draft.webp). | [fix/80-idle-send][idle-branch] · [Код][idle-code] | [#80][idle-issue] |
+| После простоя чата Codex фоновая задача может продолжать работу. Если прежний процесс ещё закрывается, через две секунды ожидания [текст остаётся в поле ввода](docs/idle-send/draft.webp). | [pr/idle-send-84][idle-branch] · [Код][idle-code] | 💡 [#88] · [#80][idle-issue] |
 | Широкую таблицу можно прокрутить [от первого](docs/small/left.webp) [до последнего столбца](docs/small/right.webp) внутри сообщения. | [pr/markdown-tables][tables-branch] · [Код][tables-code] | ✅ [#79] |
 | На компьютере проекты, список чатов и переписка открываются рядом. При выборе проекта открывается верхний чат. Боковые панели можно свернуть. На планшете остаются две области, на телефоне одна. | [pr/adaptive-workspace][wide-branch] · [Код][wide-code] | ✅ [#77] · [#36][wide-issue] |
 | «Работают» и «Ждут тебя» показывают число чатов с учётом выбранного проекта и поиска. | [pr/chat-filter-counts][counts-branch] · [Код][counts-code] | ✅ [#51] · [#34][counts-issue] |
@@ -102,9 +102,9 @@
 
 #### Сравнение возможностей
 
-**3.2.** Автор принял 39 PR. [Отчёт о ребейзе #76][report75].
+**3.2.** Автор принял 39 PR. [Отчёт о ребейзе #89][report84].
 
-✅ Есть · ➖ Нет · 💡 [Открыт 1 PR][pulls] на 16 декабря 2026 года
+✅ Есть · ➖ Нет · 💡 [Открыто 3 PR][pulls] на 16 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
@@ -130,6 +130,8 @@
 | Индикатор связи с компьютером | Пульсирующий | Пульсирующий | ✅ [#24] |
 | Переключатель с анимацией и управлением с клавиатуры | ✅ | ✅ | ✅ [#25] |
 | Анимация выбора радиокнопки | ✅ | ✅ | ✅ [#27] |
+| Чтение и скачивание документов проекта | ➖ | ✅ | 💡 [#87] |
+| Ограничение ожидания закрытия сессии при отправке | ➖ | ✅ | 💡 [#88] |
 | Компактная шапка на телефоне | ➖ | ✅ | 💡 [#86] |
 
 ❤️ Спасибо [JustTryingAI][author], автору RemoteLLM, за возможность с телефона работать с проектами на своём компьютере.
@@ -156,7 +158,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="1 open PR"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="3 open PRs"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
 
@@ -200,7 +202,7 @@ Each phone has full access to the same projects and chats until the server resta
 
 #### Branches and discussions
 
-The [combined fork build][rebased] uses [main after #75][base] and includes adaptive layout, a file reader and one-time QR pairing.
+The [combined fork build][rebased] uses [main after #84][base] and includes adaptive layout, a file reader and one-time QR pairing.
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
@@ -210,7 +212,7 @@ The [combined fork build][rebased] uses [main after #75][base] and includes adap
 | Expand a hook to see the event, outcome and message counts. [Context](docs/hook-runs/run-0.webp) · [Failure](docs/hook-runs/run-1.webp) · [Older entry](docs/hook-runs/run-3.webp) | [pr/hook-run-details][run-branch] · [Code][run-code] | ✅ [#62] · [#59][run-issue] |
 | [Scan in the client](docs/qr/connect.webp) using a [one-time code on the computer](docs/qr/panel.webp). Two phones share the same chats. | [feature/qr-pairing][qr-branch] · [Code][qr-code] | [#58][qr-issue] |
 | The interface, prompts and documentation refer to the device running the agent as a computer. [Connection screen](docs/computer/after.webp) | [pr/computer-wording][computer-branch] · [Code][computer-code] | ✅ [#61] · [#57][computer-issue] |
-| Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [rebase-80a6d3d/project-reader][project-reader-branch] · [Code][project-reader-code] | [#46][project-reader-issue] |
+| Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [pr/reader-84][project-reader-branch] · [Code][project-reader-code] | 💡 [#87] · [#46][project-reader-issue] |
 | Guidance sent during a reply stays below it after reload. Codex processes it between steps. If a reply is interrupted, the text received so far stays in the conversation with an interruption label. | [pr/chat-steer][codex-steering-branch] · [Code][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
 | Choose which images to save after Codex views them. The default covers the current project and allowed image folders. Allowing all local images can leave copies of private pictures in chat history. | [pr/tool-images][image-scope-branch] · [Code][image-scope-code] | ✅ [#23] · [#48][image-scope-issue] |
 | [Expand a long quote](docs/message-blocks/quote.gif) or [copy an entire code block](docs/message-blocks/python.gif) while it is still collapsed. Expanded blocks also have a copy button at the bottom. | [pr/message-blocks][blocks-branch] · [Code][blocks-code] | ✅ [#55] · [#49][blocks-issue] |
@@ -224,9 +226,9 @@ The [combined fork build][rebased] uses [main after #75][base] and includes adap
 | Scroll up slightly to pause automatic scrolling during a reply. Jump back to the latest message with one tap. | [pr/scroll-pause][scroll-branch] · [Code][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Markdown images fit the message bubble. Select an image to open it full screen. | [pr/markdown-image-width][image-branch] · [Code][image-code] | ✅ [#52] · [#37][image-issue] |
 | [Open links in your own messages](docs/small/links.webp) in a new tab. Copying preserves the original text. | [pr/user-links][links-branch] · [Code][links-code] | ✅ [#78] |
-| [Automatic indicators][weekly-card] for Claude and Codex. With one usage window, context and usage share a button. With two, context is on the left and usage on the right. [Settings][usage-settings] | [feature/usage-dials][weekly-branch] · [Code][weekly-code] | [#82][weekly-issue] |
+| [Automatic indicators][weekly-card] for Claude and Codex. All rings share the same continuous color scale. With one usage window, context and usage share a button. With two, context is on the left and usage on the right. [Settings][usage-settings] | [feature/usage-dials][weekly-branch] · [Code][weekly-code] | [#82][weekly-issue] |
 | [More room for chat titles][header-shot] on phones and wider margins around the controls on tablets and computers. | [pr/compact-chat-header][compact-branch] · [Code][compact-code] | 💡 [#86] |
-| Background tasks can keep running after an idle Codex chat closes. If the previous process still needs time to exit, [the draft stays in the composer](docs/idle-send/draft.webp) after a two-second wait. | [fix/80-idle-send][idle-branch] · [Code][idle-code] | [#80][idle-issue] |
+| Background tasks can keep running after an idle Codex chat closes. If the previous process still needs time to exit, [the draft stays in the composer](docs/idle-send/draft.webp) after a two-second wait. | [pr/idle-send-84][idle-branch] · [Code][idle-code] | 💡 [#88] · [#80][idle-issue] |
 | Scroll a wide table from the [first](docs/small/left.webp) to the [last column](docs/small/right.webp) inside the message. | [pr/markdown-tables][tables-branch] · [Code][tables-code] | ✅ [#79] |
 | On desktop, projects, chats and the conversation appear side by side. Choosing a project opens the top chat. The side panels collapse independently. Smaller windows show two panes or a single screen. | [pr/adaptive-workspace][wide-branch] · [Code][wide-code] | ✅ [#77] · [#36][wide-issue] |
 | The working and attention filters count chats matching the selected project and search query. | [pr/chat-filter-counts][counts-branch] · [Code][counts-code] | ✅ [#51] · [#34][counts-issue] |
@@ -242,9 +244,9 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 #### Feature comparison
 
-**3.2.** Upstream has accepted 39 PRs. [Rebase report #76][report75].
+**3.2.** Upstream has accepted 39 PRs. [Rebase report #89][report84].
 
-✅ Available · ➖ Unavailable · 💡 [1 open PR][pulls] as of December 16, 2026
+✅ Available · ➖ Unavailable · 💡 [3 open PRs][pulls] as of December 16, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
@@ -270,13 +272,15 @@ A picker for sounds and image sources, plus the Claude context ring.
 | Computer connection indicator | Pulsing | Pulsing | ✅ [#24] |
 | Animated toggle with keyboard support | ✅ | ✅ | ✅ [#25] |
 | Animated radio buttons | ✅ | ✅ | ✅ [#27] |
+| Read and download project documents | ➖ | ✅ | 💡 [#87] |
+| Bounded wait for a closing session when sending | ➖ | ✅ | 💡 [#88] |
 | Compact chat header on phones | ➖ | ✅ | 💡 [#86] |
 
 ❤️ Thanks to [JustTryingAI][author] for creating RemoteLLM so you can use your phone to work on projects on your own computer.
 
 [MIT License](LICENSE) · © 2026 JustTryingAI
 
-[base]: https://github.com/JustTryingAI/RemoteLLM/tree/12c26110ff0314b0222768f70baf9a8cb8c7bfd8
+[base]: https://github.com/JustTryingAI/RemoteLLM/tree/50d50d4981b23113a518cd70af534a76b03cbeb2
 [author]: https://github.com/JustTryingAI
 [server]: server/README.md
 [engines]: server/README.md#configjson
@@ -336,8 +340,8 @@ A picker for sounds and image sources, plus the Claude context ring.
 [fast-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-fast
 [fast-code]: https://github.com/JustTryingAI/RemoteLLM/pull/65/files
 [fast-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/44
-[project-reader-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-80a6d3d/project-reader
-[project-reader-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...1b3e78b319
+[project-reader-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/reader-84
+[project-reader-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/d835d045a6c8da763d449e892b2cc3336b28a968
 [project-reader-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/46
 [codex-steering-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-steer
 [codex-steering-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/b02ffceb25375ebe3dbded889462f02bffd26c22
@@ -390,7 +394,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 [focus-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/context-focus
 [focus-code]: https://github.com/JustTryingAI/RemoteLLM/pull/68/files
 
-[rebased]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-12c2611/combined
+[rebased]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-50d50d4/combined
 [report69]: https://github.com/JustTryingAI/RemoteLLM/issues/73
 [npm-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/hooks-npm
 [npm-code]: https://github.com/JustTryingAI/RemoteLLM/pull/70/files
@@ -399,7 +403,9 @@ A picker for sounds and image sources, plus the Claude context ring.
 [#72]: https://github.com/JustTryingAI/RemoteLLM/pull/72
 
 [#74]: https://github.com/JustTryingAI/RemoteLLM/pull/74
-[report75]: https://github.com/JustTryingAI/RemoteLLM/issues/76
+[report84]: https://github.com/JustTryingAI/RemoteLLM/issues/89
+[#87]: https://github.com/JustTryingAI/RemoteLLM/pull/87
+[#88]: https://github.com/JustTryingAI/RemoteLLM/pull/88
 
 [#77]: https://github.com/JustTryingAI/RemoteLLM/pull/77
 
@@ -417,8 +423,8 @@ A picker for sounds and image sources, plus the Claude context ring.
 [compact-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/compact-chat-header
 [compact-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/820c4d0d48b54d19b2858cd8458dfee19f4e9d96
 [#86]: https://github.com/JustTryingAI/RemoteLLM/pull/86
-[idle-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/fix/80-idle-send
-[idle-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/0606939f8c57cb379a5c33bf0746fcb17a1e3994
+[idle-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/idle-send-84
+[idle-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/3e719a8c9fee6f6fa379549d248885b640885b64
 [idle-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/80
 [#79]: https://github.com/JustTryingAI/RemoteLLM/pull/79
 [tables-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/markdown-tables
