@@ -364,6 +364,10 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
         return send(res, 200, pairing.handle(action, owner, obj(await readBody(req, 1024))));
       }
       if (!owner && !pairing.accepts(token)) return send(res, 401, { error: 'Нужен токен' });
+      if (method === 'GET' && url.pathname === '/api/devices') {
+        if (!owner) return send(res, 403, { error: 'Список доступен только с основным токеном' });
+        return send(res, 200, pairing.list());
+      }
       if (method === 'POST' && url.pathname === '/api/files') {
         const body = obj(await readBody(req, 16_384));
         const target = { project: reqString(body.project, 'project'), file: reqString(body.file, 'file', 4096) };

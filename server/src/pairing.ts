@@ -7,6 +7,25 @@ export function tokenMatches(value: unknown, expected: string): boolean {
   return typeof value === 'string' && value.length > 0 && timingSafeEqual(digest(value), digest(expected));
 }
 
+type Device = {
+  name: string;
+  locale: string;
+  ip: string;
+  online: number;
+  connectedAt: number;
+  lastSeen: number;
+  method: 'qr' | 'token';
+};
+
+function description(raw: unknown) {
+  const d = raw && typeof raw === 'object' ? raw as Record<string, unknown> : {};
+  const name = typeof d.name === 'string'
+    ? d.name.replace(/[\p{Cc}\p{Cf}]/gu, '').trim().slice(0, 48)
+    : '';
+  const locale = typeof d.locale === 'string' && /^[a-zA-Z0-9-]{2,35}$/.test(d.locale) ? d.locale : '';
+  return { name: name || 'Браузер', locale };
+}
+
 type Attempt = { phone: string; code: string; number: string; until: number };
 
 // Only the open owner panel sees the QR secret. The phone needs both halves.
@@ -14,13 +33,37 @@ type Attempt = { phone: string; code: string; number: string; until: number };
 export class Pairing {
   private panel?: { id: string; until: number; heartbeat: number };
   private pending?: Attempt;
-  private devices = new Set<string>();
+  private devices = new Map<string, Device>();
+  private owners = new Set<Device>();
   private recent: number[] = [];
 
   constructor(private now = Date.now) {}
 
   accepts(value: unknown): boolean {
     return typeof value === 'string' && this.devices.has(digest(value).toString('hex'));
+  }
+
+  // The client label is for display only. The address always comes from the socket.
+  connected(token: string, raw: unknown, ip: string) {
+    const identity = description(raw);
+    const device = this.devices.get(digest(token).toString('hex')) ?? {
+      ...identity, method: 'token' as const, online: 0, ip, connectedAt: this.now(), lastSeen: this.now(),
+    };
+    if (device.method === 'token') this.owners.add(device);
+    if (!device.online) device.connectedAt = this.now();
+    Object.assign(device, identity, { ip, lastSeen: this.now() });
+    device.online++;
+    return () => {
+      device.lastSeen = this.now();
+      device.online--;
+      this.owners.delete(device);
+    };
+  }
+
+  list() {
+    return [...this.owners, ...this.devices.values()].map(device => ({
+      ...device, online: device.online > 0, lastSeen: device.online ? this.now() : device.lastSeen,
+    }));
   }
 
   handle(action: string, owner: boolean, body: Record<string, unknown>) {
@@ -54,7 +97,9 @@ export class Pairing {
       if (this.devices.size >= 32) throw new HttpError(409, 'Достигнут лимит подключённых устройств.');
       this.pending = undefined;
       const token = 'device_' + secret();
-      this.devices.add(digest(token).toString('hex'));
+      this.devices.set(digest(token).toString('hex'), {
+        ...description(body.device), ip: '', method: 'qr', online: 0, connectedAt: now, lastSeen: now,
+      });
       return { token };
     }
 

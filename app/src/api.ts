@@ -15,6 +15,16 @@ import type {
   ToolSettings,
 } from './types';
 
+export function clientIdentity() {
+  const ua = navigator.userAgent;
+  const platform = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad'
+    : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'
+    : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+  const browser = /Edg/.test(ua) ? 'Edge' : /Firefox|FxiOS/.test(ua) ? 'Firefox'
+    : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Браузер';
+  return { name: [platform, browser].filter(Boolean).join(' · '), locale: navigator.language };
+}
+
 const TOKEN_KEY = 'remotellm.token';
 
 export const token = {
@@ -194,7 +204,7 @@ export class Socket {
     const url = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
     const ws = new WebSocket(url);
     this.ws = ws;
-    ws.onopen = () => ws.send(JSON.stringify({ type: 'auth', token: token.get() }));
+    ws.onopen = () => ws.send(JSON.stringify({ type: 'auth', token: token.get(), device: clientIdentity() }));
     ws.onmessage = (m) => {
       let ev: ServerEvent;
       try {

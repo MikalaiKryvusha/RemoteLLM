@@ -120,7 +120,9 @@ test('два телефона, разные ключи, общие проект�
     sockets.push(socket);
     await once(socket, 'open');
     const hello = once(socket, 'message');
-    socket.send(JSON.stringify({ type: 'auth', token }));
+    socket.send(JSON.stringify({ type: 'auth', token,
+      device: { name: 'Телефон ' + sockets.length, locale: 'ru-BY', ip: '192.0.2.3' },
+    }));
     assert.equal(JSON.parse(String((await hello)[0])).type, 'hello');
     return { token, code: qr.code, socket };
   }
@@ -128,6 +130,16 @@ test('два телефона, разные ключи, общие проект�
   const b = await phone();
   assert.notEqual(a.token, b.token);
   assert.notEqual(a.code, b.code);
+  await api('devices', a.token, undefined, 403);
+  const clients = await api('devices', owner);
+  assert.equal(clients.length, 2);
+  assert.deepEqual(clients.map((c: { name: string }) => c.name), ['Телефон 1', 'Телефон 2']);
+  for (const device of clients) {
+    assert.equal(device.ip, '127.0.0.1');
+    assert.equal(device.locale, 'ru-BY');
+    assert.equal(device.online, true);
+    assert.ok(!JSON.stringify(device).includes(a.token));
+  }
   await api('pair/close', owner, panel);
   await api('projects', a.code, undefined, 401);
   assert.deepEqual(await api('projects', a.token), await api('projects', b.token));
