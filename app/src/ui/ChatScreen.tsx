@@ -712,10 +712,10 @@ export function ChatScreen({ id, listHidden, toggleList }: {
           <div class="composer-box">
             <Composer key={chat.id} chat={chat} offline={offline} onSent={() => toBottom(false)} />
             <div class="chat-tools">
-              <button type="button" onClick={() => setSheet('model')}>
+              <button type="button" aria-haspopup="dialog" title="Выбрать модель" onClick={() => setSheet('model')}>
                 <span>{modelLabel(chat)}</span><Icon name="down" size={15} />
               </button>
-              <button type="button" onClick={() => setSheet('mode')}>
+              <button type="button" aria-haspopup="dialog" title="Выбрать режим" onClick={() => setSheet('mode')}>
                 <span>{chat.fullAuto ? AUTO_MODES[chat.fullAccess ? 'full' : 'project'].title : modeInfo(chat.permissionMode, chat.agent).title}</span>
                 <Icon name="down" size={15} />
               </button>

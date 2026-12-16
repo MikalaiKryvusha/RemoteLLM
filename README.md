@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="0 открытых PR"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="1 открытый PR"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
@@ -83,9 +83,11 @@
 | Шесть вариантов фанфар и «Герой» для уведомлений. У каждого события свой звук и громкость. | [pr/fanfares][sounds-branch] · [Код][sounds-code] | ✅ [#53] · [#38][sounds-issue] |
 | Небольшая прокрутка вверх приостанавливает движение ленты во время ответа. Кнопка возвращает к последнему сообщению. | [pr/scroll-pause][scroll-branch] · [Код][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [pr/markdown-image-width][image-branch] · [Код][image-code] | ✅ [#52] · [#37][image-issue] |
-| На компьютере проекты, список чатов и переписка открываются рядом. При выборе проекта открывается верхний чат. Боковые панели можно свернуть. На планшете остаются две области, на телефоне одна. | [rebase-80a6d3d/adaptive-layout][wide-branch] · [Код][wide-code] | [#36][wide-issue] |
+| На компьютере проекты, список чатов и переписка открываются рядом. При выборе проекта открывается верхний чат. Боковые панели можно свернуть. На планшете остаются две области, на телефоне одна. | [pr/adaptive-workspace][wide-branch] · [Код][wide-code] | 💡 [#77] · [#36][wide-issue] |
 | «Работают» и «Ждут тебя» показывают число чатов с учётом выбранного проекта и поиска. | [pr/chat-filter-counts][counts-branch] · [Код][counts-code] | ✅ [#51] · [#34][counts-issue] |
 | На значках проектов видны работа агента, запрос действия и завершённая работа. Индикаторы можно отключить в настройках. [Пояснения цветов](docs/after-69/legend.webp) | [pr/project-indicators][dots-branch] · [Код][dots-code] | ✅ [#72] · [#35][dots-issue] |
+
+[Компьютер](docs/adaptive-75/desktop.webp) · [Свёрнутые панели](docs/adaptive-75/folded.webp) · [Планшет](docs/adaptive-75/tablet.webp) · [Телефон](docs/adaptive-75/phone.webp) · [Тёмная тема](docs/adaptive-75/dark.webp)
 
 #### Реализовано автором в [#74](https://github.com/JustTryingAI/RemoteLLM/pull/74)
 
@@ -97,7 +99,7 @@
 
 **3.2.** Автор принял 36 PR. [Отчёт о ребейзе #76][report75].
 
-✅ Есть · ➖ Нет · 💡 [Открыто 0 PR][pulls] на 16 декабря 2026 года
+✅ Есть · ➖ Нет · 💡 [Открыт 1 PR][pulls] на 16 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
@@ -148,7 +150,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="0 open PRs"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="1 open PR"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
 
@@ -215,9 +217,11 @@ The [combined fork build][rebased] uses [main after #75][base] and includes adap
 | Six fanfares and Hero for notifications. Each event has its own sound and volume. | [pr/fanfares][sounds-branch] · [Code][sounds-code] | ✅ [#53] · [#38][sounds-issue] |
 | Scroll up slightly to pause automatic scrolling during a reply. Jump back to the latest message with one tap. | [pr/scroll-pause][scroll-branch] · [Code][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Markdown images fit the message bubble. Select an image to open it full screen. | [pr/markdown-image-width][image-branch] · [Code][image-code] | ✅ [#52] · [#37][image-issue] |
-| On desktop, projects, chats and the conversation appear side by side. Choosing a project opens the top chat. The side panels collapse independently. Smaller windows show two panes or a single screen. | [rebase-80a6d3d/adaptive-layout][wide-branch] · [Code][wide-code] | [#36][wide-issue] |
+| On desktop, projects, chats and the conversation appear side by side. Choosing a project opens the top chat. The side panels collapse independently. Smaller windows show two panes or a single screen. | [pr/adaptive-workspace][wide-branch] · [Code][wide-code] | 💡 [#77] · [#36][wide-issue] |
 | The working and attention filters count chats matching the selected project and search query. | [pr/chat-filter-counts][counts-branch] · [Code][counts-code] | ✅ [#51] · [#34][counts-issue] |
 | Project icons show work in progress, requests for action and completed work. You can turn the indicators off in Settings. [Color legend](docs/after-69/legend.webp) | [pr/project-indicators][dots-branch] · [Code][dots-code] | ✅ [#72] · [#35][dots-issue] |
+
+[Desktop](docs/adaptive-75/desktop.webp) · [Collapsed panels](docs/adaptive-75/folded.webp) · [Tablet](docs/adaptive-75/tablet.webp) · [Phone](docs/adaptive-75/phone.webp) · [Dark theme](docs/adaptive-75/dark.webp)
 
 #### Implemented upstream in [#74](https://github.com/JustTryingAI/RemoteLLM/pull/74)
 
@@ -229,7 +233,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 **3.2.** Upstream has accepted 36 PRs. [Rebase report #76][report75].
 
-✅ Available · ➖ Unavailable · 💡 [0 open PRs][pulls] as of December 16, 2026
+✅ Available · ➖ Unavailable · 💡 [1 open PR][pulls] as of December 16, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
@@ -294,8 +298,8 @@ A picker for sounds and image sources, plus the Claude context ring.
 [dots-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-indicators
 [dots-code]: https://github.com/JustTryingAI/RemoteLLM/pull/72/files
 [dots-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/35
-[wide-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-80a6d3d/adaptive-layout
-[wide-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...5c3d0904fd
+[wide-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/adaptive-workspace
+[wide-code]: https://github.com/JustTryingAI/RemoteLLM/pull/77/files
 [wide-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/36
 [image-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/markdown-image-width
 [image-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...64c97a2207
@@ -384,3 +388,5 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 [#74]: https://github.com/JustTryingAI/RemoteLLM/pull/74
 [report75]: https://github.com/JustTryingAI/RemoteLLM/issues/76
+
+[#77]: https://github.com/JustTryingAI/RemoteLLM/pull/77

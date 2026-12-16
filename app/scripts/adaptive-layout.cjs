@@ -17,12 +17,22 @@ const entries = Array.from({ length: 80 }, (_, i) => ({
   text: 'Entry ' + i + '. ' + 'A long line of text that wraps as the reading pane gets narrower. '.repeat(5),
 }))
 
-async function run(browser) {
+async function run(browser, engine) {
+  Object.assign(agent, { id: engine, name: engine === 'claude' ? 'Claude' : 'Codex', product: engine })
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' })
   page.setDefaultTimeout(5000)
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   const sent = []
+  const preview = Buffer.from(await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 480
+    canvas.height = 120
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#52769d'
+    ctx.fillRect(0, 0, canvas.width, canvas.height)
+    return canvas.toDataURL('image/webp', 0.9).split(',')[1]
+  }), 'base64')
   let loads = 0
   entries.at(-1).text = '![Preview](https://example.org/preview.webp)'
 
@@ -36,7 +46,7 @@ async function run(browser) {
     const url = new URL(req.url())
     if (url.href === 'https://example.org/preview.webp') {
       assert.ok(!req.headers().authorization)
-      return route.fulfill({ path: path.join(__dirname, '../../docs/readme/prs.webp') })
+      return route.fulfill({ body: preview, contentType: 'image/webp' })
     }
     assert.equal(url.origin, 'http://localhost:38941')
     const name = url.pathname
@@ -92,7 +102,14 @@ async function run(browser) {
   const field = page.locator('.composer__input')
   await field.fill('Draft')
   const original = await field.elementHandle()
-  await page.locator('.composer input[type=file]').setInputFiles(path.join(__dirname, '../../docs/readme/prs.webp'))
+  // An incoming event may reorder the list, but must not switch projects or replace the draft.
+  socket.send(JSON.stringify({type:'chat',chat:{...chats[1],status:'working'}}))
+  await page.locator('.project-dot[title="Beta"] .project-signal--working').waitFor()
+  assert.ok(page.url().endsWith('/chat/0'))
+  assert.equal(await field.inputValue(), 'Draft')
+  socket.send(JSON.stringify({type:'chat',chat:chats[1]}))
+  await page.locator('.project-dot[title="Beta"] .project-signal--working').waitFor({state:'hidden'})
+  await page.locator('.composer input[type=file]').setInputFiles({name:'demo.webp',mimeType:'image/webp',buffer:preview})
   await page.locator('.attachment__remove').waitFor()
   const initial = loads
   // Let the attachment resize the composer before measuring the reading position.
@@ -191,6 +208,10 @@ async function run(browser) {
   assert.ok(await bottomGap() < 2)
   await page.mouse.move(900, 420)
   await page.mouse.wheel(0, -12)
+  await page.waitForFunction(() => {
+    const el = document.querySelector('.chat-body .scroll')
+    return el.scrollHeight - el.scrollTop - el.clientHeight > 2
+  })
   await page.locator('.jump').waitFor()
   const top = () => page.locator('.chat-body .scroll').evaluate(el => el.scrollTop)
   await page.waitForTimeout(100)
@@ -211,6 +232,8 @@ async function run(browser) {
   await page.waitForFunction(() => document.querySelector('.composer__input').value === '')
   assert.deepEqual(sent, ['Draft'])
   await page.click('.rail-tools [title="Настройки"]')
+  await page.getByRole('dialog',{name:'Настройки'}).waitFor()
+  assert.equal(await page.locator('.sheet__back').count(),0)
   await page.getByRole('radio', { name: /^Enter — новая строка/ }).click()
   await page.reload()
   await field.fill('Remote')
@@ -220,10 +243,12 @@ async function run(browser) {
   await page.waitForFunction(() => document.querySelector('.composer__input').value === '')
   assert.deepEqual(sent, ['Draft', 'Remote'])
   assert.deepEqual(errors, [])
-  console.log('Passed: focus, drafts, attachment, reading position, alignment and navigation')
+  console.log(engine, 'Passed: focus, drafts, attachment, reading position, alignment and navigation')
 }
 
 ;(async () => {
   const browser = await chromium.launch({ channel: 'chrome' })
-  try { await run(browser) } finally { await browser.close() }
+  try {
+    for (const engine of ['codex', 'claude']) await run(browser, engine)
+  } finally { await browser.close() }
 })()
