@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { api } from '../api';
-import { useApp } from '../store';
+import { limitsByAgent, useApp } from '../store';
 
 const labels = {
   auto: 'Авто', none: 'Скрыть', context: 'Только контекст', short: 'Только пять часов', week: 'Только неделя',
@@ -54,7 +54,12 @@ function current(limit: Limit, now: number) {
 }
 
 export function useLimits(id: string, engine: string, enabled: boolean, open: boolean) {
-  const [value, setValue] = useState<Usage>();
+  const [value, setValue] = useState<Usage | undefined>(() => {
+    const last = enabled && limitsByAgent.get(engine);
+    if (!last) return;
+    const now = Date.now();
+    return { weekly: current(last.weekly, now), fiveHour: current(last.fiveHour, now) };
+  });
   const [attempt, setAttempt] = useState(0);
   // При задержке ответа сбрасываем только истёкшее окно.
   useEffect(() => {
@@ -102,7 +107,9 @@ export function useLimits(id: string, engine: string, enabled: boolean, open: bo
       const now = Date.now();
       const weekly = current(result?.weekly, now);
       const fiveHour = current(result?.fiveHour, now);
-      setValue({ weekly, fiveHour });
+      const snapshot = { weekly, fiveHour };
+      limitsByAgent.set(engine, snapshot);
+      setValue(snapshot);
       setLoading(false);
       const reset = Math.min(weekly?.resetsAt ?? Infinity, fiveHour?.resetsAt ?? Infinity) * 1000;
       timer = window.setTimeout(refresh, Math.min(60000, reset - now));

@@ -27,6 +27,8 @@ export type State = {
 };
 
 const modelsByAgent = new Map<string, Promise<ModelInfo[]>>();
+// Снимок для первого кадра после смены чата. Не сохраняем его между входами.
+export const limitsByAgent = new Map<string, Awaited<ReturnType<typeof api.accountLimits>>>();
 
 /** Сервер старее движков знал только Claude. */
 const FALLBACK_AGENT: Agent = { id: 'claude', name: 'Claude', product: 'Claude Code' };
@@ -102,6 +104,7 @@ export function logout(): void {
   window.removeEventListener('keydown', unlockOnInteraction, true);
   socket.stop();
   clearAttachmentDrafts();
+  limitsByAgent.clear();
   token.clear();
   set({ conn: 'offline', chats: {}, entries: {}, streaming: {}, activity: {}, loaded: false });
 }

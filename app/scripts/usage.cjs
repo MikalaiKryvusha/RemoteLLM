@@ -33,6 +33,7 @@ async function test(browser, width, engine) {
     const name=url.pathname
     if(name.endsWith('/account-limits')){
       count++
+      if(delayed)await delayed
       return route.fulfill({json:{weekly,fiveHour}})
     }
     if(name.startsWith('/api/'))return route.fulfill({json:fixtures[name]??{}})
@@ -64,6 +65,48 @@ async function test(browser, width, engine) {
   }
   fixtures['/api/models']=[]
   const claude=engine==='claude'
+  if(width===1280){
+    const original=fiveHour
+    fiveHour=claude?original:null
+    chats[1].context={...chats[0].context,percentage:56,totalTokens:560000}
+    await chat()
+    await page.locator('.chat-head .context-ring--double').waitFor()
+    const frames=await page.evaluate(()=>{
+      window.dialFrames=[]
+      function record(){
+        const rings=Array.from(document.querySelectorAll('.chat-head .context-dial:not([hidden]) .context-ring'))
+        window.dialFrames.push(rings.map(r=>[r.offsetWidth,getComputedStyle(r).fontSize,
+          ...Array.from(r.querySelectorAll('circle[pathLength]'),c=>c.getAttribute('r'))]))
+        window.nextFrame=requestAnimationFrame(record)
+      }
+      record()
+      return window.dialFrames[0]
+    })
+    let release
+    delayed=new Promise(resolve=>{release=resolve})
+    const response=page.waitForResponse(r=>r.url().endsWith('/chats/1/account-limits'))
+    await page.locator('.chat-row').filter({hasText:chats[1].title}).first().click()
+    await dial.first().getByText('56%',{exact:true}).waitFor()
+    await page.waitForFunction(()=>window.dialFrames.length>=6)
+    await page.waitForTimeout(300)
+    weekly.usedPercent=78
+    release()
+    await response
+    await page.waitForFunction(()=>document.querySelector('.chat-head .context-ring--double circle[pathLength]')?.getAttribute('stroke-dasharray')==='78 100')
+    await page.waitForTimeout(100)
+    const observed=await page.evaluate(()=>{cancelAnimationFrame(window.nextFrame);return window.dialFrames})
+    console.log(engine,'desktop frames',observed.length,[...new Set(observed.map(f=>JSON.stringify(f)))])
+    assert.ok(observed.length>=3)
+    for(const frame of observed)assert.deepEqual(frame,frames)
+    delayed=null
+    weekly.usedPercent=76
+    await page.locator('.chat-row').filter({hasText:chats[0].title}).first().click()
+    await dial.first().getByText('43%',{exact:true}).waitFor()
+    await page.waitForFunction(()=>document.querySelector('.chat-head .context-ring--double circle[pathLength]')?.getAttribute('stroke-dasharray')==='76 100')
+    fiveHour=original
+    chats[1].context=chats[0].context
+    if(process.env.DIAL_SWITCH_ONLY){await page.close();return}
+  }
   async function checkColors(){
     const checked=await page.locator('.context-ring:visible circle[stroke-dasharray]').evaluateAll(arcs=>arcs.map(arc=>{
       const pct=parseFloat(arc.getAttribute('stroke-dasharray'))
@@ -177,7 +220,7 @@ async function test(browser, width, engine) {
 ;(async()=>{
  const b=await chromium.launch({channel:'chrome'})
  try{
-   for(const width of [390,320,1280])
+   for(const width of process.env.DIAL_SWITCH_ONLY?[1280]:[390,320,1280])
      for(const engine of ['codex','claude'])await test(b,width,engine)
  }finally{await b.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})
