@@ -2,8 +2,8 @@ import { ChatTitle } from './ChatTitle';
 import { ProjectHooks } from './ProjectHooks';
 import { ContextDial } from './ContextDial';
 import { CommandSettings } from './CommandSettings';
-import { onMessageKey } from '../messageKeys';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { onMessageKey } from '../messageKeys';
 import { useAttachments } from '../attachments';
 import { pendingPermissions } from '../feed';
 import { cost } from '../format';
@@ -18,7 +18,7 @@ import { ContextSheet, ModelSheet, modelLabel } from './ModelContext';
 import { rememberMode, rememberModel } from './NewChatScreen';
 import { PermissionCard } from './Permission';
 
-// Допуск только на округление scrollTop при масштабировании страницы.
+// Допуск на округление при масштабировании страницы.
 const NEAR_BOTTOM_PX = 2;
 const draftKey = (id: string) => `remotellm.draft.${id}`;
 
@@ -459,6 +459,7 @@ export function ChatScreen({ id, listHidden, toggleList }: {
   const autoScrolling = useRef(false);
   const lastHeight = useRef(0);
   const lastWidth = useRef(0);
+  const lastTop = useRef(0);
   const anchor = useRef<ReturnType<typeof readingPosition>>(null);
   const seen = useRef(0);
   const offline = conn !== 'online';
@@ -537,6 +538,8 @@ export function ChatScreen({ id, listHidden, toggleList }: {
   function onScroll() {
     const el = scrollRef.current!;
     const near = el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX;
+    const movedUp = el.scrollTop < lastTop.current - 1;
+    lastTop.current = el.scrollTop;
     // Экран сжался (открылась клавиатура) — эту прокрутку сделал браузер, а не ты:
     // решение «прилипать ли к низу» не меняем, ResizeObserver докрутит.
     if (el.clientHeight !== lastHeight.current || (lastWidth.current && el.clientWidth !== lastWidth.current)) {
@@ -547,6 +550,13 @@ export function ChatScreen({ id, listHidden, toggleList }: {
     if (autoScrolling.current) {
       if (!near) return;
       autoScrolling.current = false;
+    }
+    // Лента выросла раньше, чем мы докрутили её вниз (своё сообщение, фрагмент ответа):
+    // до низа далеко, но ты ленту вверх не двигал — остаёмся внизу.
+    if (stick.current && !near && !movedUp) {
+      el.scrollTop = el.scrollHeight;
+      lastTop.current = el.scrollTop;
+      return;
     }
     if (stick.current !== near) setPaused(!near);
     stick.current = near;
@@ -568,8 +578,8 @@ export function ChatScreen({ id, listHidden, toggleList }: {
   function toBottom(smooth = true) {
     const el = scrollRef.current;
     if (!el) return;
-    stick.current = true;
     setPaused(false);
+    stick.current = true;
     seen.current = count;
     setNewCount(0);
     const animate = smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches;

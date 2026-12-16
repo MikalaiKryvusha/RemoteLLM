@@ -64,6 +64,36 @@ async function test(browser, width, engine) {
   }
   fixtures['/api/models']=[]
   const claude=engine==='claude'
+  async function checkColors(){
+    const checked=await page.locator('.context-ring:visible circle[stroke-dasharray]').evaluateAll(arcs=>arcs.map(arc=>{
+      const pct=parseFloat(arc.getAttribute('stroke-dasharray'))
+      const colors=['--accent','--ring-gold','--ring-orange','--ring-coral','--ring-red']
+      const index=Math.max(0,Math.min(3,Math.floor((pct-50)/10)))
+      const mix=Math.min(100,Math.max(0,(pct-50-index*10)*10))
+      const ref=document.createElementNS('http://www.w3.org/2000/svg','circle')
+      ref.style.stroke='color-mix(in oklch shorter hue, var('+colors[index]+'), var('+colors[index+1]+') '+mix+'%)'
+      arc.parentNode.append(ref)
+      const expected=getComputedStyle(ref).stroke
+      ref.remove()
+      return {pct,expected,actual:getComputedStyle(arc).stroke}
+    }))
+    assert.ok(checked.length)
+    for(const {pct,actual,expected} of checked)assert.equal(actual,expected,'ring at '+pct+'%')
+  }
+  if(width!==1280){
+    for(const pct of [56,65,75,85,90,100]){
+      fiveHour.usedPercent=pct
+      weekly.usedPercent=100-pct+50
+      await chat()
+      await page.locator('.limits-dial').waitFor()
+      await checkColors()
+      await dial.last().tap()
+      await card.waitFor()
+      await checkColors()
+    }
+    fiveHour.usedPercent=28
+    weekly.usedPercent=76
+  }
   const modes=['auto','none','context','short','week','caps','all','both','split']
   await chat()
   await page.locator('.limits-dial').waitFor()
@@ -71,6 +101,7 @@ async function test(browser, width, engine) {
   for(const mode of modes){
     await settings()
     await page.locator('input[value=all]').waitFor()
+    await checkColors()
     assert.equal(await page.locator('.dial-settings input').count(),modes.length)
     const input=page.locator('.dial-settings input[value='+mode+']')
     await input.tap()

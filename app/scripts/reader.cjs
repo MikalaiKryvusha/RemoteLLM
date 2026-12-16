@@ -20,7 +20,7 @@ async function main() {
   const dir = path.join(project, 'notes')
   fs.mkdirSync(dir, { recursive: true })
   const cfg = loadConfig(path.join(root, 'config.json'))
-  cfg.engine = 'codex'
+  cfg.engine = process.env.READER_ENGINE === 'claude' ? 'claude' : 'codex'
   cfg.projects = cfg.configuredProjects = [{ id: 'demo', name: 'Example', path: project }]
   cfg.autoProjectRoots = []
   cfg.dataDir = path.join(root, 'data')
@@ -133,7 +133,12 @@ async function main() {
         if (width <= 390) assert.ok(metrics[1] > 0)
         assert.deepEqual(metrics.slice(2), [0, 1])
       }
-      if (process.env.READER_CAPTURE) await page.screenshot({path:path.join(process.env.READER_CAPTURE,'reader-'+width+'.png')})
+      if (process.env.READER_CAPTURE) {
+        const cdp = await page.context().newCDPSession(page)
+        const {data} = await cdp.send('Page.captureScreenshot',{format:'webp', quality:90})
+        fs.writeFileSync(path.join(process.env.READER_CAPTURE,'reader-'+width+'.webp'),Buffer.from(data,'base64'))
+        await cdp.detach()
+      }
       const menu = button('Инструменты')
       const mode = reader.getByRole('switch', {name:'Исходный текст'})
       const card = reader.locator('.reader__card')
@@ -149,7 +154,12 @@ async function main() {
       assert.ok(box.x >= 0 && box.x + box.width <= width)
       const circle = await menu.evaluate(el => [el.offsetWidth, getComputedStyle(el,'::before').width])
       assert.deepEqual(circle, [44, '32px'])
-      if (process.env.READER_CAPTURE) await page.screenshot({path:path.join(process.env.READER_CAPTURE,'tools-'+width+'.png')})
+      if (process.env.READER_CAPTURE) {
+        const cdp = await page.context().newCDPSession(page)
+        const {data} = await cdp.send('Page.captureScreenshot',{format:'webp', quality:90})
+        fs.writeFileSync(path.join(process.env.READER_CAPTURE,'tools-'+width+'.webp'),Buffer.from(data,'base64'))
+        await cdp.detach()
+      }
       if (width === 390) {
         await page.waitForTimeout(1700)
         const started = Date.now()

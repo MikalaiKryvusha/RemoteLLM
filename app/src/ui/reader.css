@@ -83,3 +83,4 @@
 .reader mark { color: #242323; background: #ffe083; }
 .prose .project-file { background: transparent; color: var(--accent); padding: 0; border: 0; text-decoration: underline; font: inherit; overflow-wrap: anywhere; }
 .bubble--me a { color: inherit; }
+.reader .prose blockquote { background: var(--surface-raised); border-color: var(--accent); padding: 10px 12px; border-radius: 3px 12px 12px 3px; }

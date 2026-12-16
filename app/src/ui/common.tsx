@@ -8,7 +8,6 @@ import type { Agent, ChatStatus, PermissionMode } from '../types';
 
 const PATHS: Record<string, string> = {
   panel: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M9 3v18',
-  copy: 'M9 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2zM15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1',
   list: 'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
   bell: 'M6 10a6 6 0 0 1 12 0c0 5 2 5 2 7H4c0-2 2-2 2-7M10 20q2 3 4 0M12 2v2',
   speaker: 'M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M19 6q6 6 0 12',
@@ -19,6 +18,7 @@ const PATHS: Record<string, string> = {
   // Залитые иконки (см. FILLED): квадрат «стоп» и три точки «ещё».
   stop: 'M8 6h8a2 2 0 012 2v8a2 2 0 01-2 2H8a2 2 0 01-2-2V8a2 2 0 012-2z',
   more: 'M12 3.6a2.2 2.2 0 110 4.4 2.2 2.2 0 010-4.4zM12 9.8a2.2 2.2 0 110 4.4 2.2 2.2 0 010-4.4zM12 16a2.2 2.2 0 110 4.4 2.2 2.2 0 010-4.4z',
+  copy: 'M9 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2zM15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1',
   chevron: 'M9 6l6 6-6 6',
   down: 'M6 9l6 6 6-6',
   terminal: 'M4 17l6-6-6-6M12 19h8',

@@ -62,6 +62,24 @@ async function test(browser, width, engine) {
     await page.locator('.menu__item').filter({hasText:'Настройки'}).first().tap()
     await page.getByText('Индикаторы состояния проектов',{exact:true}).first().waitFor()
   }
+  if(engine==='codex'&&width!==1280){
+    for(const percentage of [56,50,60,71,83,90,100]){
+      chats[0].context.percentage=percentage
+      chats[0].context.totalTokens=percentage*10000+(percentage===56?2900:0)
+      await chat()
+      await page.locator('.context-dial .context-ring--double').waitFor()
+      await dial.tap()
+      await card.waitFor()
+      const stroke=el=>getComputedStyle(el).stroke
+      const inner=await dial.locator('circle').last().evaluate(stroke)
+      const detail=await card.locator('.context-ring').first().locator('circle').last().evaluate(stroke)
+      if(percentage===56)console.log(width,percentage,inner,detail)
+      assert.equal(inner,detail,'context color at '+percentage+'%')
+      assert.equal((await dial.innerText()).trim(),percentage+'%')
+    }
+    chats[0].context.percentage=43
+    chats[0].context.totalTokens=430000
+  }
   await chat()
   assert.equal((await dial.innerText()).trim(),'43%')
   await page.waitForFunction(()=>document.querySelector('.context-dial')?.getAttribute('aria-label').includes('69%'))
