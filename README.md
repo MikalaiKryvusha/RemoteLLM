@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="4 открытых PR"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="5 открытых PR"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
@@ -85,6 +85,7 @@
 | Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [pr/markdown-image-width][image-branch] · [Код][image-code] | ✅ [#52] · [#37][image-issue] |
 | [Ссылки из собственных сообщений](docs/small/links.webp) открываются в новой вкладке. Копирование сохраняет исходный текст. | [pr/user-links][links-branch] · [Код][links-code] | ✅ [#78] |
 | [Автоматический выбор индикатора][weekly-card] для Claude и Codex. При смене чата кольца сохраняют размер и используют общую плавную цветовую шкалу. При одном периоде расход и контекст в одной кнопке. При двух периодах контекст слева, лимиты справа. [Настройки][usage-settings] | [pr/adaptive-indicators][weekly-branch] · [Код][weekly-code] | 💡 [#90] · [#82][weekly-issue] |
+| После отправки курсор остаётся в поле сообщения. [Можно сразу писать дальше][focus-shot]. | [pr/keep-composer-focus][focus-branch] · [Код][focus-code] | 💡 [#91] |
 | На телефоне [названию чата доступно больше места][header-shot]. На планшете и компьютере увеличены отступы по краям шапки. | [pr/compact-chat-header][compact-branch] · [Код][compact-code] | 💡 [#86] |
 | После простоя чата Codex фоновая задача может продолжать работу. Если прежний процесс ещё закрывается, через две секунды ожидания [текст остаётся в поле ввода](docs/idle-send/draft.webp). | [pr/idle-send-84][idle-branch] · [Код][idle-code] | 💡 [#88] · [#80][idle-issue] |
 | Широкую таблицу можно прокрутить [от первого](docs/small/left.webp) [до последнего столбца](docs/small/right.webp) внутри сообщения. | [pr/markdown-tables][tables-branch] · [Код][tables-code] | ✅ [#79] |
@@ -104,7 +105,7 @@
 
 **3.2.** Автор принял 39 PR. [Отчёт о ребейзе #89][report84].
 
-✅ Есть · ➖ Нет · 💡 [Открыто 4 PR][pulls] на 16 декабря 2026 года
+✅ Есть · ➖ Нет · 💡 [Открыто 5 PR][pulls] на 16 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
@@ -133,6 +134,7 @@
 | Чтение и скачивание документов проекта | ➖ | ✅ | 💡 [#87] |
 | Ограничение ожидания закрытия сессии при отправке | ➖ | ✅ | 💡 [#88] |
 | Индикаторы расхода | Контекст и лимиты рядом | Автовыбор по доступным периодам, общее кольцо или отдельные кнопки | 💡 [#90] |
+| Сохранение фокуса после отправки | ➖ | ✅ | 💡 [#91] |
 | Компактная шапка на телефоне | ➖ | ✅ | 💡 [#86] |
 
 ❤️ Спасибо [JustTryingAI][author], автору RemoteLLM, за возможность с телефона работать с проектами на своём компьютере.
@@ -159,7 +161,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="4 open PRs"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="5 open PRs"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
 
@@ -228,6 +230,7 @@ The [combined fork build][rebased] uses [main after #84][base] and includes adap
 | Markdown images fit the message bubble. Select an image to open it full screen. | [pr/markdown-image-width][image-branch] · [Code][image-code] | ✅ [#52] · [#37][image-issue] |
 | [Open links in your own messages](docs/small/links.webp) in a new tab. Copying preserves the original text. | [pr/user-links][links-branch] · [Code][links-code] | ✅ [#78] |
 | [Automatic indicators][weekly-card] for Claude and Codex. Rings keep their size when switching chats and share the same continuous color scale. With one usage window, context and usage share a button. With two, context is on the left and usage on the right. [Settings][usage-settings] | [pr/adaptive-indicators][weekly-branch] · [Code][weekly-code] | 💡 [#90] · [#82][weekly-issue] |
+| The message field keeps focus after sending. [Keep typing immediately][focus-shot]. | [pr/keep-composer-focus][focus-branch] · [Code][focus-code] | 💡 [#91] |
 | [More room for chat titles][header-shot] on phones and wider margins around the controls on tablets and computers. | [pr/compact-chat-header][compact-branch] · [Code][compact-code] | 💡 [#86] |
 | Background tasks can keep running after an idle Codex chat closes. If the previous process still needs time to exit, [the draft stays in the composer](docs/idle-send/draft.webp) after a two-second wait. | [pr/idle-send-84][idle-branch] · [Code][idle-code] | 💡 [#88] · [#80][idle-issue] |
 | Scroll a wide table from the [first](docs/small/left.webp) to the [last column](docs/small/right.webp) inside the message. | [pr/markdown-tables][tables-branch] · [Code][tables-code] | ✅ [#79] |
@@ -247,7 +250,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 **3.2.** Upstream has accepted 39 PRs. [Rebase report #89][report84].
 
-✅ Available · ➖ Unavailable · 💡 [4 open PRs][pulls] as of December 16, 2026
+✅ Available · ➖ Unavailable · 💡 [5 open PRs][pulls] as of December 16, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
@@ -276,6 +279,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 | Read and download project documents | ➖ | ✅ | 💡 [#87] |
 | Bounded wait for a closing session when sending | ➖ | ✅ | 💡 [#88] |
 | Usage indicators | Context and limits side by side | Automatic layout based on available windows, paired ring or separate buttons | 💡 [#90] |
+| Keep focus after sending | ➖ | ✅ | 💡 [#91] |
 | Compact chat header on phones | ➖ | ✅ | 💡 [#86] |
 
 ❤️ Thanks to [JustTryingAI][author] for creating RemoteLLM so you can use your phone to work on projects on your own computer.
@@ -426,6 +430,10 @@ A picker for sounds and image sources, plus the Claude context ring.
 [header-shot]: https://raw.githubusercontent.com/MikalaiKryvusha/RemoteLLM/6414bdc3042380e78142f0b1baec0ebe4aafa506/usage/auto/header-after-390.webp
 [compact-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/compact-chat-header
 [compact-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/820c4d0d48b54d19b2858cd8458dfee19f4e9d96
+[focus-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/keep-composer-focus
+[focus-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/476e9139e2d5b940b054f1067ee765cd17f57759
+[focus-shot]: https://raw.githubusercontent.com/MikalaiKryvusha/RemoteLLM/4e1d6cda68ac1100e696fddf08c830c59f9c0051/composer-focus/focus-second.webp
+[#91]: https://github.com/JustTryingAI/RemoteLLM/pull/91
 [#86]: https://github.com/JustTryingAI/RemoteLLM/pull/86
 [idle-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/idle-send-84
 [idle-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/3e719a8c9fee6f6fa379549d248885b640885b64
