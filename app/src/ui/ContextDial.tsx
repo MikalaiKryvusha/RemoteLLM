@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import type { Chat, ContextSummary, EffortLevel } from '../types';
 import { useAgent } from '../store';
 import { useBackClose } from './common';
 import { EFFORT_TEXT } from './ModelContext';
-import { LimitRing, useDialMode, useWeekly, WeeklyBlock } from './WeeklyLimit';
+import { LimitRing, resolveMode, useDialMode, useLimits, LimitBlock } from './WeeklyLimit';
 
 const DISPLAY_MS = 10_000;
 const number = new Intl.NumberFormat('ru-RU');
@@ -35,20 +35,50 @@ type Props = { chat: Chat; offline: boolean; onClose: () => void };
 export function ContextDial(props: Props & { open: boolean; onOpen: () => void }) {
   const anchor = useRef<HTMLButtonElement>(null);
   const pct = props.chat.context?.percentage;
-  const codex = useAgent(props.chat).id === 'codex';
-  const saved = useDialMode();
-  const mode = codex ? saved : 'context';
-  const showWeek = mode === 'week' || mode === 'both';
-  const weekly = useWeekly(props.chat.id, codex && !props.offline && (showWeek || props.open), props.open);
+  const agent = useAgent(props.chat);
+  const saved = useDialMode(agent.id);
+  const limitsAnchor = useRef<HTMLButtonElement>(null);
+  const [detail, setDetail] = useState(false);
+  useLayoutEffect(() => { if (!props.open) setDetail(false); }, [props.open]);
+  const enabled = !props.offline && (agent.id === 'codex' || agent.id === 'claude') &&
+    (props.open || (saved !== 'none' && saved !== 'context'));
+  const limits = useLimits(props.chat.id, agent.id, enabled, props.open);
+  const mode = resolveMode(saved, limits.weekly, limits.fiveHour);
+  const compact = mode === 'both' || mode === 'compactShort';
+  const split = mode === 'split' || mode === 'all';
+  const showContext = mode === 'context' || compact || split;
+  const showLimits = split || mode === 'week' || mode === 'short' || mode === 'caps';
+  const limitsOnly = detail && showLimits && props.open;
+  const combined = !split && !limitsOnly && mode !== 'none';
   const contextLabel = pct == null ? 'Контекст: пока нет данных' : `Контекст: занято ${pct}%`;
-  const weekLabel = weekly.value ? `Недельный расход Codex: ${weekly.value.usedPercent}%` : 'Недельный лимит недоступен';
+  const week = limits.weekly?.usedPercent;
+  const short = limits.fiveHour?.usedPercent;
+  const weekLabel = week == null ? 'Неделя: нет данных' : 'Неделя: ' + week + '%';
+  const shortLabel = short == null ? 'Пять часов: нет данных' : 'Пять часов: ' + short + '%';
+  const dual = mode === 'caps' || mode === 'all';
+  const showShort = dual || mode === 'short';
+  const shortOutside = mode === 'compactShort';
+  const showWeek = dual || mode === 'week' || mode === 'split';
+  function open(onlyLimits: boolean) {
+    setDetail(onlyLimits);
+    props.onOpen();
+  }
   return (
     <>
-      <button ref={anchor} type="button" class="context-dial" hidden={mode === 'none'} aria-haspopup="dialog" aria-expanded={props.open}
-        aria-label={mode === 'week' ? weekLabel : mode === 'both' ? contextLabel + '. ' + weekLabel : contextLabel} onClick={props.onOpen}>
-        {showWeek ? <LimitRing used={weekly.value?.usedPercent} dual={mode === 'both'} inner={pct} /> : <Ring summary={props.chat.context} />}
+      <button ref={anchor} type="button" class="context-dial" hidden={!showContext} aria-haspopup="dialog"
+        aria-expanded={props.open && !limitsOnly}
+        aria-label={compact ? contextLabel + '. ' + (shortOutside ? shortLabel : weekLabel) : contextLabel} onClick={() => open(false)}>
+        {compact ? <LimitRing used={shortOutside ? short : week} dual inner={pct} /> : <Ring summary={props.chat.context} />}
       </button>
-      {props.open && <ContextCard {...props} anchor={anchor} weekly={codex ? weekly : undefined} />}
+      {showLimits && <button ref={limitsAnchor} type="button" class="context-dial limits-dial" aria-haspopup="dialog"
+        aria-expanded={limitsOnly} aria-label={dual ? shortLabel + '. ' + weekLabel : showShort ? shortLabel : weekLabel}
+        onClick={() => open(true)}>
+        <LimitRing used={showWeek ? week : short} dual={dual} inner={short} outerWeek={dual} />
+      </button>}
+      {props.open && <ContextCard {...props} anchor={limitsOnly ? limitsAnchor : anchor}
+        limitsOnly={limitsOnly} limits={limits}
+        showShort={(limitsOnly || combined) && !!limits.fiveHour}
+        showWeek={(limitsOnly || combined) && !!limits.weekly} />}
     </>
   );
 }
@@ -77,8 +107,8 @@ function Metrics({ summary }: { summary: ContextSummary }) {
   );
 }
 
-function ContextCard({ anchor, chat, offline, onClose, weekly }: Props & {
-  anchor: RefObject<HTMLButtonElement | null>; weekly?: ReturnType<typeof useWeekly>
+function ContextCard({ anchor, chat, offline, onClose, limitsOnly, limits, showShort, showWeek }: Props & {
+  anchor: RefObject<HTMLButtonElement | null>; limitsOnly: boolean; limits: ReturnType<typeof useLimits>; showShort: boolean; showWeek: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const dismiss = useRef(onClose);
@@ -150,14 +180,14 @@ function ContextCard({ anchor, chat, offline, onClose, weekly }: Props & {
   }, []);
 
   return (
-    <dialog ref={ref} class="context-card" aria-label="Контекст чата"
+    <dialog ref={ref} class="context-card" aria-label={limitsOnly ? "Лимиты аккаунта" : "Контекст чата"}
       onCancel={e => { e.preventDefault(); returnFocus.current = true; close(); }}
       onClick={e => {
         if (e.target !== e.currentTarget) return renew.current();
         returnFocus.current = e.detail === 0;
         close();
       }}>
-      <div class="context-card__body">
+      {!limitsOnly && <div class="context-card__body">
         <div class="context-card__head">
           <Ring summary={summary} />
           <div class="context-card__detail">
@@ -177,8 +207,11 @@ function ContextCard({ anchor, chat, offline, onClose, weekly }: Props & {
             </>
           ) : <p class="sheet__note">{agent.name} пока не сообщил размер и заполненность окна.</p>}
         </div>
-      </div>
-      {weekly && <WeeklyBlock {...weekly} offline={offline} />}
+      </div>}
+      {!showWeek && !showShort && !offline && limits.weekly === null &&
+        <div class="weekly-state ctx__row"><span>Лимиты недоступны</span><button type="button" onClick={limits.retry}>Повторить</button></div>}
+      {showShort && <LimitBlock name={agent.name} value={limits.fiveHour} short retry={limits.retry} offline={offline} />}
+      {showWeek && <LimitBlock name={agent.name} value={limits.weekly} retry={limits.retry} offline={offline} />}
     </dialog>
   );
 }

@@ -33,6 +33,8 @@ import {
 } from '../../engine.js';
 import { HttpError } from '../../errors.js';
 import { AsyncQueue } from '../../queue.js';
+import { usageWindows } from './usage.js';
+import { UsageReader } from '../usage.js';
 import { askQuestions, assistantEntries, historyEntries, permissionDetail, toolResultEntries } from './convert.js';
 
 const PROBE_TIMEOUT_MS = 60_000;
@@ -367,6 +369,27 @@ export class ClaudeEngine implements Engine {
   readonly agentName = 'Claude';
   readonly permissionModes = PERMISSION_MODES;
   private readonly open = new Set<ClaudeSession>();
+  private readonly usage = new UsageReader();
+
+  accountLimits() {
+    return this.usage.read(async () => {
+      // Экспериментальный метод SDK. Без него индикаторы расхода недоступны.
+      // Не открываем проекты, инструменты или историю чатов ради проверки лимита.
+      const input = new AsyncQueue<SDKUserMessage>();
+      const q = query({ prompt: input, options: {
+        cwd: process.cwd(), env: childEnv(), tools: [], settingSources: [],
+        permissionMode: 'dontAsk', strictMcpConfig: true, mcpServers: {}, persistSession: false,
+      } });
+      try {
+        const usage = q.usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET;
+        if (typeof usage !== 'function') throw new Error('SDK не поддерживает чтение лимитов');
+        return usageWindows(await withTimeout(usage.call(q, { skipBehaviors: true }), 6000, 'Лимиты'));
+      } finally {
+        input.close();
+        q.close();
+      }
+    });
+  }
 
   constructor(private readonly ctx: EngineContext) {}
 

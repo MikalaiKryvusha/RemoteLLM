@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { WeeklyReader } from './weekly.js';
+import { readCodexUsage } from './weekly.js';
+import { UsageReader } from '../usage.js';
 import type { EffortLevel, Engine, EngineContext, EngineSession, ModelView, OutgoingImage, PermissionMode, SessionOptions } from '../../engine.js';
 import { errorText } from '../../errors.js';
 import { Items, modelView, modes, policy, type Item, type Model } from './convert.js';
@@ -324,10 +325,10 @@ class CodexSession implements EngineSession {
 }
 
 export class CodexEngine implements Engine {
-  private readonly weekly = new WeeklyReader();
+  private readonly usage = new UsageReader();
 
-  weeklyLimit() {
-    return this.weekly.read(this.run, this.ctx.anyProjectDir() ?? process.cwd());
+  accountLimits() {
+    return this.usage.read(() => readCodexUsage(this.run, this.ctx.anyProjectDir() ?? process.cwd()));
   }
 
   readonly id = 'codex';

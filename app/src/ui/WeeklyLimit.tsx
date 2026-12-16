@@ -2,40 +2,70 @@ import { useEffect, useState } from 'preact/hooks';
 import { api } from '../api';
 import { useApp } from '../store';
 
-const options = {
-  none: 'Скрыть индикатор', context: 'Только контекст', week: 'Только недельный лимит', both: 'Два кольца',
+const labels = {
+  auto: 'Авто', none: 'Скрыть', context: 'Только контекст', short: 'Только пять часов', week: 'Только неделя',
+  both: 'Контекст и неделя в одном кольце', caps: 'Оба лимита', split: 'Контекст и неделя рядом',
+  all: 'Контекст и оба лимита', compactShort: 'Контекст и пять часов',
 };
-type Mode = keyof typeof options;
-const key = 'remotellm.codexDial';
-function readMode(): Mode {
-  const saved = localStorage.getItem(key);
-  return saved && Object.hasOwn(options, saved) ? saved as Mode : 'context';
+export type Mode = keyof typeof labels;
+type Limit = Awaited<ReturnType<typeof api.accountLimits>>['weekly'];
+type Usage = { weekly: Limit; fiveHour: Limit };
+
+export function availableModes(weekly?: Limit, fiveHour?: Limit): Mode[] {
+  const modes: Mode[] = ['auto', 'none', 'context'];
+  if (fiveHour) modes.push('short');
+  if (weekly) modes.push('week');
+  if (weekly && fiveHour) modes.push('caps', 'all');
+  if (weekly) modes.push('both', 'split');
+  if (fiveHour && !weekly) modes.push('compactShort');
+  return modes;
 }
 
-export function useDialMode() {
-  const [mode, setMode] = useState(readMode);
+export function resolveMode(saved: Mode, weekly?: Limit, fiveHour?: Limit): Mode {
+  if (saved !== 'auto' && availableModes(weekly, fiveHour).includes(saved)) return saved;
+  if (fiveHour && weekly) return 'all';
+  return weekly ? 'both' : fiveHour ? 'compactShort' : 'context';
+}
+
+const keyFor = (engine: string) => 'remotellm.' + engine + 'Dial';
+
+export function useDialMode(engine: string): Mode {
+  const key = keyFor(engine);
+  const read = () => {
+    const saved = localStorage.getItem(key) as Mode;
+    return Object.hasOwn(labels, saved) ? saved : 'auto';
+  };
+  const [mode, setMode] = useState<Mode>(read);
   useEffect(() => {
-    const sync = () => setMode(readMode());
+    const sync = () => setMode(read());
+    sync();
     window.addEventListener(key, sync);
     window.addEventListener('storage', sync);
     return () => {
       window.removeEventListener(key, sync);
       window.removeEventListener('storage', sync);
     };
-  }, []);
+  }, [key]);
   return mode;
 }
 
-type Weekly = Awaited<ReturnType<typeof api.weeklyLimit>>['weekly'];
-export function useWeekly(id: string, enabled: boolean, open: boolean) {
-  const [value, setValue] = useState<Weekly>();
+function current(limit: Limit, now: number) {
+  return limit && limit.resetsAt * 1000 > now ? limit : null;
+}
+
+export function useLimits(id: string, engine: string, enabled: boolean, open: boolean) {
+  const [value, setValue] = useState<Usage>();
   const [attempt, setAttempt] = useState(0);
-  // Открытие карточки или долгий запрос не продлевают старое окно.
+  // При задержке ответа сбрасываем только истёкшее окно.
   useEffect(() => {
     if (!value) return;
-    const expires = value.resetsAt * 1000;
+    const expires = Math.min(value.weekly?.resetsAt ?? Infinity, value.fiveHour?.resetsAt ?? Infinity) * 1000;
+    if (!Number.isFinite(expires)) return;
     const expire = () => {
-      if (Date.now() >= expires) setValue(current => current === value ? undefined : current);
+      const now = Date.now();
+      if (now >= expires) setValue(old => old === value ? {
+        weekly: current(value.weekly, now), fiveHour: current(value.fiveHour, now),
+      } : old);
     };
     const timer = window.setTimeout(expire, Math.max(0, expires - Date.now()));
     document.addEventListener('visibilitychange', expire);
@@ -44,8 +74,10 @@ export function useWeekly(id: string, enabled: boolean, open: boolean) {
       document.removeEventListener('visibilitychange', expire);
     };
   }, [value]);
+
+  const [loading, setLoading] = useState(false);
   useEffect(() => {
-    if (!enabled) { setValue(undefined); return; }
+    if (!enabled) { setValue(undefined); setLoading(false); return; }
     let stopped = false;
     let pending = false;
     let timer: number;
@@ -54,15 +86,26 @@ export function useWeekly(id: string, enabled: boolean, open: boolean) {
       if (pending || stopped || document.hidden) return;
       window.clearTimeout(timer);
       pending = true;
+      setLoading(true);
       active = new AbortController();
       const deadline = window.setTimeout(() => active?.abort(), 8000);
-      const limit = await api.weeklyLimit(id, active.signal).then(r => r.weekly).catch(() => null);
-      window.clearTimeout(deadline);
-      pending = false;
+      let result: Usage;
+      try {
+        result = await api.accountLimits(id, active.signal);
+      } catch {
+        result = { weekly: null, fiveHour: null };
+      } finally {
+        window.clearTimeout(deadline);
+        pending = false;
+      }
       if (stopped) return;
-      const left = limit ? limit.resetsAt * 1000 - Date.now() : 0;
-      setValue(left > 0 ? limit : null);
-      timer = window.setTimeout(refresh, left > 0 ? Math.min(left, 60000) : 60000);
+      const now = Date.now();
+      const weekly = current(result?.weekly, now);
+      const fiveHour = current(result?.fiveHour, now);
+      setValue({ weekly, fiveHour });
+      setLoading(false);
+      const reset = Math.min(weekly?.resetsAt ?? Infinity, fiveHour?.resetsAt ?? Infinity) * 1000;
+      timer = window.setTimeout(refresh, Math.min(60000, reset - now));
     }
     void refresh();
     document.addEventListener('visibilitychange', refresh);
@@ -72,8 +115,9 @@ export function useWeekly(id: string, enabled: boolean, open: boolean) {
       window.clearTimeout(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
-  }, [enabled, id, open, attempt]);
-  return { value: enabled ? value : undefined, retry: () => { setValue(undefined); setAttempt(n => n + 1); } };
+  }, [enabled, id, engine, open, attempt]);
+  const display = (limit: Limit | undefined) => enabled && value ? limit ?? (loading ? undefined : null) : undefined;
+  return { weekly: display(value?.weekly), fiveHour: display(value?.fiveHour), retry: () => setAttempt(n => n + 1) };
 }
 
 function arc(radius: number, pct: number | undefined, color: string) {
@@ -84,36 +128,69 @@ function arc(radius: number, pct: number | undefined, color: string) {
   </>;
 }
 
-export function LimitRing({ used, inner, dual }: { used?: number; inner?: number; dual?: boolean }) {
-  const color = used == null ? 'border' : used >= 90 ? 'ring-red' : used >= 70 ? 'ring-orange' : 'accent';
+export function LimitRing({ used, inner, dual, outerWeek }: { outerWeek?: boolean; used?: number; inner?: number; dual?: boolean }) {
+  const color = used == null ? 'border' : used >= 90 ? 'ring-red' : outerWeek || used >= 70 ? 'ring-orange' : 'accent';
   const value = dual ? inner : used;
-  return <span aria-hidden="true" class={dual ? 'context-ring context-ring--double' : 'context-ring'}>
+  return <span aria-hidden="true" class={'context-ring' + (dual ? ' context-ring--double' : '') + (value === 100 ? ' context-ring--full' : '')}>
     <svg viewBox="0 0 44 44" fill="none" stroke-width={dual ? 2.8 : 3.2}>
       {arc(dual ? 20 : 19.25, used, `var(--${color})`)}
-      {dual && arc(15, inner, 'var(--accent)')}
+      {dual && arc(15, inner, (inner ?? 0) >= 90 ? 'var(--ring-red)' : 'var(--accent)')}
     </svg>
     {value == null ? '—' : value + '%'}
   </span>;
 }
 
-export function DialSettings() {
-  const mode = useDialMode();
-  const available = useApp(s => s.agent.id === 'codex' || Object.values(s.chats).some(c => c.agent?.id === 'codex'));
-  if (!available) return null;
+function Preview({ mode }: { mode: Mode }) {
+  switch (mode) {
+    case 'none': return null;
+    case 'context': return <LimitRing used={43} />;
+    case 'short': return <LimitRing used={28} />;
+    case 'week': return <LimitRing used={76} />;
+    case 'compactShort': return <LimitRing used={28} inner={43} dual />;
+    case 'both': return <LimitRing used={76} inner={43} dual />;
+    case 'caps': return <LimitRing used={76} inner={28} dual outerWeek />;
+    case 'split': return <><LimitRing used={43} /><LimitRing used={76} /></>;
+    case 'all': return <><LimitRing used={43} /><LimitRing used={76} inner={28} dual outerWeek /></>;
+  }
+}
+
+function Settings({ engine, mixed }: { engine: string; mixed: boolean }) {
+  const mode = useDialMode(engine);
+  const key = keyFor(engine);
+  const claude = engine === 'claude';
+  const chatId = useApp(s => Object.values(s.chats).find(c => (c.agent?.id ?? s.agent.id) === engine)?.id ?? '');
+  const online = useApp(s => s.conn === 'online');
+  const { weekly, fiveHour, retry } = useLimits(chatId, engine, online, true);
+  const choices = availableModes(weekly, fiveHour);
+  const actual = choices.includes(mode) ? mode : 'auto';
+  const automatic = resolveMode('auto', weekly, fiveHour);
   return <fieldset class="dial-settings">
-    <legend>Индикатор в шапке чата</legend>
-    {(Object.keys(options) as Mode[]).map(option =>
+    <legend>Индикатор в шапке чата{mixed ? ' · ' + (claude ? 'Claude' : 'Codex') : ''}</legend>
+    {choices.map(option =>
       <label key={option} class="dial-option">
-        {option === 'none' ? <span class="dial-off" aria-hidden="true">—</span> :
-          <LimitRing used={option === 'context' ? 43 : 69} dual={option === 'both'} inner={43} />}
-        <span>{options[option]}</span>
-        <input type="radio" name="codex-dial" value={option} checked={mode === option} onChange={() => {
+        <span class="dial-option__label">{labels[option]}</span>
+        <Preview mode={option === 'auto' ? automatic : option} />
+        <input type="radio" name={key} value={option} checked={actual === option} onChange={() => {
           localStorage.setItem(key, option);
           window.dispatchEvent(new Event(key));
         }} />
       </label>)}
-    <p class="hint">В двойном индикаторе число и внутреннее кольцо показывают контекст чата, внешнее — недельный расход Codex.</p>
+    <p class="hint">{weekly && fiveHour
+      ? 'В режиме «Авто» слева контекст, справа расход за пять часов внутри и за неделю снаружи.'
+      : weekly || fiveHour
+        ? 'В режиме «Авто» внутри контекст, снаружи расход ' + (weekly ? 'за неделю.' : 'за пять часов.')
+        : !online ? 'Нет связи' : weekly === undefined ? 'Проверяем доступные лимиты…' : 'Доступен только контекст.'}</p>
+    {online && weekly === null && fiveHour === null && <button type="button" class="dial-retry" onClick={retry}>Повторить</button>}
   </fieldset>;
+}
+
+export function DialSettings() {
+  const codex = useApp(s => s.agent.id === 'codex' || Object.values(s.chats).some(c => c.agent?.id === 'codex'));
+  const claude = useApp(s => s.agent.id === 'claude' || Object.values(s.chats).some(c => c.agent?.id === 'claude'));
+  return <>
+    {codex && <Settings engine="codex" mixed={claude} />}
+    {claude && <Settings engine="claude" mixed={codex} />}
+  </>;
 }
 
 function remaining(until: number) {
@@ -121,17 +198,20 @@ function remaining(until: number) {
   return [mins >= 1440 && Math.floor(mins / 1440) + ' д', mins >= 60 && Math.floor(mins / 60) % 24 + ' ч', mins % 60 + ' мин'].filter(Boolean).join(' ');
 }
 
-export function WeeklyBlock({ value, retry, offline }: ReturnType<typeof useWeekly> & { offline: boolean }) {
+export function LimitBlock({ value, retry, offline, name, short = false }: {
+  value: Limit | undefined; retry: () => void; offline: boolean; name: string; short?: boolean;
+}) {
+  const title = short ? 'Лимит на 5 часов' : 'Недельный лимит';
   const used = value?.usedPercent;
   return <div class="context-card__body weekly-block">
     <div class="context-card__head">
-      <LimitRing used={used} />
+      <LimitRing used={used} outerWeek={!short && name === 'Claude'} />
       <div class="context-card__detail">
-        <h2 class="sheet__title">Недельный лимит</h2>
-        <span class="hint">Codex · Весь аккаунт</span>
+        <h2 class="sheet__title">{title}</h2>
+        <span class="hint">{name} · Весь аккаунт</span>
       </div>
     </div>
-    {value ? <ul class="ctx__list" aria-label="Недельный лимит Codex">
+    {value ? <ul class="ctx__list" aria-label={title + " " + name}>
       {[
         ['Использовано', value.usedPercent + '%'],
         ['Осталось', (100 - value.usedPercent) + '%'],

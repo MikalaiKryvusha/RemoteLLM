@@ -281,7 +281,17 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
       pattern: /^\/api\/chats\/([\w-]+)\/weekly-limit$/,
       handler: async ({ params }) => {
         const engine = runtime.engine(runtime.agentOf(runtime.chat(params[0])).id);
-        return { weekly: await engine.weeklyLimit?.() ?? null };
+        // Совместимость с клиентами, которые знают только неделю Codex.
+        return { weekly: engine.id === 'codex' ? (await engine.accountLimits?.())?.weekly ?? null : null };
+      },
+    },
+    {
+      method: 'GET',
+      pattern: /^\/api\/(?:chats\/([\w-]+)\/)?account-limits$/,
+      handler: async ({ params }) => {
+        const chat = params[0] ? runtime.chat(params[0]) : undefined;
+        const engine = runtime.engine(runtime.agentOf(chat).id);
+        return await engine.accountLimits?.() ?? { fiveHour: null, weekly: null };
       },
     },
     {
