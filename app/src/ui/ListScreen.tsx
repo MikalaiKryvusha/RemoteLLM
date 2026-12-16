@@ -264,7 +264,7 @@ export function ListScreen({ activeId, compact, toggleProjects, revealList }: Na
   const now = useMinuteTick();
   const [indicatorsEnabled, setIndicatorsEnabled] = useState(() => localStorage.getItem(INDICATORS_KEY) !== 'off');
   const [more, setMore] = useState<'menu' | 'settings' | null>(null);
-  const Menu = more === 'settings' ? ToolSettings : MoreSheet;
+  const Menu = more === 'settings' ? SettingsSheet : MoreSheet;
   const [filter, setFilter] = useSessionState<Filter>(FILTER_KEY, 'all');
   const [savedProject, setProject] = useSessionState<string | null>(PROJECT_KEY, null);
   const listRef = useRef<HTMLDivElement>(null);
