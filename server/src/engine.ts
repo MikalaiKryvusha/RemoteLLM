@@ -1,5 +1,5 @@
 /**
- * Контракт движка — программы, которая ведёт чат на ноутбуке (Claude Code, Codex, …).
+ * Контракт движка — программы, которая ведёт чат на компьютере (Claude Code, Codex, …).
  *
  * RemoteLLM — обёртка: чаты, история, телефон, разрешения, очередь, «Стоп», простой,
  * картинки — всё это общее (runtime.ts). Движок отвечает только за разговор с агентом:
@@ -38,6 +38,7 @@ export type ModelView = {
   resolvedModel?: string;
   /** Какие уровни усилия поддерживает; [] — выбора усилия нет. */
   effortLevels: EffortLevel[];
+  supportsFast?: boolean;
 };
 
 export type OutgoingImage = { type: ImageType; data: Buffer };
@@ -57,6 +58,16 @@ export type ContextDetail = {
   isAutoCompactEnabled?: boolean;
 };
 
+/** Вопрос агента с вариантами ответа (у Claude — инструмент AskUserQuestion). */
+export type AskQuestion = {
+  question: string;
+  /** Короткая метка вопроса, до 12 символов: «Библиотека». */
+  header: string;
+  options: { label: string; description: string }[];
+  /** Можно выбрать несколько вариантов. */
+  multiSelect: boolean;
+};
+
 /** Запрос разрешения, как его увидит человек. */
 export type PermissionAsk = {
   toolName: string;
@@ -69,6 +80,13 @@ export type PermissionAsk = {
    * Если человек выберет «всегда», в PermissionReply придёт always: true.
    */
   always?: { rule: string; scope: string };
+  /** Вызов инструмента, о котором запрос: тот же toolUseId, что в записи tool_use. */
+  toolUseId?: string;
+  /**
+   * Агент не просит разрешения, а спрашивает. Тогда «разрешить» значит ответить:
+   * ответы придут в PermissionReply.answers, «запретить» — не отвечать.
+   */
+  questions?: AskQuestion[];
 };
 
 export type PermissionReply = {
@@ -77,6 +95,8 @@ export type PermissionReply = {
   message?: string;
   /** Человек нажал «Стоп»: отказ, и ход останавливается целиком (следом придёт interrupt()). */
   interrupt?: boolean;
+  /** Ответы на questions: текст вопроса → выбранные варианты через «, » или свой ответ. */
+  answers?: Record<string, string>;
 };
 
 /** Итог хода. */
@@ -139,6 +159,7 @@ export type SessionOptions = {
   permissionMode: PermissionMode;
   model?: string;
   effort?: EffortLevel;
+  fast?: boolean;
   /** Сколько уже потрачено в этом чате (USD) — если движку нужно считать итог. */
   costUsd?: number;
   events: SessionEvents;
@@ -149,8 +170,10 @@ export type SessionOptions = {
  * после простоя (idleCloseMinutes) — следующее сообщение откроет её снова с resume: true.
  */
 export interface EngineSession {
+  /** Рабочий каталог, подтверждённый движком для текущей сессии. */
+  readonly cwd?: string;
   /** Синхронно обновить параметры между завершением хода и отправкой следующего. */
-  configureNextTurn?(settings: Pick<SessionOptions, 'permissionMode' | 'fullAuto' | 'fullAccess' | 'model' | 'effort'>): void;
+  configureNextTurn?(settings: Pick<SessionOptions, 'permissionMode' | 'fullAuto' | 'fullAccess' | 'model' | 'effort' | 'fast'>): void;
   /** Ключ меняется при смене хода. true означает, что движок принял уточнение именно для target. */
   readonly steerTarget?: string;
   steer?(target: string, text: string, images: OutgoingImage[]): Promise<boolean>;
@@ -160,7 +183,7 @@ export interface EngineSession {
   interrupt(): Promise<void>;
   setPermissionMode(mode: PermissionMode): Promise<void>;
   /** undefined — модель по умолчанию. */
-  setModel(model: string | undefined): Promise<void>;
+  setModel(model: string | undefined, fast?: boolean): Promise<void>;
   /** undefined — усилие по умолчанию. */
   setEffort(effort: EffortLevel | undefined): Promise<void>;
   /** Подробная заполненность контекста (необязательно). */
@@ -174,15 +197,15 @@ export interface EngineSession {
   readonly done: Promise<void>;
 }
 
-/** Сессия движка на ноутбуке — для «Продолжить сессию с ноутбука». */
+/** Сессия движка на компьютере — для «Продолжить сессию с компьютера». */
 export type SessionSummary = { sessionId: string; title: string; lastModified: number };
 
 export interface Engine {
+  readonly canSteer?: boolean;
   projectHooks?(cwd: string, change?: { key: string; hash: string; enabled: boolean }): Promise<{
     key: string; hash: string; title: string; event: string; command: string; matcher?: string;
     enabled: boolean; trusted: boolean; source?: string; manifest?: Record<string, unknown>;
   }[]>;
-  readonly canSteer?: boolean;
   /** Как движок записан в config.json и в чате: 'claude', 'codex'. */
   readonly id: string;
   /** Имя продукта для людей: 'Claude Code'. */
@@ -192,6 +215,11 @@ export interface Engine {
   /** Автономная работа в песочнице проекта без выдачи дополнительных прав. */
   readonly canFullAuto?: boolean;
   readonly canFullAccess?: boolean;
+  /**
+   * Режим, модель и усилие применяются только между ходами (Codex передаёт их в turn/start).
+   * Тогда смена во время хода откладывается до его конца. Claude меняет их сразу — флага нет.
+   */
+  readonly settingsBetweenTurns?: boolean;
   /** Какие режимы разрешений движок поддерживает. */
   readonly permissionModes: readonly PermissionMode[];
   readonly canDenyWithMessage?: boolean;
@@ -204,12 +232,12 @@ export interface Engine {
   /** Модели, доступные этому входу. Обёртка кеширует список на час. */
   models(): Promise<ModelView[]>;
 
-  /** Сессии движка в папке проекта — в том числе начатые на ноутбуке (необязательно). */
+  /** Сессии движка в папке проекта — в том числе начатые на компьютере (необязательно). */
   listSessions?(cwd: string): Promise<SessionSummary[]>;
   /** История сессии для импорта: заголовок и записи ленты; null — нет такой сессии. */
   loadSession?(cwd: string, sessionId: string, limit: number): Promise<{ title: string; entries: Entry[] } | null>;
   /**
-   * Папки, где этим движком уже работали на ноутбуке, — для автопоиска проектов
+   * Папки, где этим движком уже работали на компьютере, — для автопоиска проектов
    * (autoProjectRoots). at — когда последний раз, мс. Необязательно.
    */
   recentDirs?(): { path: string; at: number }[];
@@ -221,5 +249,5 @@ export type EngineContext = {
   anyProjectDir: () => string | undefined;
   /** Сохранить картинку из ответа агента в медиатеку; вернёт id для записи в ленте. */
   saveImage: (data: Buffer) => string | undefined;
-  saveImageFile?: (cwd: string, file: string) => string | undefined;
+  saveImageFile?: (cwd: string, file: string, source: 'view' | 'generated') => string | undefined;
 };

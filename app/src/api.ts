@@ -12,6 +12,7 @@ import type {
   ServerEvent,
   SessionInfo,
   StoredEntry,
+  ToolSettings,
 } from './types';
 
 const TOKEN_KEY = 'remotellm.token';
@@ -40,7 +41,7 @@ async function request<T>(method: string, path: string, body?: unknown, tok = to
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, 'Нет связи с ноутбуком');
+    throw new ApiError(0, 'Нет связи с компьютером');
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? res.statusText);
@@ -48,17 +49,20 @@ async function request<T>(method: string, path: string, body?: unknown, tok = to
 }
 
 export type ProjectHook = {
+  cwd?: string;
   key: string; hash: string; title: string; event: string; command: string; matcher?: string;
   enabled: boolean; trusted: boolean; source?: string; manifest?: Record<string, unknown>; description?: string;
 };
 
 export const api = {
-  toolSettings: () => request<{ codexImagePreviews: boolean }>('GET', '/api/settings/tools'),
-  setToolPreviews: (codexImagePreviews: boolean) =>
-    request<{ codexImagePreviews: boolean }>('PATCH', '/api/settings/tools', { codexImagePreviews }),
+  file: (project: string, file: string) => request<ProjectFile>('POST', '/api/files', { project, file }),
+  download: (project: string, file: string) => request<{ ticket: string }>('POST', '/api/files', { project, file, download: true }),
   hooks: (id: string) => request<ProjectHook[]>('GET', `/api/chats/${id}/hooks`),
   setHook: (id: string, hook: ProjectHook, enabled: boolean) =>
     request<ProjectHook[]>('POST', `/api/chats/${id}/hooks`, { key: hook.key, hash: hook.hash, enabled, confirmed: enabled }),
+  toolSettings: () => request<ToolSettings>('GET', '/api/settings/tools'),
+  setToolPreviews: (settings: Partial<ToolSettings>) =>
+    request<ToolSettings>('PATCH', '/api/settings/tools', settings),
   /** Проверить токен, не сохраняя его. */
   check: (tok: string) => request<Project[]>('GET', '/api/projects', undefined, tok),
   projects: () => request<Project[]>('GET', '/api/projects'),
@@ -77,6 +81,7 @@ export const api = {
       model: string;
       /** '' — усилие по умолчанию. */
       effort: EffortLevel | '';
+      fast: boolean;
       archived: boolean;
       unread: false;
     }>,
@@ -94,8 +99,8 @@ export const api = {
     return request<Chat>('POST', `/api/chats/${id}/${scope}`, { projectId, engineId, scope, confirmed: true });
   },
   interrupt: (id: string) => request<{ interrupted: boolean }>('POST', `/api/chats/${id}/interrupt`),
-  answer: (id: string, requestId: string, decision: 'allow' | 'deny', always = false, message?: string) =>
-    request<{ ok: true }>('POST', `/api/chats/${id}/permissions/${requestId}`, { decision, always, message }),
+  answer: (id: string, requestId: string, decision: 'allow' | 'deny', always = false, message?: string, answers?: Record<string, string>) =>
+    request<{ ok: true }>('POST', `/api/chats/${id}/permissions/${requestId}`, { decision, always, message, answers }),
   sessions: (projectId: string) => request<SessionInfo[]>('GET', `/api/projects/${projectId}/sessions`),
   importSession: (projectId: string, sessionId: string) =>
     request<Chat>('POST', `/api/projects/${projectId}/import`, { sessionId }),
@@ -103,7 +108,12 @@ export const api = {
 
 /** Адрес картинки из хранилища чатов (то, что прислал ты или прочитал Claude). */
 export const mediaUrl = (id: string) => `/api/media/${encodeURIComponent(id)}`;
-/** Адрес картинки с диска ноутбука: путь абсолютный или от папки проекта. */
+
+export type ProjectFile = {
+  name: string; project: string; file: string; size: number;
+  kind: 'markdown' | 'text' | 'download' | 'image' | 'large'; data?: string;
+};
+/** Адрес картинки с диска компьютера: путь абсолютный или от папки проекта. */
 export const fileImageUrl = (chatId: string, path: string) => `/api/chats/${chatId}/image?path=${encodeURIComponent(path)}`;
 
 const blobs = new Map<string, Promise<string>>();

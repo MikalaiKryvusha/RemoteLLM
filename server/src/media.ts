@@ -63,13 +63,20 @@ export class Media {
 }
 
 function inside(file: string, root: string): boolean {
-  const f = file.toLowerCase();
-  const r = root.toLowerCase().replace(/[\\/]+$/, '');
-  return f === r || f.startsWith(r + path.sep);
+  const rel = path.relative(root, file);
+  return rel !== '..' && !rel.startsWith('..' + path.sep) && !path.isAbsolute(rel);
+}
+
+/** Только для завершённого imageView в режиме «Все». Не вызывать из HTTP по пути клиента. */
+export function readViewedImage(requested: string, cwd: string): ImageFile {
+  const absolute = path.resolve(cwd, requested);
+  if (/^[\\/]{2}/.test(requested) || (process.platform === 'win32' && !/^[a-z]:[\\/][^:]*$/i.test(absolute)))
+    throw new HttpError(403, 'Нужен локальный путь');
+  return readImageFile(absolute, cwd, [path.parse(absolute).root]);
 }
 
 /**
- * Картинка с диска ноутбука — только из папок проектов и папок с картинками из настроек
+ * Картинка с диска компьютера — только из папок проектов и папок с картинками из настроек
  * (например, куда Codex сохраняет сгенерированное). Только картинки, не больше 30 МБ.
  */
 export function readImageFile(requested: string, baseDir: string, roots: string[]): ImageFile {

@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ConnState } from '../api';
 import { go, type Route } from '../router';
@@ -7,9 +7,12 @@ import type { Agent, ChatStatus, PermissionMode } from '../types';
 // --- Иконки (inline SVG, без внешних ресурсов) ---------------------------------
 
 const PATHS: Record<string, string> = {
-  hook: 'M17.5 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M15 7.5V16a5 5 0 0 1-10 0v-4l3.5 3.5',
+  panel: 'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M9 3v18',
+  copy: 'M9 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2zM15 5V4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h1',
+  list: 'M8 6h13M8 12h13M8 18h13M3 6h.5M3 12h.5M3 18h.5',
   bell: 'M6 10a6 6 0 0 1 12 0c0 5 2 5 2 7H4c0-2 2-2 2-7M10 20q2 3 4 0M12 2v2',
   speaker: 'M4 9h4l5-4v14l-5-4H4zM16 9q3 3 0 6M19 6q6 6 0 12',
+  hook: 'M17.5 5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M15 7.5V16a5 5 0 0 1-10 0v-4l3.5 3.5',
   back: 'M15 18l-6-6 6-6',
   plus: 'M12 5v14M5 12h14',
   send: 'M5 12h13M13 6l6 6-6 6',
@@ -76,7 +79,7 @@ export function toolIcon(name: string): string {
   if (name === 'Edit' || name === 'Write' || name === 'NotebookEdit' || name === 'MultiEdit') return 'edit';
   if (name === 'Grep' || name === 'Glob' || name === 'ToolSearch') return 'search';
   if (name === 'WebFetch' || name === 'WebSearch') return 'globe';
-  if (name === 'Task' || name === 'Agent' || name === 'Skill') return 'agent';
+  if (name === 'Task' || name === 'Agent' || name === 'Skill' || name === 'AskUserQuestion') return 'agent';
   return 'tool';
 }
 
@@ -156,7 +159,7 @@ export function StatusBadge({ status }: { status: ChatStatus }) {
 }
 
 const CONN_TEXT: Record<ConnState, string> = {
-  online: 'Ноутбук на связи',
+  online: 'Компьютер на связи',
   connecting: 'Переподключение…',
   offline: 'Нет связи',
   unauthorized: 'Нужно подключиться заново',
@@ -177,7 +180,7 @@ export function OfflineBanner({ conn, onRetry }: { conn: ConnState; onRetry?: ()
   return (
     <div class="banner" role="status" aria-live="polite">
       <div>
-        <div class="banner__title">{reconnecting ? 'Переподключение…' : 'Нет связи с ноутбуком'}</div>
+        <div class="banner__title">{reconnecting ? 'Переподключение…' : 'Нет связи с компьютером'}</div>
         <div class="banner__text">{reconnecting ? 'Восстанавливаем связь. История сохранена' : 'История доступна для чтения'}</div>
       </div>
       {!reconnecting && onRetry && (
@@ -261,14 +264,21 @@ export function dismissSheet(done: () => void) {
   sheet.dataset.closing = 'true';
   const timing = { duration: 190, easing: 'cubic-bezier(.4,0,.8,.4)', fill: 'forwards' } as const;
   const from = getComputedStyle(sheet).transform;
-  const exit = sheet.animate([{ transform: from }, { transform: 'translateY(100%)' }], timing);
+  const destination = matchMedia('(min-width: 768px)').matches
+    ? { transform: 'translateY(12px) scale(.98)', opacity: 0 }
+    : { transform: 'translateY(100%)' };
+  const exit = sheet.animate([{ transform: from, opacity: 1 }, destination], timing);
   const backdrop = sheet.parentElement!;
   backdrop.animate([{ opacity: getComputedStyle(backdrop).opacity }, { opacity: 0 }], timing);
   exit.onfinish = () => { if (sheet.isConnected) done(); };
 }
 
-export function Sheet(props: { title: string; onClose: () => void; children: ComponentChildren }) {
-  const close = useBackClose(props.onClose);
+export type SheetNavigation = { onClose: () => void; onBack?: () => void };
+
+export function Sheet(props: SheetNavigation & { title: string; children: ComponentChildren }) {
+  // Escape и системная кнопка возвращают на уровень вверх. «Закрыть» убирает всю панель.
+  useBackClose(props.onBack ?? props.onClose);
+  const close = props.onClose;
   const panel = useRef<HTMLDivElement>(null);
   const drag = useRef<{ id: number; start: number; height: number } | null>(null);
 
@@ -309,6 +319,11 @@ export function Sheet(props: { title: string; onClose: () => void; children: Com
           onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish}>
           <div class="sheet__grip" aria-hidden="true" />
           <div class="sheet__head">
+            {props.onBack && (
+              <button type="button" class="icon-btn sheet__back" aria-label="Назад" title="Назад" onClick={props.onBack}>
+                <Icon name="back" size={24} />
+              </button>
+            )}
             <h2 class="sheet__title">{props.title}</h2>
             <button type="button" class="btn btn--ghost btn--small" onClick={close}>
               Закрыть
@@ -376,6 +391,7 @@ export function ModeSheet(props: {
             : 'Агент может удалить файлы проекта или перезаписать изменения.'} Режим сохранится только в этом чате.
         </p>
       )}
+      {props.agent?.modes && !props.auto?.working && <p class="sheet__note">Изменения действуют со следующего сообщения.</p>}
       {props.auto?.working && <p class="sheet__note">Режим изменится после текущего хода. Уже запущенные команды сохранят прежние права.</p>}
       {props.pending && <p class="sheet__note">Текущий запрос останется открытым.</p>}
       {error && (
@@ -440,6 +456,15 @@ export function TopBar(props: { left?: ComponentChildren; title: ComponentChildr
       </div>
       <div class="topbar__side topbar__side--right">{props.right}</div>
     </header>
+  );
+}
+
+export function SelectField(props: JSX.IntrinsicElements['select']) {
+  return (
+    <span class="select-field">
+      <select {...props} class="input" />
+      <Icon name="down" size={18} />
+    </span>
   );
 }
 

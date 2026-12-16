@@ -7,9 +7,10 @@ import { errorText, HttpError } from './errors.js';
 import { IMAGE_TYPES, sniffImage, type ImageFile, type ImageType, type Media } from './media.js';
 import type { AgentInfo, OutgoingImage, Runtime } from './runtime.js';
 import { EFFORT_LEVELS, type EffortLevel, type PermissionMode } from './engine.js';
-import type { Chat, Store } from './store.js';
-import { engineCwd, refreshProjects } from './projects.js';
+import { isImageScope, type Chat, type Store } from './store.js';
+import { refreshProjects } from './projects.js';
 import { tailscaleInfo } from './tailscale.js';
+import { projectFiles } from './projectFiles.js';
 
 const MAX_BODY = 1_000_000;
 /** Сообщение с картинками: до 6 штук по 8 МБ (в base64 это на треть больше). */
@@ -42,6 +43,16 @@ function parseImages(v: unknown): OutgoingImage[] {
     if (!type) throw new HttpError(415, `Картинка ${i + 1}: файл не похож на картинку`);
     return { type: type as ImageType, data };
   });
+}
+
+/** Ответы на вопросы агента: объект «текст вопроса → ответ». Подробные проверки — в runtime.answer. */
+function parseAnswers(v: unknown): Record<string, string> | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v !== 'object' || Array.isArray(v)) throw new HttpError(400, 'answers должен быть объектом');
+  const entries = Object.entries(v as Record<string, unknown>);
+  if (entries.length > 4) throw new HttpError(400, 'Вопросов не больше четырёх');
+  for (const [, a] of entries) if (typeof a !== 'string') throw new HttpError(400, 'Ответ должен быть строкой');
+  return Object.fromEntries(entries) as Record<string, string>;
 }
 
 export type ChatView = Chat & ReturnType<Runtime['steering']> & { live: boolean; pendingPermissions: string[]; agent: AgentInfo };
@@ -108,6 +119,7 @@ function reqString(v: unknown, field: string, max = 200): string {
 }
 
 export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Media) {
+  const files = projectFiles(cfg);
   const view = (c: Chat) => chatView(c, runtime);
 
   async function hooks(id: string, change?: { key: string; hash: string; enabled: boolean }) {
@@ -115,20 +127,12 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
     const engine = runtime.engine(runtime.agentOf(chat).id);
     if (!engine.projectHooks) throw new HttpError(409, 'Движок не поддерживает управление хуками');
     const project = runtime.project(chat.projectId);
-    const items = await engine.projectHooks(engineCwd(project, engine.id), change);
-    return items.map(h => ({ ...h, description: project.hookDescriptions?.[h.hash] }));
+    const cwd = runtime.hookCwd(chat);
+    const items = await engine.projectHooks(cwd, change);
+    return items.map(h => ({ ...h, cwd, description: project.hookDescriptions?.[h.hash] }));
   }
 
   const routes: Route[] = [
-    { method: 'GET', pattern: /^\/api\/settings\/tools$/, handler: () => store.toolSettings() },
-    {
-      method: 'PATCH', pattern: /^\/api\/settings\/tools$/,
-      handler: ({ body }) => {
-        const value = obj(body).codexImagePreviews;
-        if (typeof value !== 'boolean') throw new HttpError(400, 'codexImagePreviews: boolean');
-        return runtime.setToolPreviews(value);
-      },
-    },
     { method: 'GET', pattern: /^\/api\/chats\/([\w-]+)\/hooks$/, handler: ({ params }) => hooks(params[0]) },
     {
       method: 'POST',
@@ -141,6 +145,17 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
         return hooks(params[0], {
           key: reqString(b.key, 'key', 4096), hash: reqString(b.hash, 'hash'), enabled: b.enabled,
         });
+      },
+    },
+    { method: 'GET', pattern: /^\/api\/settings\/tools$/, handler: () => store.toolSettings() },
+    {
+      method: 'PATCH', pattern: /^\/api\/settings\/tools$/,
+      handler: ({ body }) => {
+        const { codexImagePreviews: value, codexImageScope: scope } = obj(body);
+        if (scope !== undefined && !isImageScope(scope)) throw new HttpError(400, 'Неизвестная область просмотра');
+        if ((value !== undefined || scope === undefined) && typeof value !== 'boolean')
+          throw new HttpError(400, 'codexImagePreviews: boolean');
+        return runtime.setToolPreviews(value, scope);
       },
     },
     {
@@ -158,7 +173,7 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
       handler: () => runtime.agentOf(),
     },
     {
-      // Какие папки доступны и откуда они взялись. Меняются только в config.json на ноутбуке.
+      // Какие папки доступны и откуда они взялись. Меняются только в config.json на компьютере.
       method: 'GET',
       pattern: /^\/api\/folders$/,
       handler: () => {
@@ -214,14 +229,17 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
           if (typeof prefs.double !== 'boolean' || typeof prefs.scroll !== 'boolean') {
             throw new HttpError(400, 'Укажите оба параметра подтверждения команд');
           }
-          store.setConfirmations(runtime.chat(id).projectId, { double: prefs.double, scroll: prefs.scroll });
+          store.setConfirmations(chat.projectId, { double: prefs.double, scroll: prefs.scroll });
         }
         const title = optString(b.title, 'title');
         if (title !== undefined) store.update(id, { title: title.trim() || 'Без названия' });
         if (b.permissionMode !== undefined) {
           await runtime.setPermissionMode(id, reqString(b.permissionMode, 'permissionMode') as PermissionMode);
         }
-        if (b.model !== undefined) await runtime.setModel(id, optString(b.model, 'model') || undefined);
+        if (b.fast !== undefined && (typeof b.fast !== 'boolean' || b.model === undefined)) {
+          throw new HttpError(400, 'Для fast нужны логическое значение и модель');
+        }
+        if (b.model !== undefined) await runtime.setModel(id, optString(b.model, 'model') || undefined, b.fast as boolean | undefined);
         if (b.effort !== undefined) {
           const effort = optString(b.effort, 'effort') || undefined;
           if (effort && !EFFORT_LEVELS.includes(effort as EffortLevel)) throw new HttpError(400, `Усилие ${effort} не поддерживается`);
@@ -303,7 +321,7 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
       handler: ({ params, body }) => {
         const b = obj(body);
         if (b.decision !== 'allow' && b.decision !== 'deny') throw new HttpError(400, 'decision: allow или deny');
-        runtime.answer(params[0], params[1], b.decision, b.always === true, optString(b.message, 'message', 2000));
+        runtime.answer(params[0], params[1], b.decision, b.always === true, optString(b.message, 'message', 2000), parseAnswers(b.answers));
         return { ok: true };
       },
     },
@@ -341,10 +359,16 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
 
     try {
       if (url.pathname === '/api/health') return send(res, 200, { ok: true });
+      if (method === 'POST' && url.pathname === '/api/files/download') return await files.download(req, res);
 
       const auth = req.headers.authorization;
       const token = auth?.startsWith('Bearer ') ? auth.slice(7) : undefined;
       if (!tokenMatches(token, cfg.token)) return send(res, 401, { error: 'Нужен токен' });
+      if (method === 'POST' && url.pathname === '/api/files') {
+        const body = obj(await readBody(req, 16_384));
+        const target = { project: reqString(body.project, 'project'), file: reqString(body.file, 'file', 4096) };
+        return send(res, 200, await files.inspect(target, body.download === true));
+      }
 
       for (const route of routes) {
         if (route.method !== method) continue;

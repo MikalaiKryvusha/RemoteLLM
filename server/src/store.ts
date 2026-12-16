@@ -1,19 +1,25 @@
 import { randomUUID } from 'node:crypto';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import type { ContextSummary, EffortLevel, PermissionMode } from './engine.js';
+import type { AskQuestion, ContextSummary, EffortLevel, PermissionMode } from './engine.js';
 
 /** idle — ждёт тебя, working — агент работает, waiting — нужен ответ на запрос разрешения. */
 export type ChatStatus = 'idle' | 'working' | 'waiting' | 'error';
 
+export type ImageScope = 'current' | 'projects' | 'all';
+export function isImageScope(value: unknown): value is ImageScope {
+  return value === 'current' || value === 'projects' || value === 'all';
+}
+
 export type Chat = {
-  confirmations?: { double: boolean; scroll: boolean };
   nextSettings?: {
     mode?: { permissionMode: PermissionMode; fullAuto: boolean; fullAccess: boolean };
     model?: string | null;
     effort?: EffortLevel | null;
+    fast?: boolean;
   };
   messageMode?: 'queue' | 'steer';
+  confirmations?: { double: boolean; scroll: boolean };
   id: string;
   projectId: string;
   /** Какой движок ведёт чат ('claude', 'codex'); нет — чат старый, его вёл Claude. */
@@ -25,12 +31,12 @@ export type Chat = {
   started: boolean;
   permissionMode: PermissionMode;
   fullAuto?: boolean;
-  /** Только после отдельного подтверждения. Старый fullAuto остаётся в песочнице. */
   fullAccess?: boolean;
   /** Модель, на которой агент отвечает сейчас (по данным движка). */
   model?: string;
   /** Модель, которую ты выбрал (значение из списка моделей); нет — модель по умолчанию. */
   modelChoice?: string;
+  fast?: boolean;
   /** Усилие (effort); нет — по умолчанию для модели. */
   effort?: EffortLevel;
   /** Заполненность контекста после последнего хода. */
@@ -54,7 +60,7 @@ export type Chat = {
 export type Entry =
   | { kind: 'hook'; runId: string; event: string; title: string; status: 'running' | 'completed' | 'failed' | 'blocked' | 'stopped'; durationMs?: number }
   | { kind: 'user'; text: string; images?: string[]; delivery?: 'queue' | 'steer' }
-  | { kind: 'assistant'; text: string }
+  | { kind: 'assistant'; text: string; startedAfterSeq?: number }
   | { kind: 'tool_use'; toolUseId: string; name: string; summary: string }
   | { kind: 'tool_result'; toolUseId: string; isError: boolean; preview: string; images?: string[] }
   | {
@@ -66,8 +72,18 @@ export type Entry =
       canAlways: boolean;
       /** Что сохранит «Разрешать всегда»: точное правило и где оно будет действовать. */
       always?: { rule: string; scope: string };
+      /** Вызов инструмента, о котором запрос (toolUseId записи tool_use). В старых записях нет. */
+      toolUseId?: string;
+      /** Это не разрешение, а вопросы агента с вариантами ответа. */
+      questions?: AskQuestion[];
     }
-  | { kind: 'permission_answer'; requestId: string; outcome: 'allow' | 'deny' | 'cancelled' }
+  | {
+      kind: 'permission_answer';
+      requestId: string;
+      outcome: 'allow' | 'deny' | 'cancelled';
+      /** Что ты ответил на вопросы: текст вопроса → ответ. */
+      answers?: Record<string, string>;
+    }
   | {
       kind: 'result';
       ok: boolean;
@@ -105,6 +121,7 @@ function plainText(md: string): string {
 export class Store {
   private readonly toolsFile: string;
   private previews = true;
+  private imageScope: ImageScope = 'current';
   private chats = new Map<string, Chat>();
   // Все чаты проекта, включая архивные, сохраняются вместе в chats.json.
   private readonly steerProjects = new Set<string>();
@@ -113,7 +130,16 @@ export class Store {
 
   constructor(dataDir: string, private readonly listeners: Listeners) {
     this.toolsFile = path.join(dataDir, 'tool-settings.json');
-    if (existsSync(this.toolsFile)) this.previews = JSON.parse(readFileSync(this.toolsFile, 'utf8')).codexImagePreviews !== false;
+    if (existsSync(this.toolsFile)) {
+      try {
+        const settings = JSON.parse(readFileSync(this.toolsFile, 'utf8'));
+        this.previews = settings?.codexImagePreviews !== false;
+        if (isImageScope(settings?.codexImageScope)) this.imageScope = settings.codexImageScope;
+      } catch (err) {
+        // Испорченный файл настроек не должен мешать запуску — берём значения по умолчанию.
+        console.warn(`tool-settings.json не прочитан, настройки по умолчанию: ${(err as Error).message}`);
+      }
+    }
     this.chatsFile = path.join(dataDir, 'chats.json');
     this.entriesDir = path.join(dataDir, 'entries');
     mkdirSync(this.entriesDir, { recursive: true });
@@ -140,13 +166,12 @@ export class Store {
     }
   }
 
-  toolSettings() { return { codexImagePreviews: this.previews }; }
+  toolSettings() { return { codexImagePreviews: this.previews, codexImageScope: this.imageScope }; }
 
-  setToolPreviews(enabled: boolean) {
-    const tmp = this.toolsFile + '.tmp';
-    writeFileSync(tmp, JSON.stringify({ codexImagePreviews: enabled }), 'utf8');
-    renameSync(tmp, this.toolsFile);
+  setToolPreviews(enabled = this.previews, scope = this.imageScope) {
+    writeAtomic(this.toolsFile, JSON.stringify({ codexImagePreviews: enabled, codexImageScope: scope }));
     this.previews = enabled;
+    this.imageScope = scope;
     return this.toolSettings();
   }
 
@@ -194,8 +219,8 @@ export class Store {
     const chat: Chat = {
       id: randomUUID(),
       projectId: input.projectId,
-      confirmations: [...this.chats.values()].find(c => c.projectId === input.projectId)?.confirmations,
       messageMode: this.steerProjects.has(input.projectId) ? 'steer' : 'queue',
+      confirmations: [...this.chats.values()].find(c => c.projectId === input.projectId)?.confirmations,
       engine: input.engine,
       title: input.title,
       sessionId: input.sessionId ?? randomUUID(),
@@ -256,14 +281,17 @@ export class Store {
   }
 
   private persist(): void {
-    const json = JSON.stringify([...this.chats.values()], null, 1);
-    const tmp = this.chatsFile + '.tmp';
-    try {
-      writeFileSync(tmp, json, 'utf8');
-      renameSync(tmp, this.chatsFile);
-    } catch {
-      // На Windows rename иногда мешает антивирус — пишем напрямую.
-      writeFileSync(this.chatsFile, json, 'utf8');
-    }
+    writeAtomic(this.chatsFile, JSON.stringify([...this.chats.values()], null, 1));
+  }
+}
+
+function writeAtomic(file: string, json: string): void {
+  const tmp = file + '.tmp';
+  try {
+    writeFileSync(tmp, json, 'utf8');
+    renameSync(tmp, file);
+  } catch {
+    // На Windows rename иногда мешает антивирус — пишем напрямую.
+    writeFileSync(file, json, 'utf8');
   }
 }

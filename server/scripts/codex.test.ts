@@ -41,11 +41,12 @@ function session(t: TestContext, resume = false, ask?: SessionEvents['ask'], ful
   const deltas: string[] = [];
   const ends: (TurnResult & { queued?: boolean })[] = [];
   const ids: string[] = [];
+  const targetsAtStart: (string | undefined)[] = [];
   const contexts: Parameters<SessionEvents['context']>[0][] = [];
   const s = p.engine.start({
     cwd: process.cwd(), sessionId: 'old', resume, fullAuto, fullAccess, permissionMode: 'default', effort: 'medium',
     events: {
-      started: (info) => ids.push(info.sessionId),
+      started: (info) => { ids.push(info.sessionId); targetsAtStart.push(s.steerTarget); },
       entry: (e) => history.push(e),
       delta: (text) => deltas.push(text),
       turnEnd: (r, queued) => ends.push({ ...r, queued }),
@@ -76,7 +77,7 @@ function session(t: TestContext, resume = false, ask?: SessionEvents['ask'], ful
   function event(method: string, params: object, id?: number) {
     p.send({ method, id, params: { threadId, ...params } });
   }
-  return { ...p, s, history, deltas, ends, ids, contexts, open, start, event };
+  return { ...p, s, history, deltas, ends, ids, targetsAtStart, contexts, open, start, event };
 }
 
 const timeout = { timeout: 5000 };
@@ -105,6 +106,27 @@ test('смена настроек между ходами затрагивает
   assert.equal(second.effort, 'high');
   assert.equal(second.approvalPolicy, 'never');
   assert.deepEqual(second.sandboxPolicy, { type: 'dangerFullAccess' });
+  p.s.close(0);
+});
+
+test('Fast меняется на границе хода независимо от усилия', timeout, async t => {
+  const p = session(t);
+  p.s.send('first', []);
+  p.s.send('next', []);
+  p.s.send('last', []);
+  await p.open();
+  const first = await p.start('a');
+  assert.equal(Object.hasOwn(first, 'serviceTierForTurn'), false);
+  p.s.configureNextTurn({ permissionMode: 'default', effort: 'high', fast: true });
+  p.event('turn/completed', { turn: { id: 'a', status: 'completed' } });
+  const second = await p.start('b');
+  assert.equal(second.serviceTierForTurn, 'priority');
+  assert.equal(second.effort, 'high');
+  p.s.configureNextTurn({ permissionMode: 'default', effort: 'high', fast: false });
+  p.event('turn/completed', { turn: { id: 'b', status: 'completed' } });
+  const last = await p.start('c');
+  assert.equal(last.serviceTierForTurn, 'default');
+  assert.equal(last.effort, 'high');
   p.s.close(0);
 });
 
@@ -143,9 +165,13 @@ test('model/list: страницы, модель по умолчанию и не
   const second = await p.next('model/list');
   assert.equal(second.params.cursor, 'page2');
   p.send({ id: second.id, result: { data: [{ model: 'test', isDefault: true,
-    supportedReasoningEfforts: [{ reasoningEffort: 'medium' }, { reasoningEffort: 'future' }] }] } });
+    serviceTiers: [{ id: 'priority', name: 'Fast' }],
+    supportedReasoningEfforts: [{ reasoningEffort: 'medium' }, { reasoningEffort: 'future' }] },
+    { model: 'plain', serviceTiers: [{ id: 'other' }], supportedReasoningEfforts: [] },
+    { model: 'old', supportedReasoningEfforts: [] }] } });
   const result = await models;
-  assert.deepEqual(result.map((m) => m.value), ['default', 'test']);
+  assert.deepEqual(result.map((m) => m.value), ['default', 'test', 'plain', 'old']);
+  assert.deepEqual(result.map(m => !!m.supportsFast), [true, true, false, false]);
   assert.deepEqual(result[0].effortLevels, ['medium']);
 });
 
@@ -254,6 +280,46 @@ test('остановка во время согласования снимает
   await p.s.done;
 });
 
+test('стоп до turn/started ждёт, пока ход станет активным', timeout, async (t) => {
+  const p = session(t);
+  p.s.send('тест', []);
+  await p.open();
+  await p.start('a');
+  // Ответ на turn/start уже обработан, но Codex ещё не начал ход.
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await p.s.interrupt();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.deepEqual(p.messages, [], 'turn/interrupt до turn/started Codex отклоняет');
+  p.event('turn/started', { turn: { id: 'a', status: 'inProgress' } });
+  const stop = await p.next('turn/interrupt');
+  assert.deepEqual(stop.params, { threadId: 'new', turnId: 'a' });
+  p.send({ id: stop.id, result: {} });
+  // Повторный «Стоп» и следующие события не шлют второй turn/interrupt.
+  await p.s.interrupt();
+  p.event('item/agentMessage/delta', { turnId: 'a', delta: 'x' });
+  p.event('turn/completed', { turn: { id: 'a', status: 'interrupted' } });
+  await until(() => p.ends.length === 1);
+  assert.equal(p.ends[0].subtype, 'interrupted');
+  assert.deepEqual(p.messages, []);
+  p.s.close(1000);
+  await p.s.done;
+});
+
+test('ход, завершённый до «Стоп», не получает turn/interrupt', timeout, async (t) => {
+  const p = session(t);
+  p.s.send('тест', []);
+  await p.open();
+  await p.start('a');
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await p.s.interrupt();
+  p.event('turn/completed', { turn: { id: 'a', status: 'completed' } });
+  await until(() => p.ends.length === 1);
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  assert.deepEqual(p.messages, []);
+  p.s.close(1000);
+  await p.s.done;
+});
+
 test('отсутствие CLI завершает сессию с ошибкой', timeout, async () => {
   const run: Launch = (cwd) => spawn('missing-remotellm-codex-binary', [], { cwd, stdio: 'pipe' });
   const engine = new CodexEngine({ anyProjectDir: () => undefined, saveImage: () => undefined }, run);
@@ -266,6 +332,8 @@ test('steer targets one active turn and never enters the queue', timeout, async 
   const key = p.s.steerTarget!;
   await p.open();
   await p.start('a');
+  assert.ok(key);
+  assert.deepEqual(p.targetsAtStart, [key]);
   // Дождаться обработки ответа turn/start через следующее уведомление.
   p.event('item/agentMessage/delta', { turnId: 'a', delta: 'ready' });
   for (let i = 0; i < 100 && !p.deltas.length; i++) await new Promise(resolve => setTimeout(resolve, 10));
@@ -342,4 +410,144 @@ test('события хуков сессии и хода не содержат �
   assert.equal(hooks[2].runId, hooks[3].runId);
   assert.ok(!JSON.stringify(hooks).includes('private-'));
   p.s.close(0);
+});
+
+test('Windows: codex.exe из npm-пакета, если в PATH только codex.cmd', async (t) => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { codexCommand } = await import('../src/engines/codex/rpc.js');
+  const root = mkdtempSync(join(tmpdir(), 'rl-codex-path-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const empty = join(root, 'empty');
+  const npm = join(root, 'npm');
+  const standalone = join(root, 'standalone');
+  const vendored = join(npm, 'node_modules', '@openai', 'codex', 'node_modules', '@openai', 'codex-win32-x64',
+    'vendor', 'x86_64-pc-windows-msvc', 'bin', 'codex.exe');
+  for (const dir of [empty, standalone, join(vendored, '..')]) mkdirSync(dir, { recursive: true });
+  writeFileSync(join(npm, 'codex.cmd'), '');
+  writeFileSync(vendored, '');
+  writeFileSync(join(standalone, 'codex.exe'), '');
+
+  assert.equal(codexCommand({ PATH: [empty, npm].join(';') }, 'win32', 'x64'), vendored);
+  // Порядок PATH решает, как в командной строке.
+  assert.equal(codexCommand({ Path: [standalone, npm].join(';') }, 'win32', 'x64'), join(standalone, 'codex.exe'));
+  assert.equal(codexCommand({ PATH: [npm, standalone].join(';') }, 'win32', 'x64'), vendored);
+  // Нет пакета для этой архитектуры: не останавливаемся, ищем дальше.
+  assert.equal(codexCommand({ PATH: [npm, standalone].join(';') }, 'win32', 'arm64'), join(standalone, 'codex.exe'));
+  assert.equal(codexCommand({ PATH: empty }, 'win32', 'x64'), 'codex.exe');
+  assert.equal(codexCommand({ PATH: npm }, 'linux', 'x64'), 'codex');
+});
+
+test('codexPath из config.json: свой путь к CLI и подсказка без полного пути в ошибке', timeout, async (t) => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const { loadConfig } = await import('../src/config.js');
+  const { ENGINES } = await import('../src/engines/index.js');
+  const dir = mkdtempSync(join(tmpdir(), 'rl-codex-config-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const file = join(dir, 'config.json');
+  writeFileSync(file, JSON.stringify({ codexPath: '   ', projects: [] }));
+  assert.equal(loadConfig(file).codexPath, undefined);
+  const missing = join(dir, 'нет-такого', 'codex.exe');
+  writeFileSync(file, JSON.stringify({ codexPath: ` ${missing} `, projects: [] }));
+  const config = loadConfig(file);
+  assert.equal(config.codexPath, missing);
+  const engine = ENGINES.codex({ anyProjectDir: () => dir, saveImage: () => undefined }, config);
+  const err: Error = await engine.models().then(() => assert.fail('CLI не должен был запуститься'), (e) => e);
+  assert.match(err.message, /codexPath/);
+  assert.ok(!err.message.includes(missing), 'путь с именем пользователя не уходит в чат');
+});
+test('steer preserves unfinished messages across item changes and turn end', timeout, async t => {
+  const p = session(t);
+  p.s.send('first', []);
+  await p.open();
+  await p.start('a');
+  const delta = (itemId: string, delta: string) => p.event('item/agentMessage/delta', {turnId: 'a', itemId, delta});
+  const complete = (id: string, text: string) => p.event('item/completed', {turnId: 'a', item: {type: 'agentMessage', id, text}});
+  delta('one', 'часть ');
+  delta('one', '1');
+  await until(() => p.deltas.length === 2);
+  const ack = p.s.steer(p.s.steerTarget!, 'change', []);
+  const request = await p.next('turn/steer');
+  p.send({id: request.id, result: {turnId: 'a'}});
+  assert.equal(await ack, true);
+  p.event('item/started', {turnId: 'a', item: {type: 'agentMessage', id: 'two'}});
+  delta('two', 'часть 2');
+  delta('three', 'ответ');
+  complete('three', 'ответ целиком');
+  complete('three', 'ответ целиком');
+  delta('four', 'хвост');
+  p.event('turn/completed', {turn: {id: 'a', status: 'completed'}});
+  await until(() => p.ends.length === 1);
+  assert.deepEqual(p.history, ['часть 1', 'часть 2', 'ответ целиком', 'хвост'].map((text, i) =>
+    ({kind: 'assistant', text: i === 2 ? text : '**Ответ прерван**\n\n' + text})));
+});
+
+test('steer disables instant interruption only for the RemoteLLM CLI process',
+  { skip: !process.env.TEST_CODEX_STEER, timeout: 15000 }, async t => {
+    const { mkdtempSync, writeFileSync, readFileSync, rmSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const { launch, Rpc } = await import('../src/engines/codex/rpc.js');
+    const dir = mkdtempSync(join(tmpdir(), 'remote-steer-'));
+    const file = join(dir, 'config.toml');
+    const original = '[features]\ninstant_interrupt = true\n';
+    writeFileSync(file, original);
+    const before = process.env.CODEX_HOME;
+    process.env.CODEX_HOME = dir;
+    try {
+      const rpc = new Rpc(launch(dir), () => {});
+      t.after(async () => {
+        rpc.close(1000);
+        await rpc.done;
+        rmSync(dir, { recursive: true, force: true, maxRetries: 4 });
+      });
+      await rpc.initialize();
+      const { config } = await rpc.call<{ config: { features: Record<string, boolean> } }>('config/read', { cwd: dir });
+      assert.equal(config.features.instant_interrupt, false);
+      assert.equal(readFileSync(file, 'utf8'), original);
+    } finally {
+      if (before === undefined) delete process.env.CODEX_HOME;
+      else process.env.CODEX_HOME = before;
+    }
+  });
+
+test('trust refresh happens between turns and never drops the queued prompt', timeout, async t => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const home = mkdtempSync(join(tmpdir(), 'hook-refresh-'));
+  const previous = process.env.CODEX_HOME;
+  process.env.CODEX_HOME = home;
+  t.after(() => {
+    if (previous === undefined) delete process.env.CODEX_HOME;
+    else process.env.CODEX_HOME = previous;
+    rmSync(home, { recursive: true, force: true });
+  });
+  const p = session(t);
+  p.s.send('first', []);
+  await p.open();
+  await p.start('a');
+  writeFileSync(join(home, 'config.toml'), '[hooks.state.demo]\nenabled=false\n');
+  p.s.send('queued', []);
+  p.event('turn/completed', { turn: { id: 'a', status: 'completed' } });
+  const refresh = await p.next('config/batchWrite');
+  assert.deepEqual(refresh.params, { edits: [], reloadUserConfig: true });
+  assert.equal(p.ends[0].queued, true);
+  p.send({ id: refresh.id, result: { status: 'ok' } });
+  assert.deepEqual((await p.start('b')).input, [{ type: 'text', text: 'queued' }]);
+  p.event('turn/completed', { turn: { id: 'b', status: 'completed' } });
+  p.s.send('unchanged', []);
+  await p.start('c');
+  writeFileSync(join(home, 'hooks.json'), '{}');
+  p.s.send('stop', []);
+  p.event('turn/completed', { turn: { id: 'c', status: 'completed' } });
+  const last = await p.next('config/batchWrite');
+  await p.s.interrupt();
+  p.send({ id: last.id, result: { status: 'ok' } });
+  for (let i = 0; i < 50 && p.ends.length < 4; i++) await new Promise(resolve => setTimeout(resolve, 10));
+  assert.equal(p.ends[3]?.subtype, 'interrupted');
+  assert.equal(p.messages.length, 0);
 });

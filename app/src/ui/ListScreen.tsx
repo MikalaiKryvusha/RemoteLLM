@@ -1,15 +1,18 @@
+import { messageKeys, saveMessageKeys } from '../messageKeys';
+import { chatFilters, type Filter } from '../chatFilters';
+import { IndicatorLegend, ProjectIndicator, projectLabel } from './ProjectIndicators';
 import { SoundSheet } from './SoundSheet';
-import { Switch } from './Switch';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { relTime } from '../format';
 import { byRecentUse } from '../projects';
 import { go, href } from '../router';
 import { actions, logout, reconnect, useApp } from '../store';
 import { setTheme, themeChoice, type ThemeChoice } from '../theme';
-import type { Chat, Project } from '../types';
-import { Avatar, ConnIndicator, Empty, Icon, IconButton, navigateFromSheet, OfflineBanner, Sheet, dismissSheet } from './common';
+import type { Chat, ImageScope, Project, ToolSettings } from '../types';
+import { Avatar, ConnIndicator, Empty, Icon, IconButton, navigateFromSheet, OfflineBanner, SelectField, Sheet, dismissSheet, type SheetNavigation } from './common';
 import { FoldersSheet } from './FoldersSheet';
 import { PairSheet } from './PairSheet';
+import { Switch } from './Switch';
 
 /** Раз в минуту перерисовать относительное время. */
 export function useMinuteTick(): number {
@@ -31,13 +34,14 @@ function preview(chat: Chat, agentName: string): string {
 /** Имя агента чата: старый сервер его не присылает — тогда агент новых чатов. */
 const chatAgent = (chat: Chat, fallback: string) => chat.agent?.name ?? fallback;
 
-export function ChatRow({ chat, project, now }: { chat: Chat; project?: Project; now: number }) {
+export function ChatRow({ chat, project, now, active }: { active?: boolean; chat: Chat; project?: Project; now: number }) {
   const agentName = useApp((s) => s.agent.name);
   const waiting = chat.status === 'waiting';
   return (
     <a
       class={`chat-row chat-row--${chat.status}${chat.unread ? ' chat-row--unread' : ''}`}
       href={href({ name: 'chat', id: chat.id })}
+      aria-current={active ? 'page' : undefined}
       aria-label={`${chat.title}. ${preview(chat, agentName)}${chat.unread ? '. Непрочитанный ответ' : ''}`}
     >
       <Avatar name={project?.name ?? chat.projectId} status={chat.status} />
@@ -63,40 +67,105 @@ const THEMES: { id: ThemeChoice; label: string }[] = [
   { id: 'system', label: 'Как в системе' },
 ];
 
-function ToolSettings({ onClose }: { onClose: () => void }) {
+const INDICATORS_KEY = 'remotellm.projectIndicators';
+type SettingsProps = SheetNavigation & {
+  indicatorsEnabled: boolean;
+  onIndicatorsChange: (enabled: boolean) => void;
+};
+
+function MessageKeySettings() {
+  const [scheme, setScheme] = useState(messageKeys);
+  return (
+    <fieldset class="message-keys">
+      <legend>Отправка сообщений</legend>
+      {(['classic', 'remotellm'] as const).map(value => (
+        <label key={value}>
+          <input type="radio" name="messageKeys" checked={scheme === value}
+            onChange={() => { saveMessageKeys(value); setScheme(value); }} />
+          <span>
+            <span class="choice__title">{value === 'classic' ? 'Классическая' : 'RemoteLLM'}</span>
+            <span class="choice__hint">{value === 'classic'
+              ? 'Enter — отправить, Shift+Enter — новая строка'
+              : 'Ctrl+Enter или ⌘+Enter — отправить, Enter — новая строка'}</span>
+          </span>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+function SettingsSheet({ onClose, onBack, indicatorsEnabled, onIndicatorsChange }: SettingsProps) {
   const [sounds, setSounds] = useState(false);
+  const [showColors, setShowColors] = useState(false);
   const previews = useApp(s => s.codexImagePreviews);
+  const scope = useApp(s => s.codexImageScope);
   const online = useApp(s => s.conn === 'online');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  async function toggle() {
+  async function updatePreviews(settings: Partial<ToolSettings>) {
     setBusy(true);
     setError('');
     try {
-      await actions.setToolPreviews(!previews);
+      await actions.setToolPreviews(settings);
     } catch {
       setError('Не удалось сохранить настройку. Проверьте соединение.');
     } finally {
       setBusy(false);
     }
   }
-  if (sounds) return <SoundSheet onClose={onClose} />;
+  if (sounds) return <SoundSheet onClose={onClose} onBack={() => setSounds(false)} />;
   return (
-    <Sheet title="Настройки" onClose={onClose}>
-      <div class="menu">
-        <button type="button" class="menu__item" onClick={() => setSounds(true)}>
-          <Icon name="bell" />
-          <span class="menu__text">Звуковые оповещения</span>
-          <Icon name="chevron" />
-        </button>
+    <Sheet title="Настройки" onClose={onClose} onBack={onBack}>
+      <div class="group">
+        <span class="group__title">В этом браузере</span>
+        <div class="settings-group">
+          <button type="button" class="menu__item" onClick={() => setSounds(true)}>
+            <Icon name="bell" />
+            <span class="menu__text">Звуковые оповещения</span>
+            <Icon name="chevron" />
+          </button>
+          <Switch
+            label="Индикаторы состояния проектов"
+            checked={indicatorsEnabled}
+            onChange={onIndicatorsChange}
+          />
+          <div class="indicator-key">
+            <button type="button" aria-expanded={showColors} aria-controls="indicator-legend"
+              onClick={() => setShowColors(value => !value)}>
+              <span class="color-key" aria-hidden="true" />Что означают цвета <Icon name="down" size={16} />
+            </button>
+            <div class="indicator-key__panel" id="indicator-legend" aria-hidden={!showColors}>
+              <div>
+                <IndicatorLegend />
+                <p class="sheet__note">Зелёная точка гаснет, когда вы прочитаете все новые результаты в проекте.</p>
+              </div>
+            </div>
+          </div>
+          <MessageKeySettings />
+        </div>
       </div>
       <div class="group">
         <span class="group__title">Инструменты · Codex</span>
-        <Switch
-          label="Показывать изображения, которые смотрит агент"
+        <Switch label="Показывать изображения, которые смотрит агент" checked={!!previews}
           hint="Миниатюры в ленте всех чатов и проектов на этом сервере"
-          checked={!!previews} disabled={busy || !online || previews === undefined} onChange={toggle}
-        />
+          disabled={busy || !online || previews === undefined}
+          onChange={value => updatePreviews({ codexImagePreviews: value })} />
+        {scope && <label class="field">
+          <span class="field__label">Откуда сохранять изображения</span>
+          <SelectField value={scope} disabled={!online || busy || !previews}
+            onChange={e => updatePreviews({ codexImageScope: e.currentTarget.value as ImageScope })}>
+            <option value="current">Текущий проект</option>
+            <option value="projects">Все проекты RemoteLLM</option>
+            <option value="all">Все локальные изображения</option>
+          </SelectField>
+          <span class="sheet__note">{!previews
+            ? 'Расширенный доступ приостановлен. Старые копии остаются в истории.'
+            : scope === 'all'
+              ? 'После просмотра агентом в чате сохраняется копия даже из личных папок. Она доступна всем, у кого есть доступ к чату.'
+              : scope === 'projects'
+                ? 'Все проекты сервера, включая автоматически найденные, и разрешённые папки изображений.'
+                : 'Папка текущего проекта и разрешённые папки изображений.'}</span>
+        </label>}
         <p class="sheet__note">Скрытие не удаляет файлы из истории. Вложения и результаты генерации остаются видны.</p>
         {previews === undefined && <p class="sheet__note">Настройка недоступна на этом сервере.</p>}
         {error && <p role="alert" class="form-error">{error}</p>}
@@ -105,14 +174,15 @@ function ToolSettings({ onClose }: { onClose: () => void }) {
   );
 }
 
-function MoreSheet({ onClose }: { onClose: () => void }) {
+function MoreSheet(props: SettingsProps) {
+  const { onClose } = props;
   const [settings, setSettings] = useState(false);
   const [theme, setThemeState] = useState(themeChoice());
   const [pair, setPair] = useState(false);
   const [folders, setFolders] = useState(false);
-  if (pair) return <PairSheet onClose={onClose} />;
-  if (folders) return <FoldersSheet onClose={onClose} />;
-  if (settings) return <ToolSettings onClose={onClose} />;
+  if (pair) return <PairSheet onClose={onClose} onBack={() => setPair(false)} />;
+  if (folders) return <FoldersSheet onClose={onClose} onBack={() => setFolders(false)} />;
+  if (settings) return <SettingsSheet {...props} onBack={() => setSettings(false)} />;
   return (
     <Sheet title="Ещё" onClose={onClose}>
       <div class="menu">
@@ -135,7 +205,7 @@ function MoreSheet({ onClose }: { onClose: () => void }) {
             <span class="menu__hint">Где можно открывать чаты</span>
           </span>
         </button>
-        <button type="button" class="menu__item" onClick={() => navigateFromSheet({ name: 'archive' })}>
+        <button type="button" class="menu__item" onClick={() => { navigateFromSheet({ name: 'archive' }); onClose(); }}>
           <Icon name="archive" /> Архив
         </button>
         <button type="button" class="menu__item" onClick={() => (reconnect(), onClose())}>
@@ -170,8 +240,6 @@ function MoreSheet({ onClose }: { onClose: () => void }) {
   );
 }
 
-type Filter = 'all' | 'attention' | 'working';
-
 // Фильтры главной переживают переход в чат и обратно (экран пересоздаётся),
 // но не перезапуск приложения — поэтому sessionStorage.
 const FILTER_KEY = 'remotellm.home.filter';
@@ -188,32 +256,48 @@ function useSessionState<T extends string | null>(key: string, initial: T): [T, 
   ];
 }
 
-export function ListScreen() {
+type NavigationProps = {
+  activeId?: string;
+  compact: boolean;
+  toggleProjects: () => void;
+  revealList: () => void;
+};
+
+export function ListScreen({ activeId, compact, toggleProjects, revealList }: NavigationProps) {
   const conn = useApp((s) => s.conn);
   const chats = useApp((s) => s.chats);
   const projects = useApp((s) => s.projects);
   const loaded = useApp((s) => s.loaded);
   const now = useMinuteTick();
-  const [more, setMore] = useState(false);
+  const [indicatorsEnabled, setIndicatorsEnabled] = useState(() => localStorage.getItem(INDICATORS_KEY) !== 'off');
+  const [more, setMore] = useState<'menu' | 'settings' | null>(null);
+  const Menu = more === 'settings' ? SettingsSheet : MoreSheet;
   const [filter, setFilter] = useSessionState<Filter>(FILTER_KEY, 'all');
   const [savedProject, setProject] = useSessionState<string | null>(PROJECT_KEY, null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState<string | null>(null);
 
   const byId = new Map(projects.map((p) => [p.id, p]));
   // Проект могли убрать из папок — тогда фильтр по нему не держим.
   const project = savedProject && (!loaded || byId.has(savedProject)) ? savedProject : null;
-  const active = Object.values(chats).filter((c) => !c.archived);
-  const needsYou = (c: Chat) => c.status === 'waiting' || c.status === 'error';
-  const rank = (c: Chat) => (c.status === 'waiting' ? 0 : c.status === 'error' ? 1 : 2);
-  const attentionCount = active.filter(needsYou).length;
-  const workingCount = active.filter((c) => c.status === 'working').length;
+  const { list, counts, indicators, hasChats } = chatFilters(chats, project, search ?? '', filter);
 
-  const q = search?.trim().toLowerCase() ?? '';
-  const list = active
-    .filter((c) => (filter === 'attention' ? needsYou(c) : filter === 'working' ? c.status === 'working' : true))
-    .filter((c) => !project || c.projectId === project)
-    .filter((c) => !q || c.title.toLowerCase().includes(q) || (c.lastPreview ?? '').toLowerCase().includes(q))
-    .sort((a, b) => rank(a) - rank(b) || b.updatedAt.localeCompare(a.updatedAt));
+  const newChat = () => go(project ? { name: 'new', projectId: project } : { name: 'new' });
+  const title = project ? byId.get(project)?.name : 'Чаты';
+  function selectProject(id: string) {
+    const next = project === id ? null : id;
+    setProject(next);
+    setFilter('all');
+    revealList();
+    // Only an explicit desktop selection opens a chat. Incoming events must not steal it.
+    if (!matchMedia('(min-width: 1200px)').matches) return;
+    setSearch(null);
+    listRef.current?.scrollTo(0, 0);
+    if (!next) return; // Снятие выбора меняет только список, оставляя правую область на месте.
+    const first = chatFilters(chats, next, '', 'all').list[0];
+    if (!first) go({ name: 'list' });
+    else if (first.id !== activeId) go({ name: 'chat', id: first.id });
+  }
 
   const chip = (id: Filter, label: string, count?: number) => (
     <button
@@ -228,44 +312,72 @@ export function ListScreen() {
   );
 
   return (
-    <main class="screen">
+    <div class="screen navigation">
       <header class="home__header">
         <div class="home__top">
           <div>
             <h1 class="home__title">RemoteLLM</h1>
             <ConnIndicator conn={conn} />
           </div>
-          <button type="button" class="icon-btn home__menu" aria-label="Ещё" onClick={() => setMore(true)}>
+          <button type="button" class="icon-btn home__menu" aria-label="Ещё" onClick={() => setMore('menu')}>
             <Icon name="more" size={24} />
           </button>
+          <button type="button" class="icon-btn rail-toggle" aria-label={compact ? 'Развернуть проекты' : 'Свернуть проекты'}
+            aria-expanded={!compact} aria-controls="project-list" onClick={toggleProjects}>
+            <Icon name="panel" />
+          </button>
         </div>
-        <nav class="projects" aria-label="Проекты">
-          <button type="button" class="project-dot project-dot--new" onClick={() => go(project ? { name: 'new', projectId: project } : { name: 'new' })} disabled={!projects.length}>
+        <nav id="project-list" class="projects" aria-label="Проекты">
+          <button type="button" class="project-dot project-dot--new" aria-label="Новый чат" title="Новый чат" onClick={newChat} disabled={!projects.length}>
             <span class="project-dot__circle">
               <Icon name="plus" size={26} />
             </span>
-            <span class="project-dot__name">Новый</span>
+            <span class="project-dot__name">Новый<span class="rail-suffix"> чат</span></span>
           </button>
-          {byRecentUse(projects, chats).map((p) => (
-            <button
-              type="button"
-              class={`project-dot${project === p.id ? ' project-dot--on' : ''}`}
-              aria-pressed={project === p.id}
-              aria-label={`Показать чаты проекта ${p.name}`}
-              onClick={() => setProject(project === p.id ? null : p.id)}
-            >
-              <span class="project-dot__circle">{p.name.trim()[0]?.toUpperCase()}</span>
-              <span class="project-dot__name">{p.name}</span>
-            </button>
-          ))}
+          {byRecentUse(projects, chats).map((p) => {
+            const states = indicatorsEnabled ? indicators.get(p.id) : undefined;
+            return (
+              <button
+                key={p.id}
+                title={p.name}
+                type="button"
+                class={`project-dot${project === p.id ? ' project-dot--on' : ''}`}
+                aria-pressed={project === p.id}
+                aria-label={projectLabel(p.name, states)}
+                onClick={() => selectProject(p.id)}
+              >
+                <span class="project-dot__circle">
+                  {p.name.trim()[0]?.toUpperCase()}
+                  {states && Array.from(states, state => <ProjectIndicator key={state} state={state} />)}
+                </span>
+                <span class="project-dot__name">{p.name}</span>
+              </button>
+            );
+          })}
         </nav>
+        <div class="rail-tools">
+          <button type="button" onClick={() => go({ name: 'archive' })} title="Архив"><Icon name="archive" /><span>Архив</span></button>
+          <button type="button" onClick={() => setMore('settings')} title="Настройки"><Icon name="gear" /><span>Настройки</span></button>
+          <button type="button" onClick={() => setMore('menu')} title="Ещё"><Icon name="more" /><span>Ещё</span></button>
+        </div>
       </header>
 
-      <section class="home__sheet">
+      <section id="chat-list" aria-label="Чаты" class="home__sheet">
+        <div class="list-tools">
+          <div class="list-heading">
+            <h2>{title}</h2>
+            <IconButton icon="plus" label="Создать чат" onClick={newChat} />
+          </div>
+          <label class="list-search">
+            <Icon name="search" size={18} />
+            <input type="search" aria-label="Поиск по чатам" value={search ?? ''} placeholder="Поиск по чатам"
+              onInput={e => setSearch(e.currentTarget.value || null)} />
+          </label>
+        </div>
         <div class="chips">
           {chip('all', 'Все')}
-          {chip('attention', 'Ждут тебя', attentionCount)}
-          {chip('working', 'Работают', workingCount)}
+          {chip('attention', 'Ждут тебя', counts.attention)}
+          {chip('working', 'Работают', counts.working)}
           <span class="chips__search">
             <IconButton
               icon={search === null ? 'search' : 'x'}
@@ -286,9 +398,9 @@ export function ListScreen() {
           </div>
         )}
         <OfflineBanner conn={conn} onRetry={reconnect} />
-        <div class="scroll">
+        <div class="scroll" ref={listRef}>
           <div class="home__hrow">
-            <h2 class="home__h">{project ? byId.get(project)?.name : 'Чаты'}</h2>
+            <h2 class="home__h">{title}</h2>
             {project && (
               <button type="button" class="btn btn--small" onClick={() => go({ name: 'new', projectId: project })}>
                 <Icon name="plus" size={18} /> Новый чат
@@ -297,11 +409,11 @@ export function ListScreen() {
           </div>
           <div class="home__list">
             {list.map((c) => (
-              <ChatRow chat={c} project={byId.get(c.projectId)} now={now} />
+              <ChatRow key={c.id} active={activeId === c.id} chat={c} project={byId.get(c.projectId)} now={now} />
             ))}
-            {loaded && active.length === 0 && (
-              <Empty title="Здесь начнётся работа" text="Создайте чат или продолжите сессию с ноутбука">
-                <button class="btn btn--primary" onClick={() => go(project ? { name: 'new', projectId: project } : { name: 'new' })}>
+            {loaded && !hasChats && (
+              <Empty title="Здесь начнётся работа" text="Создайте чат или продолжите сессию с компьютера">
+                <button class="btn btn--primary" onClick={newChat}>
                   Новый чат
                 </button>
                 {projects[0] && (
@@ -311,16 +423,25 @@ export function ListScreen() {
                 )}
               </Empty>
             )}
-            {loaded && active.length > 0 && list.length === 0 && (
-              <Empty title="Ничего не нашлось" text={q ? 'Попробуйте другие слова' : 'В этом фильтре чатов нет'} />
+            {loaded && hasChats && list.length === 0 && (
+              <Empty title="Ничего не нашлось" text={search?.trim() ? 'Попробуйте другие слова' : 'В этом фильтре чатов нет'} />
             )}
             {!loaded && (
-              <Empty title={conn === 'offline' ? 'Для первого подключения нужен доступ к ноутбуку' : 'Подключаемся к ноутбуку…'} />
+              <Empty title={conn === 'offline' ? 'Для первого подключения нужен доступ к компьютеру' : 'Подключаемся к компьютеру…'} />
             )}
           </div>
         </div>
       </section>
-      {more && <MoreSheet onClose={() => dismissSheet(() => setMore(false))} />}
-    </main>
+      {more && (
+        <Menu
+          onClose={() => dismissSheet(() => setMore(null))}
+          indicatorsEnabled={indicatorsEnabled}
+          onIndicatorsChange={enabled => {
+            localStorage.setItem(INDICATORS_KEY, enabled ? 'on' : 'off');
+            setIndicatorsEnabled(enabled);
+          }}
+        />
+      )}
+    </div>
   );
 }

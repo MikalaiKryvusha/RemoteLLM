@@ -1,18 +1,20 @@
+import { MessageBody } from './MessageBody';
 import { Fragment } from 'preact';
 import { memo } from 'preact/compat';
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fileImageUrl, mediaUrl } from '../api';
-import { buildFeed, type Action, type FeedItem } from '../feed';
+import { buildFeed, placeReply, type Action, type FeedItem } from '../feed';
 import { cost, countLabel, duration, renderMarkdown } from '../format';
 import { useAgent, useApp } from '../store';
 import type { StoredEntry } from '../types';
-import { Icon, toolIcon } from './common';
-import { imagePaths, ImageStrip } from './Images';
+import { Icon, reserveBackEntry, toolIcon } from './common';
+import { imagePaths, ImageStrip, ImageViewer } from './Images';
+import { openFile, resolveFile } from '../files';
 
 const KIND: Record<string, string> = {
+  Hook: 'Хук',
   ImageView: 'Просмотр изображения',
   ImageGeneration: 'Генерация изображения',
-  Hook: 'Хук',
   Bash: 'Команда',
   PowerShell: 'Команда',
   Read: 'Чтение',
@@ -27,18 +29,18 @@ const KIND: Record<string, string> = {
   Skill: 'Навык',
   WebFetch: 'Запрос в интернете',
   WebSearch: 'Запрос в интернете',
+  AskUserQuestion: 'Вопрос',
 };
 
 const MONTHS = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 
 function dayLabel(iso: string): string {
   const d = new Date(iso);
-  const t = d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
   const today = new Date();
   const yesterday = new Date(Date.now() - 86_400_000);
-  if (d.toDateString() === today.toDateString()) return `Сегодня ${t}`;
-  if (d.toDateString() === yesterday.toDateString()) return `Вчера ${t}`;
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${t}`;
+  if (d.toDateString() === today.toDateString()) return 'Сегодня';
+  if (d.toDateString() === yesterday.toDateString()) return 'Вчера';
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
 function itemAt(item: FeedItem): string {
@@ -46,35 +48,75 @@ function itemAt(item: FeedItem): string {
 }
 
 /** Markdown → HTML (HTML из исходника не исполняется) + горизонтальный скролл для таблиц. */
-function markdownHtml(text: string): string {
-  return renderMarkdown(text).replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>');
-}
 
 const isWide = (text: string) => /```|\n\|.*\|/.test(text);
 
-async function copy(text: string): Promise<void> {
+async function copy(text: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(text);
+    return true;
   } catch {
-    /* без https буфер недоступен */
+    return false;
   }
 }
 
-const ClaudeBubble = memo(function ClaudeBubble({ text, cursor }: { text: string; cursor?: boolean }) {
+const clock = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' });
+const fullTime = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeStyle: 'medium' });
+
+function MessageTools({ text, at, mine }: { text: string; at?: string; mine: boolean }) {
+  const [feedback, setFeedback] = useState('');
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const timestamp = at ? Date.parse(at) : NaN;
+  const label = mine ? 'Копировать моё сообщение' : 'Копировать ответ агента';
+  const failed = feedback === 'Не удалось скопировать';
+
+  async function copyMessage() {
+    const ok = await copy(text);
+    window.clearTimeout(timer.current);
+    setFeedback(ok ? 'Скопировано' : 'Не удалось скопировать');
+    timer.current = window.setTimeout(() => setFeedback(''), ok ? 1500 : 3000);
+  }
+
   return (
-    <div class={`bubble bubble--claude${isWide(text) ? ' bubble--wide' : ''}`}>
-      <div class="prose" dangerouslySetInnerHTML={{ __html: markdownHtml(text) }} />
-      {cursor && <span class="stream__cursor" aria-hidden="true" />}
+    <div class="message-tools">
+      {Number.isFinite(timestamp) && (
+        <time dateTime={at} title={fullTime.format(timestamp)}>{clock.format(timestamp)}</time>
+      )}
+      <button type="button" class="message-copy" onClick={copyMessage} title={feedback || label}
+        aria-label={label} data-state={failed ? 'error' : feedback ? 'success' : undefined}>
+        <Icon name={failed ? 'alert' : feedback ? 'check' : 'copy'} size={17} />
+      </button>
+      <span role="status" class={failed ? 'copy-error' : 'sr-only'}>{feedback}</span>
+    </div>
+  );
+}
+
+const TextMessage = memo(function TextMessage({ text, at, mine = false, cursor }: {
+  text: string; at?: string; mine?: boolean; cursor?: boolean;
+}) {
+  return (
+    <div class={mine ? 'message-line message-line--me' : 'message-line'}>
+      {mine ? (
+        <div class="bubble bubble--me">{text.split(/(https?:\/\/[^\s<>]+)/gi).map((part, i) =>
+          i % 2 ? <a href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part)}</div>
+      ) : (
+        <div class={`bubble bubble--claude${isWide(text) ? ' bubble--wide' : ''}`}>
+          <MessageBody html={renderMarkdown(text)} />
+          {cursor && <span class="stream__cursor" aria-hidden="true" />}
+        </div>
+      )}
+      <MessageTools text={text} at={at} mine={mine} />
     </div>
   );
 });
 
 /** Ответ Claude и картинки, пути к которым он упомянул. */
-function AssistantItem({ chatId, text }: { chatId: string; text: string }) {
-  const images = useMemo(() => imagePaths(text).map((p) => ({ url: fileImageUrl(chatId, p), alt: p })), [chatId, text]);
+function AssistantItem({ chatId, text, at, cursor }: { chatId: string; text: string; at?: string; cursor?: boolean }) {
+  const images = useMemo(() => cursor ? [] : imagePaths(text).map((p) => ({ url: fileImageUrl(chatId, p), alt: p })), [chatId, text, cursor]);
   return (
     <>
-      <ClaudeBubble text={text} />
+      <TextMessage text={text} at={at} cursor={cursor} />
       <ImageStrip items={images} hideMissing />
     </>
   );
@@ -88,6 +130,8 @@ export const CONTINUE_TEXT = 'Продолжай с того места, где 
 
 const mediaItems = (ids: string[] | undefined) => (ids ?? []).map((id) => ({ url: mediaUrl(id), alt: 'Картинка' }));
 
+const isQuestion = (a: Action) => !!a.permission?.questions?.length;
+
 function actionState(a: Action): { cls: string; text: string; icon?: string } {
   if (a.hook) {
     switch (a.hook.status) {
@@ -98,9 +142,9 @@ function actionState(a: Action): { cls: string; text: string; icon?: string } {
       case 'completed': return { cls: 'ok', text: a.hook.durationMs == null ? 'Готово' : a.hook.durationMs + ' мс', icon: 'check' };
     }
   }
-  if (a.outcome === 'deny') return { cls: 'deny', text: 'Запрещено', icon: 'x' };
+  if (a.outcome === 'deny') return isQuestion(a) ? { cls: 'deny', text: 'Без ответа', icon: 'x' } : { cls: 'deny', text: 'Запрещено', icon: 'x' };
   if (a.outcome === 'cancelled' && !a.result) return { cls: 'deny', text: 'Отменено', icon: 'x' };
-  if (a.permission && !a.outcome) return { cls: 'wait', text: 'Ждёт решения', icon: 'alert' };
+  if (a.permission && !a.outcome) return { cls: 'wait', text: isQuestion(a) ? 'Ждёт ответа' : 'Ждёт решения', icon: 'alert' };
   if (!a.result) return { cls: 'run', text: 'Выполняется' };
   if (a.result.isError) return { cls: 'error', text: 'Ошибка', icon: 'alert' };
   return { cls: 'ok', text: '', icon: 'check' };
@@ -112,7 +156,9 @@ function ActionItem({ action }: { action: Action }) {
   const st = actionState(action);
   const kind = KIND[action.use.name] ?? action.use.name;
   const result = action.result;
-  const showOutput = open || (result?.isError ?? false);
+  const question = isQuestion(action);
+  // У вопроса «ошибка» — это просто «не стал отвечать», строка под действием уже это говорит.
+  const showOutput = open || (!question && (result?.isError ?? false));
 
   return (
     <div class={`action${open ? ' action--open' : ''}`}>
@@ -149,21 +195,38 @@ function ActionItem({ action }: { action: Action }) {
         </div>
       )}
 
-      {action.permission && (
+      {action.permission && isQuestion(action) && action.outcome === 'allow' && action.answers ? (
+        <dl class="action__answers">
+          {Object.entries(action.answers).map(([q, a]) => (
+            <div key={q}>
+              <dt>{q}</dt>
+              <dd>{a}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : action.permission && (
         <p class={`action__perm action__perm--${action.outcome ?? 'wait'}`}>
-          {action.outcome === 'allow'
-            ? 'Разрешено тобой'
-            : action.outcome === 'deny'
-              ? 'Запрещено тобой'
+          {isQuestion(action)
+            ? action.outcome === 'deny'
+              ? 'Ты не стал отвечать'
               : action.outcome === 'cancelled'
-                ? 'Запрос отменён'
-                : 'Запрошено разрешение'}
+                ? 'Вопрос отменён'
+                : 'Ждёт твоего ответа'
+            : action.outcome === 'allow'
+              ? 'Разрешено тобой'
+              : action.outcome === 'deny'
+                ? 'Запрещено тобой'
+                : action.outcome === 'cancelled'
+                  ? 'Запрос отменён'
+                  : 'Запрошено разрешение'}
         </p>
       )}
 
       {showOutput && result && (
         <div class={`output${full ? ' output--full' : ''}`}>
-          <div class={`output__label${result.isError ? ' output__label--error' : ''}`}>{result.isError ? 'Ошибка команды' : 'Вывод'}</div>
+          <div class={`output__label${result.isError && !question ? ' output__label--error' : ''}`}>
+            {question ? 'Что получил агент' : result.isError ? 'Ошибка команды' : 'Вывод'}
+          </div>
           <pre>{result.preview || '(пусто)'}</pre>
           <div class="output__tools">
             <button type="button" class="btn btn--ghost btn--small" onClick={() => setFull(!full)}>
@@ -173,7 +236,7 @@ function ActionItem({ action }: { action: Action }) {
               Копировать
             </button>
           </div>
-          {result.preview.length >= 1500 && <p class="perm__note">Показан фрагмент до 1500 символов. Полный вывод — на ноутбуке.</p>}
+          {result.preview.length >= 1500 && <p class="perm__note">Показан фрагмент до 1500 символов. Полный вывод — на компьютере.</p>}
         </div>
       )}
     </div>
@@ -185,6 +248,7 @@ function ActionGroup(props: { actions: Action[]; open: boolean; live: boolean; o
   const hooks = !!actions[0].hook;
   const running = actions.some(a => a.hook ? a.hook.status === 'running' : !a.result && !a.outcome);
   const waiting = actions.some((a) => a.permission && !a.outcome);
+  const asking = actions.some((a) => a.permission && !a.outcome && isQuestion(a));
   // «Живая» группа — последняя в ленте, пока Claude работает. Строку текущего действия
   // держим и в паузах между вызовами: иначе она пропадает и появляется на каждом
   // инструменте, и лента дёргается. Сворачиваем один раз — когда пошёл текст или ход кончился.
@@ -199,14 +263,14 @@ function ActionGroup(props: { actions: Action[]; open: boolean; live: boolean; o
   const label =
     base +
     (waiting
-      ? ' · ждёт решения'
+      ? asking ? ' · ждёт ответа' : ' · ждёт решения'
       : busy
         ? ' · выполняется'
         : errors
           ? ` · ${countLabel(errors, 'ошибка', 'ошибки', 'ошибок')}`
           : denied
             ? single
-              ? ' · запрещено'
+              ? isQuestion(first) ? ' · без ответа' : ' · запрещено'
               : ` · ${countLabel(denied, 'запрет', 'запрета', 'запретов')}`
             : '');
   const last = actions.find(a => a.hook?.status === 'running') ?? actions[actions.length - 1];
@@ -340,7 +404,7 @@ function limitSelectAllToMessage() {
 export function Feed(props: {
   chatId: string;
   entries: StoredEntry[];
-  streaming: string;
+  streaming?: { text: string; startedAfterSeq?: number };
   working: boolean;
   waiting: boolean;
   onRetry?: (text: string) => void;
@@ -348,10 +412,33 @@ export function Feed(props: {
   onContinue?: () => Promise<unknown>;
 }) {
   const agent = useAgent(useApp((s) => s.chats[props.chatId]));
-  useEffect(limitSelectAllToMessage, [props.chatId]);
+  const project = useApp(s => s.chats[props.chatId]?.projectId);
+  const projects = useApp(s => s.projects);
+  const [preview, setPreview] = useState<{ src: string; alt: string } | null>(null);
+
+  function openInlineImage(event: MouseEvent) {
+    if (!(event.target instanceof Element)) return;
+    const anchor = event.target.closest('.prose a, .bubble--me a');
+    const raw = anchor?.getAttribute('href') || event.target.closest('[data-project-file]')?.getAttribute('data-project-file');
+    if (raw && project && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+      const target = resolveFile(raw, { project, file: '' }, projects);
+      if (target) {
+        event.preventDefault();
+        openFile(target);
+        return;
+      }
+    }
+    const image = event.target.closest('.inline-image')?.querySelector('img');
+    if (!image?.naturalWidth) return;
+    reserveBackEntry();
+    setPreview({ src: image.currentSrc || image.src, alt: image.alt || 'Изображение' });
+  }
+
   const [openGroups, setOpenGroups] = useState<Set<number>>(() => new Set());
+  useEffect(limitSelectAllToMessage, [props.chatId]);
   const previews = useApp(s => s.codexImagePreviews);
-  const items: FeedItem[] = buildFeed(props.entries, agent.id === 'codex' ? previews === true : undefined);
+  // Пока настройка не загрузилась, показываем картинки, как по умолчанию на сервере.
+  const items: FeedItem[] = buildFeed(props.entries, agent.id === 'codex' ? previews !== false : undefined);
   const lastUser = [...props.entries].reverse().find((e) => e.kind === 'user') as Extract<StoredEntry, { kind: 'user' }> | undefined;
   const lastItem = items[items.length - 1];
   // Последняя группа действий, пока Claude работает и ещё не пишет текст, сама
@@ -379,14 +466,19 @@ export function Feed(props: {
     !!lastEntry &&
     ((lastEntry.kind === 'system' && INTERRUPTED_RE.test(lastEntry.text)) || (lastEntry.kind === 'result' && !!lastEntry.stopped));
 
+  const pending: FeedItem | undefined = props.streaming ? {
+    type: 'assistant', entry: { kind: 'assistant', seq: -1, at: '', ...props.streaming },
+  } : undefined;
+  if (pending) placeReply(items, pending);
+  let answer = 0;
   let prevDay = '';
   return (
-    <div class="feed">
+    <div class="feed" onClick={openInlineImage}>
       {items.map((item) => {
         const at = itemAt(item);
         const day = new Date(at).toDateString();
-        const datePill = day !== prevDay ? <div class="pill-note">{dayLabel(at)}</div> : null;
-        prevDay = day;
+        const datePill = item !== pending && day !== prevDay ? <div class="pill-note">{dayLabel(at)}</div> : null;
+        if (item !== pending) prevDay = day;
         let body;
         switch (item.type) {
           case 'toolImages':
@@ -410,16 +502,16 @@ export function Feed(props: {
               <>
                 {item.entry.delivery && (
                   <span class="feed__delivery">
-                    {item.entry.delivery === 'steer' ? 'Передано в текущий ход' : 'Отправлено в очередь'}
+                    {item.entry.delivery === 'steer' ? 'Уточнение к текущей задаче' : 'Отправлено в очередь'}
                   </span>
                 )}
                 <ImageStrip items={mediaItems(item.entry.images)} align="end" />
-                {item.entry.text && <div class="bubble bubble--me">{item.entry.text}</div>}
+                {item.entry.text && <TextMessage mine text={item.entry.text} at={item.entry.at} />}
               </>
             );
             break;
           case 'assistant':
-            body = <AssistantItem chatId={props.chatId} text={item.entry.text} />;
+            body = <AssistantItem chatId={props.chatId} text={item.entry.text} at={item.entry.at || undefined} cursor={item === pending} />;
             break;
           case 'actions':
             body = (
@@ -455,7 +547,7 @@ export function Feed(props: {
             break;
         }
         return (
-          <Fragment key={item.type === 'actions' ? `g${item.key}` : item.entry.seq}>
+          <Fragment key={item.type === 'assistant' ? `${props.chatId}:a${answer++}` : item.type === 'actions' ? `g${item.key}` : item.entry.seq}>
             {datePill}
             {body}
             {canContinue && item === lastItem && <ContinueButton onContinue={props.onContinue!} />}
@@ -463,7 +555,6 @@ export function Feed(props: {
         );
       })}
 
-      {props.streaming && <ClaudeBubble text={props.streaming} cursor />}
       {showTyping && (
         <div class="bubble bubble--claude" aria-live="off">
           <span class="typing">
@@ -476,6 +567,7 @@ export function Feed(props: {
           </span>
         </div>
       )}
+      {preview && <ImageViewer src={preview.src} alt={preview.alt} onClose={() => setPreview(null)} />}
     </div>
   );
 }

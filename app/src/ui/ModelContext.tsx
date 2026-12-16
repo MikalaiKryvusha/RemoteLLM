@@ -13,12 +13,13 @@ export const EFFORT_TEXT: Record<EffortLevel, string> = {
 };
 
 /** Короткое имя модели для меню: «Opus 5.5», «Sonnet 5.5 · Высокое». */
-export function modelLabel(chat: Pick<Chat, 'model' | 'modelChoice' | 'effort'>, models?: ModelInfo[]): string {
+export function modelLabel(chat: Pick<Chat, 'model' | 'modelChoice' | 'effort' | 'fast'>, models?: ModelInfo[]): string {
   const choice = chat.modelChoice;
   const pick = models?.find((m) => m.value === (choice ?? 'default'));
   const actual = chat.model ? prettyId(chat.model) : pick ? shortName(pick) : '';
   const name = choice ? (pick ? shortName(pick) : actual || choice) : `По умолчанию${actual ? ` · ${actual}` : ''}`;
-  return chat.effort ? `${name} · ${EFFORT_TEXT[chat.effort]}` : name;
+  const speed = chat.fast ? '⚡ Fast · ' : '';
+  return speed + (chat.effort ? `${name} · ${EFFORT_TEXT[chat.effort]}` : name);
 }
 
 /** «Opus 5.5 · For complex work…» → «Opus 5.5». */
@@ -47,6 +48,54 @@ function modelHint(m: ModelInfo): string {
   return HINT_RU[hint.toLowerCase()] ?? hint;
 }
 
+function EffortSlider({ levels, value, model, disabled, onChange, fast, onFast }: {
+  fast: boolean;
+  onFast?: (enabled: boolean) => void;
+  levels: EffortLevel[];
+  value: EffortLevel | '';
+  model: string;
+  disabled: boolean;
+  onChange: (level: EffortLevel | '') => void;
+}) {
+  const options: (EffortLevel | '')[] = ['', ...levels];
+  const index = Math.max(0, options.indexOf(value));
+  const selected = options[index];
+  const label = selected ? EFFORT_TEXT[selected] : 'По умолчанию';
+  return (
+    <div class="effort">
+      {onFast && (
+        <button type="button" class="effort__fast" disabled={disabled} aria-pressed={fast}
+          aria-label="Ускорение Fast" aria-describedby="fast-note"
+          title={fast ? 'Выключить Fast' : 'Включить Fast'} onClick={() => onFast(!fast)}>
+          <svg width="25" height="25" viewBox="0 0 24 24" fill={fast ? 'currentColor' : 'none'} stroke="currentColor"
+            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2 4 14h7l-1 8 10-12h-7z" />
+          </svg>
+        </button>
+      )}
+      <strong class="effort__value">{levels.length ? label : model}</strong>
+      {levels.length > 0 && <span class="effort__model">{model}</span>}
+      {onFast && (
+        <div id="fast-note" class="effort__notice" aria-live="polite">
+          {fast ? 'Fast включён · повышенный расход лимита' : 'Fast ускоряет ответ и расходует больше лимита'}
+        </div>
+      )}
+      {levels.length > 0 && (
+        <div class="effort__slider" style={{ '--progress': (index / levels.length) * 100 + '%' }}>
+          <div class="effort__track" aria-hidden="true">
+            <div class="effort__ticks">
+              {options.map(level => <span key={level} />)}
+            </div>
+          </div>
+          <input type="range" min={0} max={levels.length} step={1} value={index} disabled={disabled}
+            aria-label="Уровень рассуждений" aria-valuetext={label}
+            onInput={e => onChange(options[e.currentTarget.valueAsNumber])} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 /**
  * Выбор модели и усилия. value/effort: '' — по умолчанию.
  * Используется и в меню чата, и при создании нового чата.
@@ -57,14 +106,16 @@ export function ModelSheet(props: {
   effort: EffortLevel | '';
   offline: boolean;
   note?: string;
-  onApply: (model: string, effort: EffortLevel | '') => Promise<void> | void;
+  fast?: boolean;
+  onApply: (model: string, effort: EffortLevel | '', fast?: boolean) => Promise<void> | void;
   onClose: () => void;
 }) {
   const agent = useAgent(props.chat);
   const [models, setModels] = useState<ModelInfo[] | null>(null);
   const [loadError, setLoadError] = useState('');
   const [model, setModel] = useState(props.value || 'default');
-  const [effort, setEffort] = useState<EffortLevel | ''>(props.effort);
+  const [speed, setSpeed] = useState(props.fast);
+  const [choice, setEffort] = useState<EffortLevel | ''>(props.effort);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -75,19 +126,19 @@ export function ModelSheet(props: {
   useEffect(load, []);
 
   const current = models?.find((m) => m.value === model);
-  const levels = current?.effortLevels ?? [];
-  // Усилие, которого нет у новой модели, сбрасываем на «по умолчанию».
-  useEffect(() => {
-    if (effort && models && !levels.includes(effort)) setEffort('');
-  }, [model, models]);
+  const supportsFast = agent.id === 'codex' && !!current?.supportsFast;
+  const fast = supportsFast ? speed : props.fast ? false : undefined;
+  const levels = (Object.keys(EFFORT_TEXT) as EffortLevel[]).filter(level => current?.effortLevels.includes(level));
+  // Сохранённая ранее настройка может исчезнуть из списка поддерживаемых уровней.
+  const effort = choice && levels.includes(choice) ? choice : '';
 
   async function apply() {
     const m = model === 'default' ? '' : model;
-    if (m === props.value && effort === props.effort) return props.onClose();
+    if (m === props.value && effort === props.effort && !!fast === !!props.fast) return props.onClose();
     setBusy(true);
     setError('');
     try {
-      await props.onApply(m, effort);
+      await props.onApply(m, effort, fast);
       props.onClose();
     } catch (err) {
       setError(`Не удалось сменить модель: ${err instanceof Error ? err.message : err}`);
@@ -114,43 +165,35 @@ export function ModelSheet(props: {
         </div>
       ) : (
         <>
-          <div class="choice-list" role="radiogroup" aria-label="Модель">
-            {models.map((m) => (
-              <button
-                type="button"
-                role="radio"
-                aria-checked={model === m.value}
-                class={`choice${model === m.value ? ' choice--on' : ''}`}
-                onClick={() => setModel(m.value)}
-              >
-                <span class="choice__radio" aria-hidden="true" />
-                <span class="choice__body">
-                  <span class="choice__title">{m.value === 'default' ? `По умолчанию · ${shortName(m)}` : shortName(m)}</span>
-                  <span class="choice__hint">{modelHint(m)}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-
-          {levels.length > 0 && (
-            <div class="group">
-              <span class="group__title">Усилие</span>
-              <p class="hint">Чем выше, тем глубже {agent.name} думает, но отвечает дольше и тратит больше лимита.</p>
-              <div class="chips chips--wrap" role="radiogroup" aria-label="Усилие">
-                {(['', ...levels] as (EffortLevel | '')[]).map((lv) => (
-                  <button
-                    type="button"
-                    role="radio"
-                    aria-checked={effort === lv}
-                    class={`chip${effort === lv ? ' chip--on' : ''}`}
-                    onClick={() => setEffort(lv)}
-                  >
-                    {lv ? EFFORT_TEXT[lv] : 'По умолчанию'}
-                  </button>
-                ))}
-              </div>
-            </div>
+          {current && (levels.length > 0 || supportsFast) && (
+            <EffortSlider levels={levels} value={effort} model={shortName(current)} disabled={busy} onChange={setEffort}
+              fast={!!fast} onFast={supportsFast ? setSpeed : undefined} />
           )}
+          <div class="choice-list model-options" role="radiogroup" aria-label="Модель">
+            {models.map((m) => {
+              const hint = modelHint(m);
+              return (
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={model === m.value}
+                  class={`choice${hint ? '' : ' choice--single'}${model === m.value ? ' choice--on' : ''}`}
+                  disabled={busy}
+                  onClick={() => {
+                    setModel(m.value);
+                    if (!m.supportsFast) setSpeed(false);
+                    if (effort && !m.effortLevels.includes(effort)) setEffort('');
+                  }}
+                >
+                  <span class="choice__radio" aria-hidden="true" />
+                  <span class="choice__body">
+                    <span class="choice__title">{m.value === 'default' ? `По умолчанию · ${shortName(m)}` : shortName(m)}</span>
+                    {hint && <span class="choice__hint">{hint}</span>}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </>
       )}
 

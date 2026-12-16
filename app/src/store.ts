@@ -1,17 +1,20 @@
+import { clearAttachmentDrafts } from './attachments';
 import { notifySound, unlockOnInteraction } from './sounds';
+import type { ImageScope, ToolSettings } from './types';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api, ApiError, Socket, token, type ConnState } from './api';
 import type { Agent, Chat, EffortLevel, ImageUpload, ModelInfo, PermissionMode, Project, ServerEvent, SessionInfo, StoredEntry } from './types';
 
 export type State = {
   codexImagePreviews?: boolean;
+  codexImageScope?: ImageScope;
   conn: ConnState;
   projects: Project[];
   chats: Record<string, Chat>;
   /** Лента чата — загружается, когда чат открыли. */
   entries: Record<string, StoredEntry[] | undefined>;
   /** Текст ответа, который агент набирает прямо сейчас. */
-  streaming: Record<string, string>;
+  streaming: Record<string, { text: string; startedAfterSeq?: number } | undefined>;
   /** Служебная активность, например «compacting». */
   activity: Record<string, string | null>;
   loaded: boolean;
@@ -98,6 +101,7 @@ export function logout(): void {
   window.removeEventListener('pointerup', unlockOnInteraction, true);
   window.removeEventListener('keydown', unlockOnInteraction, true);
   socket.stop();
+  clearAttachmentDrafts();
   token.clear();
   set({ conn: 'offline', chats: {}, entries: {}, streaming: {}, activity: {}, loaded: false });
 }
@@ -114,7 +118,8 @@ async function loadAll(): Promise<void> {
     const next: Record<string, Chat> = {};
     for (const c of Object.values(s.chats)) if (c.archived) next[c.id] = c;
     for (const c of chats) next[c.id] = c;
-    return { projects, chats: next, agent, loaded: true, codexImagePreviews: settings?.codexImagePreviews };
+    return { projects, chats: next, agent, loaded: true, codexImagePreviews: settings?.codexImagePreviews,
+      codexImageScope: settings?.codexImageScope };
   });
   for (const id of Object.keys(state.entries)) void syncEntries(id);
 }
@@ -142,7 +147,7 @@ async function syncEntries(chatId: string): Promise<void> {
 function handleEvent(ev: ServerEvent): void {
   switch (ev.type) {
     case 'toolSettings':
-      set({ codexImagePreviews: ev.codexImagePreviews });
+      set({ codexImagePreviews: ev.codexImagePreviews, codexImageScope: ev.codexImageScope });
       return;
     case 'hello':
       void loadAll();
@@ -154,7 +159,7 @@ function handleEvent(ev: ServerEvent): void {
     case 'entry': {
       const { chatId, entry } = ev;
       const chat = state.chats[chatId];
-      if (chat?.agent?.id === 'codex' && !chat.archived) notifySound(chatId, entry);
+      if (chat && !chat.archived) notifySound(chatId, entry);
       if (entry.kind === 'assistant' || entry.kind === 'result' || entry.kind === 'error') clearStreaming(chatId);
       const cur = state.entries[chatId];
       if (!cur) return; // чат не открыт — загрузится при открытии
@@ -164,7 +169,10 @@ function handleEvent(ev: ServerEvent): void {
       return;
     }
     case 'delta':
-      set((s) => ({ streaming: { ...s.streaming, [ev.chatId]: (s.streaming[ev.chatId] ?? '') + ev.text } }));
+      set((s) => ({ streaming: { ...s.streaming, [ev.chatId]: {
+        text: (s.streaming[ev.chatId]?.text ?? '') + ev.text,
+        startedAfterSeq: ev.startedAfterSeq ?? s.streaming[ev.chatId]?.startedAfterSeq,
+      } } }));
       return;
     case 'activity':
       set((s) => ({ activity: { ...s.activity, [ev.chatId]: ev.status } }));
@@ -174,7 +182,7 @@ function handleEvent(ev: ServerEvent): void {
 
 function clearStreaming(chatId: string): void {
   if (!state.streaming[chatId]) return;
-  set((s) => ({ streaming: { ...s.streaming, [chatId]: '' } }));
+  set((s) => ({ streaming: { ...s.streaming, [chatId]: undefined } }));
 }
 
 function putChat(chat: Chat): Chat {
@@ -185,7 +193,7 @@ function putChat(chat: Chat): Chat {
 /** Изменить чат на сервере; в демо-режиме — только локально. */
 async function patchChat(
   chatId: string,
-  patch: Pick<Parameters<typeof api.patchChat>[1], 'title' | 'permissionMode' | 'messageMode' | 'archived' | 'unread'>,
+  patch: Pick<Parameters<typeof api.patchChat>[1], 'title' | 'permissionMode' | 'messageMode' | 'confirmations' | 'archived' | 'unread'>,
 ): Promise<Chat> {
   if (state.demo) return putChat({ ...state.chats[chatId], ...patch });
   return putChat(await api.patchChat(chatId, patch));
@@ -213,13 +221,12 @@ async function checkPermission(chatId: string, requestId: string) {
 }
 
 export const actions = {
-  setToolPreviews: async (value: boolean) => {
-    const settings = await api.setToolPreviews(value);
-    set({ codexImagePreviews: settings.codexImagePreviews });
-  },
-  setConfirmations: async (id: string, confirmations: NonNullable<Chat['confirmations']>) =>
-    putChat(await api.patchChat(id, { confirmations })),
   checkPermission,
+  setConfirmations: (id: string, confirmations: NonNullable<Chat['confirmations']>) => patchChat(id, { confirmations }),
+  setToolPreviews: async (value: Partial<ToolSettings>) => {
+    const settings = await api.setToolPreviews(value);
+    set({ codexImagePreviews: settings.codexImagePreviews, codexImageScope: settings.codexImageScope });
+  },
   openChat: async (chatId: string) => {
     if (state.demo) return;
     if (!state.entries[chatId]) {
@@ -246,9 +253,9 @@ export const actions = {
   enableFullAuto: async (id: string, projectId: string, engineId: string, fullAccess: boolean) =>
     putChat(await api.enableFullAuto(id, projectId, engineId, fullAccess)),
   interrupt: (chatId: string) => api.interrupt(chatId),
-  answer: async (chatId: string, requestId: string, decision: 'allow' | 'deny', always = false, message?: string) => {
+  answer: async (chatId: string, requestId: string, decision: 'allow' | 'deny', always = false, message?: string, answers?: Record<string, string>) => {
     try {
-      await api.answer(chatId, requestId, decision, always, message);
+      await api.answer(chatId, requestId, decision, always, message, answers);
     } catch (err) {
       if (!(err instanceof ApiError && err.status === 404)) throw err;
     }
@@ -259,21 +266,21 @@ export const actions = {
     projectId: string,
     mode: PermissionMode,
     firstMessage: string,
-    opts: { model?: string; effort?: EffortLevel; images?: ImageUpload[]; autoEngine?: string; fullAccess?: boolean } = {},
+    opts: { model?: string; effort?: EffortLevel; fast?: boolean; images?: ImageUpload[]; autoEngine?: string; fullAccess?: boolean } = {},
   ) => {
     let chat = putChat(await api.createChat(projectId, mode));
     set((s) => ({ entries: { ...s.entries, [chat.id]: [] } }));
-    if (opts.model || opts.effort) {
-      chat = putChat(await api.patchChat(chat.id, { model: opts.model ?? '', effort: opts.effort ?? '' }));
+    if (opts.model || opts.effort || opts.fast !== undefined) {
+      chat = putChat(await api.patchChat(chat.id, { model: opts.model ?? '', effort: opts.effort ?? '', fast: opts.fast }));
     }
     if (opts.autoEngine) chat = await actions.enableFullAuto(chat.id, projectId, opts.autoEngine, opts.fullAccess === true);
     if (firstMessage.trim() || opts.images?.length) await api.send(chat.id, firstMessage, opts.images);
     return chat;
   },
   /** model и effort: '' — по умолчанию. */
-  setModel: async (chatId: string, model: string, effort: EffortLevel | '') => {
-    if (state.demo) return putChat({ ...state.chats[chatId], modelChoice: model || undefined, effort: effort || undefined });
-    return putChat(await api.patchChat(chatId, { model, effort }));
+  setModel: async (chatId: string, model: string, effort: EffortLevel | '', fast?: boolean) => {
+    if (state.demo) return putChat({ ...state.chats[chatId], modelChoice: model || undefined, effort: effort || undefined, fast });
+    return putChat(await api.patchChat(chatId, { model, effort, fast }));
   },
   rename: (chatId: string, title: string) => patchChat(chatId, { title }),
   setMode: (chatId: string, permissionMode: PermissionMode) => patchChat(chatId, { permissionMode }),

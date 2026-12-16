@@ -3,15 +3,20 @@ import type { EffortLevel, Engine, EngineContext, EngineSession, ModelView, Outg
 import { errorText } from '../../errors.js';
 import { Items, modelView, modes, policy, type Item, type Model } from './convert.js';
 import { launch, Rpc, type Id, type Launch, type Message } from './rpc.js';
-import { projectHooks, type HookChange } from './hooks.js';
+import { hookConfigVersion, projectHooks, type HookChange } from './hooks.js';
 import { compactAt, windowModels, type WindowConfig } from './window.js';
 
 type CodexOptions = SessionOptions & { fullAuto?: boolean; fullAccess?: boolean };
 
 type Prompt = { key: string; text: string; images: OutgoingImage[] };
 type Turn = { id: string; status: string; error?: { message?: string } };
-type Active = { key: string; id?: string; model: string; effort?: string; started: number; items: Items; stopping: boolean };
-type Thread = { thread: { id: string }; model: string; reasoningEffort?: string };
+type Active = {
+  key: string; id?: string; model: string; effort?: string; started: number; items: Items; stopping: boolean;
+  /** Codex уже прислал событие этого хода: только теперь он примет turn/interrupt. */
+  running?: boolean;
+  interruptSent?: boolean;
+};
+type Thread = { thread: { id: string; cwd?: string }; cwd?: string; model: string; reasoningEffort?: string };
 
 function turnInput(text: string, images: OutgoingImage[]) {
   return [
@@ -24,7 +29,11 @@ class CodexSession implements EngineSession {
   private catalog: Awaited<ReturnType<typeof windowModels>> = [];
   private windowConfig?: WindowConfig;
   private rpc: Rpc;
+  private hooksVersion: string;
   private thread?: Thread;
+  get cwd(): string {
+    return this.thread?.cwd ?? this.thread?.thread.cwd ?? this.opts.cwd;
+  }
   private earlyHooks: Message[] = [];
   private hookRuns = new Map<string, string[]>();
   private queue: Prompt[] = [];
@@ -36,6 +45,7 @@ class CodexSession implements EngineSession {
   readonly done: Promise<void>;
 
   constructor(private opts: CodexOptions, run: Launch, private context: EngineContext) {
+    this.hooksVersion = hookConfigVersion(opts.cwd);
     this.rpc = new Rpc(run(opts.cwd), (msg) => this.receive(msg));
     this.done = this.rpc.done.finally(() => this.cleanup());
     void this.open().catch((err) => this.rpc.fail(err));
@@ -89,11 +99,6 @@ class CodexSession implements EngineSession {
     if (!this.thread || this.active || this.closing) return;
     const next = this.queue.shift();
     if (!next) return;
-    // До первого сообщения Codex может ещё не записать новый диалог на диск.
-    if (!this.announced) {
-      this.opts.events.started({ sessionId: this.thread.thread.id, model: this.thread.model });
-      this.announced = true;
-    }
     const model = this.opts.model ?? this.thread.model;
     const effort = this.opts.effort ?? this.thread.reasoningEffort;
     const active: Active = {
@@ -101,23 +106,45 @@ class CodexSession implements EngineSession {
       items: new Items(this.opts.events, this.context, this.opts.cwd),
     };
     this.active = active;
+    // started публикует чат на телефоне. К этому моменту steerTarget уже должен указывать на первый ход.
+    if (!this.announced) {
+      this.opts.events.started({ sessionId: this.thread.thread.id, model: this.thread.model });
+      this.announced = true;
+    }
+    void this.startTurn(active, next).catch(err => {
+      if (this.active === active && !this.closing) this.finish('failed', errorText(err));
+    });
+  }
+
+  private async startTurn(active: Active, next: Prompt): Promise<void> {
+    const version = hookConfigVersion(this.cwd);
+    if (version !== this.hooksVersion) {
+      // hooks/list видит новую версию сразу, но открытый поток Codex хранит старые
+      // разрешения. Перечитываем их в том же процессе, не записывая правок.
+      const result = await this.rpc.call<{ status: string }>('config/batchWrite', {
+        edits: [], reloadUserConfig: true,
+      });
+      if (this.closing || this.active !== active) return;
+      if (active.stopping) return this.finish('interrupted');
+      if (result.status !== 'ok' || hookConfigVersion(this.cwd) !== version) {
+        throw new Error('Настройки Codex изменились во время обновления. Повторите отправку.');
+      }
+      this.hooksVersion = version;
+    }
+    const { model, effort } = active;
     const { sandboxPolicy, approvalPolicy, approvalsReviewer } = policy(this.opts.permissionMode, this.opts.fullAuto, this.opts.fullAccess);
     const input = turnInput(next.text, next.images);
     // Codex запоминает переопределения между ходами. Явно передаём выбранные настройки на каждый ход.
     this.opts.events.model(model);
-    void this.rpc.call<{ turn: Turn }>('turn/start', {
-      threadId: this.thread.thread.id, input, model, effort,
+    const { turn } = await this.rpc.call<{ turn: Turn }>('turn/start', {
+      threadId: this.thread!.thread.id, input, model, effort,
+      ...(this.opts.fast === undefined ? {} : { serviceTierForTurn: this.opts.fast ? 'priority' : 'default' }),
       sandboxPolicy, approvalPolicy, approvalsReviewer,
-    }).then(({ turn }) => {
-      if (this.active !== active || this.closing) return;
-      if (!turn.id) throw new Error('Codex не вернул идентификатор хода');
-      if (!active.id) {
-        active.id = turn.id;
-        if (active.stopping) this.stopTurn(active);
-      }
-    }).catch((err) => {
-      if (this.active === active && !this.closing) this.finish('failed', errorText(err));
     });
+    if (this.active !== active || this.closing) return;
+    if (!turn.id) throw new Error('Codex не вернул идентификатор хода');
+    // Остановить сразу нельзя: ход ещё не активен. «Стоп» уйдёт с первым событием хода.
+    active.id ??= turn.id;
   }
 
   private receive({ method, params: p, id }: Message): void {
@@ -159,13 +186,15 @@ class CodexSession implements EngineSession {
     }
     const turn = p.turn as Turn | undefined;
     const turnId = turn?.id ?? p.turnId;
-    if (method === 'turn/started' && turn && !a.id) {
-      a.id = turn.id;
-      if (a.stopping) this.stopTurn(a);
-    }
+    if (method === 'turn/started' && turn && !a.id) a.id = turn.id;
     if (!a.id || turnId !== a.id) {
       if (id !== undefined) this.rpc.unsupported(id);
       return;
+    }
+    // Первое событие или запрос по ходу: Codex сделал его активным. Отложенный «Стоп» отправляем сейчас.
+    if (!a.running && method !== 'turn/completed') {
+      a.running = true;
+      if (a.stopping) this.stopTurn(a);
     }
     if (id !== undefined) {
       void this.approve(id, method, p, a).catch((err) => this.rpc.fail(err));
@@ -189,7 +218,7 @@ class CodexSession implements EngineSession {
     } else if (method === 'turn/completed' && turn) {
       this.finish(turn.status, turn.error?.message);
     } else if (method === 'item/agentMessage/delta' && typeof p.delta === 'string') {
-      this.opts.events.delta(p.delta);
+      a.items.delta(typeof p.itemId === 'string' ? p.itemId : undefined, p.delta);
     } else if (method === 'item/started' || method === 'item/completed') {
       a.items.update(p.item as Item, method === 'item/completed');
     }
@@ -219,6 +248,8 @@ class CodexSession implements EngineSession {
       toolName: command ? 'Shell' : 'Edit',
       title: command ? 'Codex просит выполнить команду' : 'Codex просит изменить файлы',
       detail: [p.reason, action].filter(Boolean).join('\n'),
+      // itemId — тот же id, что у записи tool_use этого действия (convert.ts).
+      ...(typeof p.itemId === 'string' ? { toolUseId: p.itemId } : {}),
     }, controller.signal);
     this.requests.delete(id);
     if (!controller.signal.aborted) {
@@ -237,16 +268,21 @@ class CodexSession implements EngineSession {
     }
     if (a.stopping) return;
     a.stopping = true;
-    if (a.id) this.stopTurn(a);
+    this.stopTurn(a);
   }
 
   private stopTurn(a: Active): void {
+    // turn/start возвращает id примерно за секунду до того, как ход станет активным. В это время
+    // Codex отвечает на turn/interrupt «no active turn to interrupt», а ход продолжается.
+    if (!a.id || !a.running || a.interruptSent) return;
+    a.interruptSent = true;
     this.stopTimer = setTimeout(() => this.rpc.fail(new Error('Codex не подтвердил остановку')), 15_000);
     void this.rpc.call('turn/interrupt', { threadId: this.thread!.thread.id, turnId: a.id })
       .catch((err) => { if (this.active === a) this.rpc.fail(err); });
   }
 
   private cleanup(): void {
+    this.active?.items.flushDraft();
     clearTimeout(this.stopTimer);
     for (const controller of this.requests.values()) controller.abort();
     this.requests.clear();
@@ -264,12 +300,15 @@ class CodexSession implements EngineSession {
     this.pump();
   }
 
-  configureNextTurn(settings: Pick<CodexOptions, 'permissionMode' | 'fullAuto' | 'fullAccess' | 'model' | 'effort'>): void {
+  configureNextTurn(settings: Pick<CodexOptions, 'permissionMode' | 'fullAuto' | 'fullAccess' | 'model' | 'effort' | 'fast'>): void {
     Object.assign(this.opts, settings);
   }
 
   async setPermissionMode(mode: PermissionMode): Promise<void> { this.opts.permissionMode = mode; }
-  async setModel(model: string | undefined): Promise<void> { this.opts.model = model; }
+  async setModel(model: string | undefined, fast?: boolean): Promise<void> {
+    this.opts.model = model;
+    this.opts.fast = fast;
+  }
   async setEffort(effort: EffortLevel | undefined): Promise<void> { this.opts.effort = effort; }
 
   close(graceMs: number): void {
@@ -285,6 +324,7 @@ export class CodexEngine implements Engine {
   readonly canSteer = true;
   readonly canFullAuto = true;
   readonly canFullAccess = true;
+  readonly settingsBetweenTurns = true;
   readonly displayName = 'Codex CLI';
   readonly agentName = 'Codex';
   readonly permissionModes = modes.map((m) => m.id);
@@ -316,7 +356,7 @@ export class CodexEngine implements Engine {
         for (const m of page.data) {
           if (m.hidden) continue;
           const view = modelView(m);
-          if (m.isDefault) models.unshift({ value: 'default', displayName: 'Настройки Codex CLI', description: '', effortLevels: view.effortLevels });
+          if (m.isDefault) models.unshift({ value: 'default', displayName: 'Настройки Codex CLI', description: '', effortLevels: view.effortLevels, supportsFast: view.supportsFast });
           models.push(view);
         }
         cursor = page.nextCursor ?? null;

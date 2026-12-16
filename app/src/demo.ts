@@ -95,7 +95,7 @@ export function startDemo(): void {
         title: 'Claude хочет использовать Bash',
         detail: 'git push origin feature/gold-balance',
         canAlways: true,
-        always: { rule: 'Bash(git push:*)', scope: 'в этом проекте, только на этом ноутбуке' },
+        always: { rule: 'Bash(git push:*)', scope: 'в этом проекте, только на этом компьютере' },
       },
     ]),
     wall: feed(70, [
@@ -129,7 +129,7 @@ export function startDemo(): void {
     projects,
     chats: Object.fromEntries(chats.map((c) => [c.id, c])),
     entries,
-    streaming: { anim: 'Собираю веб-версию, чтобы проверить удар в браузере' },
+    streaming: { anim: { text: 'Собираю веб-версию, чтобы проверить удар в браузере' } },
     activity: {},
     demoModels: [
       { value: 'default', displayName: 'Default (recommended)', description: 'Opus 5.5 · For complex work and everyday tasks', resolvedModel: 'claude-opus-5-5', effortLevels: ['low', 'medium', 'high', 'xhigh', 'max'] },

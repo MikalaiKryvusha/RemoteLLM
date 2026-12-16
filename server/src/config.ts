@@ -29,7 +29,7 @@ export type Config = {
   configuredProjects: Project[];
   /**
    * Корни, внутри которых проекты находятся сами: любая папка, где ты уже запускал
-   * агента на ноутбуке (кроме служебных worktree). Пустой список — только projects.
+   * агента на компьютере (кроме служебных worktree). Пустой список — только projects.
    */
   autoProjectRoots: string[];
   /** Движок новых чатов: 'claude' или 'codex' (см. engines/index.ts). Старые чаты остаются на своём. */
@@ -46,6 +46,11 @@ export type Config = {
    * (например, куда Codex сохраняет сгенерированное). Папки проектов открыты всегда.
    */
   imageRoots: string[];
+  /**
+   * Путь к Codex CLI (в Windows — к codex.exe). Не задан — сервер ищет сам: codex.exe в PATH
+   * или внутри npm-пакета за codex.cmd. Нужен для других установок: pnpm, yarn, своя сборка.
+   */
+  codexPath?: string;
 };
 
 
@@ -122,6 +127,10 @@ export function loadConfig(file = CONFIG_FILE): Config {
 
   cfg.dataDir = path.resolve(SERVER_ROOT, cfg.dataDir);
   cfg.publicDir = path.resolve(SERVER_ROOT, cfg.publicDir);
+  cfg.codexPath = typeof cfg.codexPath === 'string' && cfg.codexPath.trim() ? cfg.codexPath.trim() : undefined;
+  if (cfg.codexPath && path.isAbsolute(cfg.codexPath) && !existsSync(cfg.codexPath)) {
+    console.warn(`[config] codexPath не найден: ${cfg.codexPath}`);
+  }
   cfg.imageRoots = (Array.isArray(cfg.imageRoots) ? cfg.imageRoots : []).filter((p) => typeof p === 'string').map((p) => path.resolve(p));
   cfg.autoProjectRoots = (Array.isArray(cfg.autoProjectRoots) ? cfg.autoProjectRoots : [])
     .filter((p) => typeof p === 'string' && existsSync(p))

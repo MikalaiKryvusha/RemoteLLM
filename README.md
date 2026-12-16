@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="15 открытых PR"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="6 открытых PR"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
@@ -48,34 +48,36 @@
 
 **2.4.** На телефоне можно войти по QR-коду без ручного ввода токена. На основном компьютере откройте «Ещё → Подключить телефон → Показать QR-код» и отсканируйте код телефоном. Храните QR-код в тайне. Он содержит токен доступа.
 
-**2.5.** Откройте «Ещё → Настройки → Звуковые оповещения». Включите звук и выберите сигнал и громкость для каждого события Codex. Браузер запомнит настройки. В фоновом режиме звук может прерываться.
+**2.5.** Откройте «Ещё → Настройки → Звуковые оповещения». Включите звук и выберите сигнал и громкость для каждого события в чатах Claude и Codex. Браузер запомнит настройки. В фоновом режиме звук может прерываться.
 
 <a name="pr-ru"></a>
 
 ### 3. Оригинал и форк
 
-**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом][base] на 15 декабря 2026 года.
+**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом][base] на 16 декабря 2026 года.
 
-#### Готово в отдельных ветках
+#### Ветки и обсуждения
+
+Шесть независимых PR можно проверить по отдельности. Fast использует шкалу усилия из [#54]. Читалка пока пересекается с [#52] и [#55]. Ветки с префиксом `rebase-80a6d3d/` могут включать несколько связанных изменений.
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
-| Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [feature/project-reader][project-reader-branch] · [Код][project-reader-code] | [#46][project-reader-issue] |
-| Уточнение во время ответа остаётся под ним и после перезагрузки. Codex обрабатывает его между шагами. Если ответ прерван, уже полученный фрагмент остаётся в истории с пометкой. | [pr/chat-steer][codex-steering-branch] · [Код][codex-steering-code] | PR [#14] · [#47][codex-steering-issue] |
-| В настройках выберите, откуда сохранять изображения после просмотра Codex. По умолчанию доступны текущий проект и разрешённые папки. При выборе всех локальных изображений в истории чата могут остаться личные снимки. | [pr/tool-images][image-scope-branch] · [Код][image-scope-code] | PR [#23] · [#48][image-scope-issue] |
-| Цитаты и блоки кода можно [развернуть](docs/message-blocks/quote.gif) или [скопировать целиком](docs/message-blocks/python.gif) даже в свёрнутом виде. В длинном раскрытом блоке вторая кнопка копирования доступна внизу. | [feature/message-blocks][blocks-branch] · [Код][blocks-code] | [#49][blocks-issue] |
-| Для автоматически найденных проектов Codex использует регистр диска из корня поиска. [Список хуков](docs/hook-trust/list.webp) и [карточка команды](docs/hook-trust/details.webp) показывают путь сессии. Изменения доверия действуют со следующего хода в том же чате. | [pr/windows-hook-path][hook-trust-branch] · [Код][hook-trust-code] | PR [#13] · [#12][hook-trust-issue] |
-| Fast ускоряет генерацию в выбранном чате Codex и может расходовать больше лимита. Доступность зависит от модели и плана. | [feature/codex-fast][fast-branch] · [Код][fast-code] | [#44][fast-issue] |
-| Уровень рассуждений можно выбрать на широкой шкале над списком моделей. Строки без описания компактнее. У списка своя полоса прокрутки. | [feature/effort-slider][effort-branch] · [Код][effort-code] | [#43][effort-issue] |
-| Рядом с сообщением видны время и кнопка копирования. Текст копируется с разметкой и переносами строк. | [feature/copy-message][copy-branch] · [Код][copy-code] | [#42][copy-issue] |
-| Стрелка возвращает из звуковых оповещений в настройки. Пояснения цветов плавно раскрываются и сворачиваются. | [feature/settings-back][nav-branch] · [Код][nav-code] | [#41][nav-issue] |
-| Можно выбрать, отправляет Enter сообщение или добавляет новую строку. Настройка действует в первой задаче и в открытых чатах. | [feature/message-keys][keys-branch] · [Код][keys-code] | [#40][keys-issue] |
-| Шесть вариантов фанфар и «Герой» для уведомлений. У каждого события свой звук и громкость. | [feature/fanfares][sounds-branch] · [Код][sounds-code] | [#38][sounds-issue] |
-| Небольшая прокрутка вверх приостанавливает движение ленты во время ответа. Кнопка возвращает к последнему сообщению. | [feature/adaptive-layout][wide-branch] · [Код][scroll-code] | [#39][scroll-issue] |
-| Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [fix/markdown-image-width][image-branch] · [Код][image-code] | [#37][image-issue] |
-| На компьютере проекты, список чатов и переписка открываются рядом. При выборе проекта открывается верхний чат. Боковые панели можно свернуть. На планшете остаются две области, на телефоне одна. | [feature/adaptive-layout][wide-branch] · [Код][wide-code] | [#36][wide-issue] |
-| «Работают» и «Ждут тебя» показывают число чатов с учётом выбранного проекта и поиска. | [fix/chat-filter-counts][counts-branch] · [Код][counts-code] | [#34][counts-issue] |
-| На значках проектов видны работа агента, запрос действия и завершённая работа. Индикаторы можно отключить в настройках. Ветка включает исправление счётчиков. | [feature/project-indicators][dots-branch] · [Код][dots-code] | [#35][dots-issue] |
+| Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [rebase-80a6d3d/project-reader][project-reader-branch] · [Код][project-reader-code] | [#46][project-reader-issue] |
+| Уточнение во время ответа остаётся под ним и после перезагрузки. Codex обрабатывает его между шагами. Если ответ прерван, уже полученный фрагмент остаётся в истории с пометкой. | [pr/chat-steer][codex-steering-branch] · [Код][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
+| В настройках выберите, откуда сохранять изображения после просмотра Codex. По умолчанию доступны текущий проект и разрешённые папки. При выборе всех локальных изображений в истории чата могут остаться личные снимки. | [pr/tool-images][image-scope-branch] · [Код][image-scope-code] | ✅ [#23] · [#48][image-scope-issue] |
+| Цитаты и блоки кода можно [развернуть](docs/message-blocks/quote.gif) или [скопировать целиком](docs/message-blocks/python.gif) даже в свёрнутом виде. В длинном раскрытом блоке вторая кнопка копирования доступна внизу. | [pr/message-blocks][blocks-branch] · [Код][blocks-code] | 💡 [#55] · [#49][blocks-issue] |
+| Для автоматически найденных проектов Codex использует регистр диска из корня поиска. [Список хуков](docs/hook-trust/list.webp) и [карточка команды](docs/hook-trust/details.webp) показывают путь сессии. Изменения доверия действуют со следующего хода в том же чате. | [pr/windows-hook-path][hook-trust-branch] · [Код][hook-trust-code] | ✅ [#13] · [#12][hook-trust-issue] |
+| Fast ускоряет генерацию в выбранном чате Codex и может расходовать больше лимита. Доступность зависит от модели и плана. | [pr/codex-fast][fast-branch] · [Код][fast-code] | [#44][fast-issue] |
+| Уровень рассуждений можно выбрать на широкой шкале над списком моделей. Строки без описания компактнее. У списка своя полоса прокрутки. | [pr/effort-slider][effort-branch] · [Код][effort-code] | 💡 [#54] · [#43][effort-issue] |
+| Рядом с сообщением видны время и кнопка копирования. Текст копируется с разметкой и переносами строк. | [pr/message-time-copy][copy-branch] · [Код][copy-code] | 💡 [#56] · [#42][copy-issue] |
+| Стрелка возвращает из звуковых оповещений в настройки. Пояснения цветов плавно раскрываются и сворачиваются. | [rebase-80a6d3d/settings-back][nav-branch] · [Код][nav-code] | [#41][nav-issue] |
+| Можно выбрать, отправляет Enter сообщение или добавляет новую строку. Настройка действует в первой задаче и в открытых чатах. | [rebase-80a6d3d/message-keys][keys-branch] · [Код][keys-code] | [#40][keys-issue] |
+| Шесть вариантов фанфар и «Герой» для уведомлений. У каждого события свой звук и громкость. | [pr/fanfares][sounds-branch] · [Код][sounds-code] | 💡 [#53] · [#38][sounds-issue] |
+| Небольшая прокрутка вверх приостанавливает движение ленты во время ответа. Кнопка возвращает к последнему сообщению. | [rebase-80a6d3d/adaptive-layout][wide-branch] · [Код][scroll-code] | [#39][scroll-issue] |
+| Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [pr/markdown-image-width][image-branch] · [Код][image-code] | 💡 [#52] · [#37][image-issue] |
+| На компьютере проекты, список чатов и переписка открываются рядом. При выборе проекта открывается верхний чат. Боковые панели можно свернуть. На планшете остаются две области, на телефоне одна. | [rebase-80a6d3d/adaptive-layout][wide-branch] · [Код][wide-code] | [#36][wide-issue] |
+| «Работают» и «Ждут тебя» показывают число чатов с учётом выбранного проекта и поиска. | [pr/chat-filter-counts][counts-branch] · [Код][counts-code] | 💡 [#51] · [#34][counts-issue] |
+| На значках проектов видны работа агента, запрос действия и завершённая работа. Индикаторы можно отключить в настройках. Ветка включает исправление счётчиков. | [rebase-80a6d3d/project-indicators][dots-branch] · [Код][dots-code] | [#35][dots-issue] |
 
 #### Макет для обсуждения
 
@@ -83,9 +85,9 @@
 
 #### Сравнение возможностей
 
-**3.2.** Автор уже принял пять доработок. В таблице они отмечены галочкой в столбце PR. Решение о включении изменений принимает автор RemoteLLM.
+**3.2.** Автор принял 20 PR, в том числе 15 в составе [#50](https://github.com/JustTryingAI/RemoteLLM/pull/50).
 
-✅ Есть · ➖ Нет · 💡 [Открыто 15 PR][pulls] на 15 декабря 2026 года
+✅ Есть · ➖ Нет · 💡 [Открыто 6 PR][pulls] на 16 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
@@ -94,23 +96,23 @@
 | Чаты с Codex CLI | ✅ | ✅ | ✅ [#3] |
 | Список моделей | Для агента текущего чата | Для агента текущего чата | ✅ [#1] |
 | Режимы работы и доступные действия | Для каждого агента | Для каждого агента | ✅ [#2] |
-| Сообщение во время работы агента | Очередь | Очередь или корректировка задачи в Codex | 💡 [#14] |
+| Сообщение во время работы агента | Очередь или корректировка задачи в Codex | Очередь или корректировка задачи в Codex | ✅ [#14] |
 | Режимы «Авто в проекте» и «Авто» для Codex | ✅ | ✅ | ✅ [#15] |
-| Доверие к хукам Codex и регистр буквы диска в Windows | ➖ | ✅ | 💡 [#13] |
-| Запуски хуков Codex в ленте чата | ➖ | ✅ | 💡 [#28] |
-| Сколько контекста осталось у Codex | ➖ | ✅ | 💡 [#21] |
-| Просмотр изображений из инструментов Codex | ➖ | ✅ | 💡 [#23] |
-| Звуковые оповещения о событиях Codex | ➖ | ✅ | 💡 [#29] |
-| Подтверждение и прокрутка команд | Общие правила | Настройки проекта | 💡 [#20] |
+| Доверие к хукам Codex и регистр буквы диска в Windows | ✅ | ✅ | ✅ [#13] |
+| Запуски хуков Codex в ленте чата | ✅ | ✅ | ✅ [#28] |
+| Сколько контекста осталось у Codex | ✅ | ✅ | ✅ [#21] |
+| Просмотр изображений из инструментов Codex | ✅ | ✅ | ✅ [#23] |
+| Звуковые оповещения для Claude и Codex | ✅ | ✅ | ✅ [#29] |
+| Подтверждение и прокрутка команд | Настройки проекта | Настройки проекта | ✅ [#20] |
 | Обновление кнопки подтверждения при изменении размера блока команды | ✅ | ✅ | ✅ [#10] |
-| Проверка, ждёт ли сервер решения по запросу, если чат обновился с задержкой | ➖ | ✅ | 💡 [#19] |
-| Прокрутка длинного названия чата | ➖ | ✅ | 💡 [#17] |
-| Закрытие нижних панелей жестом вниз | ➖ | ✅ | 💡 [#18] |
-| «Выбрать всё» в Chrome в пределах одного сообщения | ➖ | ✅ | 💡 [#22] |
-| Предпросмотр жеста «Назад» при открытой картинке | Могла повториться картинка | Экран чата | 💡 [#26] |
-| Индикатор связи с компьютером | Статичный | Пульсирующий | 💡 [#24] |
-| Переключатель с анимацией и управлением с клавиатуры | ➖ | ✅ | 💡 [#25] |
-| Анимация выбора радиокнопки | ➖ | ✅ | 💡 [#27] |
+| Проверка, ждёт ли сервер решения по запросу, если чат обновился с задержкой | ✅ | ✅ | ✅ [#19] |
+| Прокрутка длинного названия чата | ✅ | ✅ | ✅ [#17] |
+| Закрытие нижних панелей жестом вниз | ✅ | ✅ | ✅ [#18] |
+| «Выбрать всё» в Chrome в пределах одного сообщения | ✅ | ✅ | ✅ [#22] |
+| Предпросмотр жеста «Назад» при открытой картинке | Экран чата | Экран чата | ✅ [#26] |
+| Индикатор связи с компьютером | Пульсирующий | Пульсирующий | ✅ [#24] |
+| Переключатель с анимацией и управлением с клавиатуры | ✅ | ✅ | ✅ [#25] |
+| Анимация выбора радиокнопки | ✅ | ✅ | ✅ [#27] |
 
 ❤️ Спасибо [JustTryingAI][author], автору RemoteLLM, за возможность с телефона работать с проектами на своём компьютере.
 
@@ -136,7 +138,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="15 open PRs"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="6 open PRs"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
 
@@ -168,34 +170,36 @@
 
 **2.4.** To sign in on your phone without typing the token, open “Ещё → Подключить телефон → Показать QR-код” (More → Connect phone → Show QR code) on your main computer. Scan the code with your phone. Keep it private because it contains your access token.
 
-**2.5.** To enable sound, open “Ещё → Настройки → Звуковые оповещения” (More → Settings → Sound alerts). Turn on sound and choose a tone and volume for each Codex event. Your browser remembers these settings. Your browser may pause playback in the background.
+**2.5.** To enable sound, open “Ещё → Настройки → Звуковые оповещения” (More → Settings → Sound alerts). Turn on sound and choose a tone and volume for each event in Claude and Codex chats. Your browser remembers these settings. Your browser may pause playback in the background.
 
 <a name="pr-en"></a>
 
 ### 3. Upstream and fork
 
-**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream][base] as of December 15, 2026.
+**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream][base] as of December 16, 2026.
 
-#### Ready in separate branches
+#### Branches and discussions
+
+The six open PRs can each be tested independently. Fast builds on the effort slider in [#54]. The reader currently overlaps with [#52] and [#55]. Branches under `rebase-80a6d3d/` may include related changes.
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
-| Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [feature/project-reader][project-reader-branch] · [Code][project-reader-code] | [#46][project-reader-issue] |
-| Guidance sent during a reply stays below it after reload. Codex processes it between steps. If a reply is interrupted, the text received so far stays in the conversation with an interruption label. | [pr/chat-steer][codex-steering-branch] · [Code][codex-steering-code] | PR [#14] · [#47][codex-steering-issue] |
-| Choose which images to save after Codex views them. The default covers the current project and allowed image folders. Allowing all local images can leave copies of private pictures in chat history. | [pr/tool-images][image-scope-branch] · [Code][image-scope-code] | PR [#23] · [#48][image-scope-issue] |
-| [Expand a long quote](docs/message-blocks/quote.gif) or [copy an entire code block](docs/message-blocks/python.gif) while it is still collapsed. Expanded blocks also have a copy button at the bottom. | [feature/message-blocks][blocks-branch] · [Code][blocks-code] | [#49][blocks-issue] |
-| For discovered projects, Codex uses the drive letter case of the configured search root. The [hook list](docs/hook-trust/list.webp) and [command details](docs/hook-trust/details.webp) show the session path. Trust changes take effect on the next turn in the same chat. | [pr/windows-hook-path][hook-trust-branch] · [Code][hook-trust-code] | PR [#13] · [#12][hook-trust-issue] |
-| Fast speeds up generation in one Codex chat and may use more of your allowance. Availability depends on your model and plan. | [feature/codex-fast][fast-branch] · [Code][fast-code] | [#44][fast-issue] |
-| Choose reasoning effort with a full-width slider above the model list. Models without descriptions use shorter rows. The list scrolls independently in tall windows. | [feature/effort-slider][effort-branch] · [Code][effort-code] | [#43][effort-issue] |
-| Timestamps and a copy button next to each text message. Copying preserves Markdown and line breaks. | [feature/copy-message][copy-branch] · [Code][copy-code] | [#42][copy-issue] |
-| Go back one level from sound settings. The color legend expands and collapses smoothly. | [feature/settings-back][nav-branch] · [Code][nav-code] | [#41][nav-issue] |
-| Choose whether Enter sends the message or inserts a line break. The setting applies to the first task and existing chats. | [feature/message-keys][keys-branch] · [Code][keys-code] | [#40][keys-issue] |
-| Six fanfares and Hero for notifications. Each event has its own sound and volume. | [feature/fanfares][sounds-branch] · [Code][sounds-code] | [#38][sounds-issue] |
-| Scroll up slightly to pause automatic scrolling during a reply. Jump back to the latest message with one tap. | [feature/adaptive-layout][wide-branch] · [Code][scroll-code] | [#39][scroll-issue] |
-| Markdown images fit the message bubble. Select an image to open it full screen. | [fix/markdown-image-width][image-branch] · [Code][image-code] | [#37][image-issue] |
-| On desktop, projects, chats and the conversation appear side by side. Choosing a project opens the top chat. The side panels collapse independently. Smaller windows show two panes or a single screen. | [feature/adaptive-layout][wide-branch] · [Code][wide-code] | [#36][wide-issue] |
-| The working and attention filters count chats matching the selected project and search query. | [fix/chat-filter-counts][counts-branch] · [Code][counts-code] | [#34][counts-issue] |
-| Project icons show work in progress, requests for action and completed work. You can turn the indicators off in Settings. This branch includes the counter fix. | [feature/project-indicators][dots-branch] · [Code][dots-code] | [#35][dots-issue] |
+| Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [rebase-80a6d3d/project-reader][project-reader-branch] · [Code][project-reader-code] | [#46][project-reader-issue] |
+| Guidance sent during a reply stays below it after reload. Codex processes it between steps. If a reply is interrupted, the text received so far stays in the conversation with an interruption label. | [pr/chat-steer][codex-steering-branch] · [Code][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
+| Choose which images to save after Codex views them. The default covers the current project and allowed image folders. Allowing all local images can leave copies of private pictures in chat history. | [pr/tool-images][image-scope-branch] · [Code][image-scope-code] | ✅ [#23] · [#48][image-scope-issue] |
+| [Expand a long quote](docs/message-blocks/quote.gif) or [copy an entire code block](docs/message-blocks/python.gif) while it is still collapsed. Expanded blocks also have a copy button at the bottom. | [pr/message-blocks][blocks-branch] · [Code][blocks-code] | 💡 [#55] · [#49][blocks-issue] |
+| For discovered projects, Codex uses the drive letter case of the configured search root. The [hook list](docs/hook-trust/list.webp) and [command details](docs/hook-trust/details.webp) show the session path. Trust changes take effect on the next turn in the same chat. | [pr/windows-hook-path][hook-trust-branch] · [Code][hook-trust-code] | ✅ [#13] · [#12][hook-trust-issue] |
+| Fast speeds up generation in one Codex chat and may use more of your allowance. Availability depends on your model and plan. | [pr/codex-fast][fast-branch] · [Code][fast-code] | [#44][fast-issue] |
+| Choose reasoning effort with a full-width slider above the model list. Models without descriptions use shorter rows. The list scrolls independently in tall windows. | [pr/effort-slider][effort-branch] · [Code][effort-code] | 💡 [#54] · [#43][effort-issue] |
+| Timestamps and a copy button next to each text message. Copying preserves Markdown and line breaks. | [pr/message-time-copy][copy-branch] · [Code][copy-code] | 💡 [#56] · [#42][copy-issue] |
+| Go back one level from sound settings. The color legend expands and collapses smoothly. | [rebase-80a6d3d/settings-back][nav-branch] · [Code][nav-code] | [#41][nav-issue] |
+| Choose whether Enter sends the message or inserts a line break. The setting applies to the first task and existing chats. | [rebase-80a6d3d/message-keys][keys-branch] · [Code][keys-code] | [#40][keys-issue] |
+| Six fanfares and Hero for notifications. Each event has its own sound and volume. | [pr/fanfares][sounds-branch] · [Code][sounds-code] | 💡 [#53] · [#38][sounds-issue] |
+| Scroll up slightly to pause automatic scrolling during a reply. Jump back to the latest message with one tap. | [rebase-80a6d3d/adaptive-layout][wide-branch] · [Code][scroll-code] | [#39][scroll-issue] |
+| Markdown images fit the message bubble. Select an image to open it full screen. | [pr/markdown-image-width][image-branch] · [Code][image-code] | 💡 [#52] · [#37][image-issue] |
+| On desktop, projects, chats and the conversation appear side by side. Choosing a project opens the top chat. The side panels collapse independently. Smaller windows show two panes or a single screen. | [rebase-80a6d3d/adaptive-layout][wide-branch] · [Code][wide-code] | [#36][wide-issue] |
+| The working and attention filters count chats matching the selected project and search query. | [pr/chat-filter-counts][counts-branch] · [Code][counts-code] | 💡 [#51] · [#34][counts-issue] |
+| Project icons show work in progress, requests for action and completed work. You can turn the indicators off in Settings. This branch includes the counter fix. | [rebase-80a6d3d/project-indicators][dots-branch] · [Code][dots-code] | [#35][dots-issue] |
 
 #### Design proposal
 
@@ -203,9 +207,9 @@
 
 #### Feature comparison
 
-**3.2.** Five changes have been merged. A check mark in the PR column identifies them. The author of RemoteLLM decides which changes to merge.
+**3.2.** Upstream has accepted 20 PRs, including 15 in [#50](https://github.com/JustTryingAI/RemoteLLM/pull/50).
 
-✅ Available · ➖ Unavailable · 💡 [15 open PRs][pulls] as of December 15, 2026
+✅ Available · ➖ Unavailable · 💡 [6 open PRs][pulls] as of December 16, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
@@ -214,29 +218,29 @@
 | Codex CLI chats | ✅ | ✅ | ✅ [#3] |
 | Model list | Agent in the current chat | Agent in the current chat | ✅ [#1] |
 | Modes and available actions | Per agent | Per agent | ✅ [#2] |
-| Messages while the agent is working | Queue | Queue or steer the current task in Codex | 💡 [#14] |
+| Messages while the agent is working | Queue or steer the current task in Codex | Queue or steer the current task in Codex | ✅ [#14] |
 | Codex automation modes for project access and full access | ✅ | ✅ | ✅ [#15] |
-| Codex hook trust and drive letter case on Windows | ➖ | ✅ | 💡 [#13] |
-| Codex hook runs in the chat feed | ➖ | ✅ | 💡 [#28] |
-| Remaining context in Codex | ➖ | ✅ | 💡 [#21] |
-| Image previews from Codex tools | ➖ | ✅ | 💡 [#23] |
-| Sound alerts for Codex events | ➖ | ✅ | 💡 [#29] |
-| Command confirmation and scrolling requirements | Shared rules | Per project | 💡 [#20] |
+| Codex hook trust and drive letter case on Windows | ✅ | ✅ | ✅ [#13] |
+| Codex hook runs in the chat feed | ✅ | ✅ | ✅ [#28] |
+| Remaining context in Codex | ✅ | ✅ | ✅ [#21] |
+| Image previews from Codex tools | ✅ | ✅ | ✅ [#23] |
+| Sound alerts for Claude and Codex | ✅ | ✅ | ✅ [#29] |
+| Command confirmation and scrolling requirements | Per project | Per project | ✅ [#20] |
 | Approval button updates when the command area resizes | ✅ | ✅ | ✅ [#10] |
-| Permission status checks when chat updates lag | ➖ | ✅ | 💡 [#19] |
-| Scrolling long chat titles | ➖ | ✅ | 💡 [#17] |
-| Swipe down to dismiss bottom sheets | ➖ | ✅ | 💡 [#18] |
-| “Select all” within one message in Chrome | ➖ | ✅ | 💡 [#22] |
-| Back gesture preview in the image viewer | Could repeat the image | Chat screen | 💡 [#26] |
-| Computer connection indicator | Static | Pulsing | 💡 [#24] |
-| Animated toggle with keyboard support | ➖ | ✅ | 💡 [#25] |
-| Animated radio buttons | ➖ | ✅ | 💡 [#27] |
+| Permission status checks when chat updates lag | ✅ | ✅ | ✅ [#19] |
+| Scrolling long chat titles | ✅ | ✅ | ✅ [#17] |
+| Swipe down to dismiss bottom sheets | ✅ | ✅ | ✅ [#18] |
+| “Select all” within one message in Chrome | ✅ | ✅ | ✅ [#22] |
+| Back gesture preview in the image viewer | Chat screen | Chat screen | ✅ [#26] |
+| Computer connection indicator | Pulsing | Pulsing | ✅ [#24] |
+| Animated toggle with keyboard support | ✅ | ✅ | ✅ [#25] |
+| Animated radio buttons | ✅ | ✅ | ✅ [#27] |
 
 ❤️ Thanks to [JustTryingAI][author] for creating RemoteLLM so you can use your phone to work on projects on your own computer.
 
 [MIT License](LICENSE) · © 2026 JustTryingAI
 
-[base]: https://github.com/JustTryingAI/RemoteLLM/tree/756af2352b38ccefd419067ac01634c457e8bb87
+[base]: https://github.com/JustTryingAI/RemoteLLM/tree/80a6d3dcfe3e1ec60d6593d34600169d44e8273f
 [author]: https://github.com/JustTryingAI
 [server]: server/README.md
 [engines]: server/README.md#configjson
@@ -264,40 +268,40 @@
 [#28]: https://github.com/JustTryingAI/RemoteLLM/pull/28
 [#29]: https://github.com/JustTryingAI/RemoteLLM/pull/29
 
-[counts-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/fix/chat-filter-counts
-[counts-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/b0425ba07a75dc04eba452f01f03831a25c59d75
+[counts-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-filter-counts
+[counts-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...adf9f8733c
 [counts-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/34
-[dots-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/project-indicators
-[dots-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/db592ed8cb9a4da0bfc2964905b46ea293313df4
+[dots-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-80a6d3d/project-indicators
+[dots-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...8275c0dee5
 [dots-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/35
-[wide-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/adaptive-layout
-[wide-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/113675c1338e143f6f1334aa11e487cf9f3a5a29
+[wide-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-80a6d3d/adaptive-layout
+[wide-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...5c3d0904fd
 [wide-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/36
-[image-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/fix/markdown-image-width
-[image-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/13c43586faf5f674bc3e9721aa35db1ea0364799
+[image-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/markdown-image-width
+[image-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...64c97a2207
 [image-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/37
-[sounds-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/fanfares
-[sounds-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/2f7e61a9418f599ff8da41e1cec5606b80443c59
+[sounds-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/fanfares
+[sounds-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...c722594be8
 [sounds-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/38
-[scroll-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/ad20dcb3786c5e3a6b4d3e985bec1c86402d60bc
+[scroll-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...5c3d0904fd
 [scroll-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/39
-[keys-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/message-keys
-[keys-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/2e59c56f69c4af690f71e45abc52b848116aceb8
+[keys-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-80a6d3d/message-keys
+[keys-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...f0aef048db
 [keys-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/40
-[copy-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/copy-message
-[copy-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/ad20dcb...8429797
+[copy-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/message-time-copy
+[copy-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...0ebe0aa368
 [copy-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/42
-[nav-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/settings-back
-[nav-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/1185201f866b06fa0736383bc0fb969eea9b908d
+[nav-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-80a6d3d/settings-back
+[nav-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...e991a53b2c
 [nav-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/41
-[effort-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/effort-slider
-[effort-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/756af23...027d2e3
+[effort-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/effort-slider
+[effort-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...184b333d27
 [effort-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/43
-[fast-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/codex-fast
-[fast-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/9311038c87428d21074a4698bbc4fdfff4e29fd4
+[fast-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-fast
+[fast-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...08ed644b06
 [fast-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/44
-[project-reader-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/project-reader
-[project-reader-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/029645243118a322801d072ae46f51fffa951d8d
+[project-reader-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-80a6d3d/project-reader
+[project-reader-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...1b3e78b319
 [project-reader-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/46
 [codex-steering-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-steer
 [codex-steering-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/b02ffceb25375ebe3dbded889462f02bffd26c22
@@ -305,8 +309,8 @@
 [image-scope-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/tool-images
 [image-scope-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/2b9f87959835ab19ea2ae5357d61ad32a1493d70
 [image-scope-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/48
-[blocks-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/message-blocks
-[blocks-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/ce708f0b9673738e2893576d03600a9152a23114
+[blocks-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/message-blocks
+[blocks-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...ddf13a6300
 [blocks-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/49
 [hook-trust-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/windows-hook-path
 [hook-trust-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/218cb2308c41b93b822da86d63b5a87dcfe65370
@@ -315,3 +319,10 @@
 [select-map]: https://mikalaikryvusha.github.io/RemoteLLM/select-map.html
 [select-code]: https://github.com/MikalaiKryvusha/RemoteLLM/blob/a537ebb3d5ac5c4ce9ea148bb4ff2a6b7086924e/select.html
 [select-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/45
+
+[#51]: https://github.com/JustTryingAI/RemoteLLM/pull/51
+[#52]: https://github.com/JustTryingAI/RemoteLLM/pull/52
+[#53]: https://github.com/JustTryingAI/RemoteLLM/pull/53
+[#54]: https://github.com/JustTryingAI/RemoteLLM/pull/54
+[#55]: https://github.com/JustTryingAI/RemoteLLM/pull/55
+[#56]: https://github.com/JustTryingAI/RemoteLLM/pull/56

@@ -6,6 +6,7 @@ export type Model = {
   description: string;
   isDefault: boolean;
   hidden?: boolean;
+  serviceTiers?: { id: string }[];
   supportedReasoningEfforts: { reasoningEffort: string }[];
 };
 
@@ -15,6 +16,7 @@ export function modelView(m: Model): ModelView {
     displayName: m.displayName || m.model,
     description: m.description || '',
     resolvedModel: m.model,
+    ...(m.serviceTiers?.some(tier => tier.id === 'priority') ? { supportsFast: true } : {}),
     // Новые уровни CLI не подменяем ближайшими значениями.
     effortLevels: EFFORT_LEVELS.filter((level) => m.supportedReasoningEfforts.some((e) => e.reasoningEffort === level)),
   };
@@ -79,6 +81,26 @@ function toolDetail(item: Item): string {
 export class Items {
   private tools = new Map<string, Item>();
   private completed = new Set<string>();
+  private draft?: { id?: string; text: string };
+
+  // После turn/steer Codex может начать другой ответ без item/completed.
+  delta(id: string | undefined, text: string): void {
+    if (id && this.completed.has(id)) return;
+    if (id && this.draft?.id && id !== this.draft.id) this.flushDraft();
+    this.draft ??= { id, text: '' };
+    this.draft.id ??= id;
+    this.draft.text += text;
+    this.events.delta(text);
+  }
+
+  flushDraft(): void {
+    const draft = this.draft;
+    this.draft = undefined;
+    if (draft?.text.trim()) {
+      if (draft.id) this.completed.add(draft.id);
+      this.events.entry({ kind: 'assistant', text: '**Ответ прерван**\n\n' + draft.text });
+    }
+  }
 
   constructor(private events: SessionEvents, private ctx: EngineContext, private cwd: string) {}
 
@@ -97,7 +119,7 @@ export class Items {
       const file = item.type === 'imageView' ? item.path : item.type === 'imageGeneration' ? item.savedPath : undefined;
       if (file) {
         try {
-          const id = this.ctx.saveImageFile?.(this.cwd, file);
+          const id = this.ctx.saveImageFile?.(this.cwd, file, item.type === 'imageView' ? 'view' : 'generated');
           if (id) ids.add(id);
         } catch { /* Файл уже удалён или лежит вне разрешённых папок. */ }
       }
@@ -121,7 +143,16 @@ export class Items {
     if (this.completed.has(item.id)) return;
     if (done) this.completed.add(item.id);
     if (item.type === 'agentMessage') {
-      if (done && item.text) this.events.entry({ kind: 'assistant', text: item.text });
+      if (this.draft?.id && this.draft.id !== item.id) this.flushDraft();
+      if (!done) {
+        this.draft ??= { id: item.id, text: '' };
+        this.draft.id ??= item.id;
+      } else if (item.text) {
+        this.draft = undefined;
+        this.events.entry({ kind: 'assistant', text: item.text });
+      } else {
+        this.flushDraft();
+      }
       return;
     }
     const name = item.type === 'imageView' ? 'ImageView'

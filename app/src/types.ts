@@ -4,28 +4,34 @@ export type PermissionMode = 'default' | 'acceptEdits' | 'plan' | 'auto' | 'dont
 export type ChatStatus = 'idle' | 'working' | 'waiting' | 'error';
 
 export type Project = { id: string; name: string; path: string };
+export type ImageScope = 'current' | 'projects' | 'all';
+export type ToolSettings = { codexImagePreviews: boolean; codexImageScope?: ImageScope };
 
-/** Агент (движок на ноутбуке): name — для фраз («Claude работает…»), product — продукт («Claude Code»). */
+/** Агент (движок на компьютере): name — для фраз («Claude работает…»), product — продукт («Claude Code»). */
 export type Agent = {
-  id: string; name: string; product: string; canFullAuto?: boolean;
-  canFullAccess?: boolean;
+  id: string; name: string; product: string;
   modes?: { id: PermissionMode; title: string; hint: string }[];
   defaultMode?: PermissionMode;
   canImport?: boolean;
   canDenyWithMessage?: boolean;
   canShowContext?: boolean;
+  canFullAuto?: boolean;
+  canFullAccess?: boolean;
+  /** Движок применяет режим, модель и усилие только между ходами (Codex). */
+  settingsBetweenTurns?: boolean;
 };
 
 export type Chat = {
-  confirmations?: { double: boolean; scroll: boolean };
   nextSettings?: {
     mode?: { permissionMode: PermissionMode; fullAuto: boolean; fullAccess: boolean };
     model?: string | null;
     effort?: EffortLevel | null;
+    fast?: boolean;
   };
   messageMode?: 'queue' | 'steer';
   canSteer?: boolean;
   steerTarget?: string;
+  confirmations?: { double: boolean; scroll: boolean };
   id: string;
   projectId: string;
   title: string;
@@ -38,6 +44,7 @@ export type Chat = {
   model?: string;
   /** Модель, которую выбрал ты (значение из списка); нет — по умолчанию. */
   modelChoice?: string;
+  fast?: boolean;
   effort?: EffortLevel;
   context?: ContextSummary;
   apiKeySource?: string;
@@ -70,6 +77,7 @@ export type ModelInfo = {
   description: string;
   resolvedModel?: string;
   effortLevels: EffortLevel[];
+  supportsFast?: boolean;
 };
 
 export type ContextUsage =
@@ -97,10 +105,19 @@ export type ConnectInfo = {
 /** Картинка к сообщению: base64 без префикса data:. */
 export type ImageUpload = { mediaType: 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif'; data: string };
 
+/** Вопрос агента с вариантами (у Claude — AskUserQuestion). */
+export type AskQuestion = {
+  question: string;
+  /** Короткая метка, до 12 символов. */
+  header: string;
+  options: { label: string; description: string }[];
+  multiSelect: boolean;
+};
+
 export type Entry =
   | { kind: 'hook'; runId: string; event: string; title: string; status: 'running' | 'completed' | 'failed' | 'blocked' | 'stopped'; durationMs?: number }
   | { kind: 'user'; text: string; images?: string[]; delivery?: 'queue' | 'steer' }
-  | { kind: 'assistant'; text: string }
+  | { kind: 'assistant'; text: string; startedAfterSeq?: number }
   | { kind: 'tool_use'; toolUseId: string; name: string; summary: string }
   | { kind: 'tool_result'; toolUseId: string; isError: boolean; preview: string; images?: string[] }
   | {
@@ -111,8 +128,18 @@ export type Entry =
       detail: string;
       canAlways: boolean;
       always?: { rule: string; scope: string };
+      /** Вызов инструмента, о котором запрос. В старых записях нет. */
+      toolUseId?: string;
+      /** Не разрешение, а вопросы агента: ответить или не отвечать. */
+      questions?: AskQuestion[];
     }
-  | { kind: 'permission_answer'; requestId: string; outcome: 'allow' | 'deny' | 'cancelled' }
+  | {
+      kind: 'permission_answer';
+      requestId: string;
+      outcome: 'allow' | 'deny' | 'cancelled';
+      /** Твои ответы на вопросы: текст вопроса → ответ. */
+      answers?: Record<string, string>;
+    }
   | {
       kind: 'result';
       ok: boolean;
@@ -132,9 +159,9 @@ export type StoredEntry = Entry & { seq: number; at: string };
 export type SessionInfo = { sessionId: string; title: string; lastModified: number; chatId: string | null };
 
 export type ServerEvent =
-  | { type: 'toolSettings'; codexImagePreviews: boolean }
+  | ({ type: 'toolSettings' } & ToolSettings)
   | { type: 'hello'; serverTime: string }
   | { type: 'chat'; chat: Chat }
   | { type: 'entry'; chatId: string; entry: StoredEntry }
-  | { type: 'delta'; chatId: string; text: string }
+  | { type: 'delta'; chatId: string; text: string; startedAfterSeq?: number }
   | { type: 'activity'; chatId: string; status: string | null };
