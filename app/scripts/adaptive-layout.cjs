@@ -95,7 +95,14 @@ async function run(browser) {
   await page.locator('.composer input[type=file]').setInputFiles(path.join(__dirname, '../../docs/readme/prs.webp'))
   await page.locator('.attachment__remove').waitFor()
   const initial = loads
-  await page.locator('.chat-body .scroll').evaluate(el => { el.scrollTop = el.scrollHeight / 2 })
+  // Let the attachment resize the composer before measuring the reading position.
+  await page.locator('.chat-body .scroll').evaluate(async el => {
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    const moved = new Promise(resolve => el.addEventListener('scroll', resolve, { once: true }))
+    el.scrollTop = el.scrollHeight / 2
+    await moved
+  })
+  await page.locator('.jump').waitFor()
   const position = () => page.evaluate(() => {
     const top = document.querySelector('.chat-body .scroll').getBoundingClientRect().top
     const item = [...document.querySelectorAll('.bubble')].find(el => el.getBoundingClientRect().bottom > top)
