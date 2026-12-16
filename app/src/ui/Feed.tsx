@@ -4,13 +4,25 @@ import { memo } from 'preact/compat';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { fileImageUrl, mediaUrl } from '../api';
 import { buildFeed, placeReply, type Action, type FeedItem } from '../feed';
-import { cost, countLabel, duration, renderMarkdown } from '../format';
+import { cost, countLabel, duration, renderMarkdown, webLinks } from '../format';
 import { HookRun } from './HookRun';
 import { useAgent, useApp } from '../store';
 import type { StoredEntry } from '../types';
 import { Icon, reserveBackEntry, toolIcon } from './common';
 import { imagePaths, ImageStrip, ImageViewer } from './Images';
 import { openFile, resolveFile } from '../files';
+
+function userText(text: string) {
+  const links = webLinks(text);
+  if (!links.length) return text;
+  const parts = [];
+  let start = 0;
+  for (const link of links) {
+    parts.push(text.slice(start, link.index), <a key={link.index} href={link.url} target="_blank" rel="noopener noreferrer">{link.raw}</a>);
+    start = link.lastIndex;
+  }
+  return [...parts, text.slice(start)];
+}
 
 const KIND: Record<string, string> = {
   Hook: 'Хук',
@@ -99,8 +111,7 @@ const TextMessage = memo(function TextMessage({ text, at, mine = false, cursor }
   return (
     <div class={mine ? 'message-line message-line--me' : 'message-line'}>
       {mine ? (
-        <div class="bubble bubble--me">{text.split(/(https?:\/\/[^\s<>]+)/gi).map((part, i) =>
-          i % 2 ? <a href={part} target="_blank" rel="noopener noreferrer">{part}</a> : part)}</div>
+        <div class="bubble bubble--me">{userText(text)}</div>
       ) : (
         <div class={`bubble bubble--claude${isWide(text) ? ' bubble--wide' : ''}`}>
           <MessageBody html={renderMarkdown(text)} />
