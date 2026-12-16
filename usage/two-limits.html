@@ -128,7 +128,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 var(--font-ui)}
 main{max-width:890px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding:24px 16px}
-header,.top,.choice,.choice span,.key,.info,.bar,.range{display:flex;align-items:center;gap:10px}
+header,.top,.choice,.key,.info,.bar,.range{display:flex;align-items:center;gap:10px}
 header{background:var(--header);color:white;padding:10px max(16px,calc((100% - 858px)/2))}
 button{font:inherit;color:inherit;background:transparent;border:0;border-radius:12px;min-height:44px;padding:6px;cursor:pointer}
 button:hover{background:#8095af23}
@@ -155,6 +155,7 @@ p{margin:5px 0 12px}
 output{min-width:42px;text-align:right;font-weight:700}
 .dial{display:grid;place-items:center;position:relative;width:44px;height:44px;flex:none;font-weight:700;font-size:11px;font-variant-numeric:tabular-nums}
 .dial svg{position:absolute;inset:0;width:100%;height:100%}
+.dial.tight{font-size:9px}
 .info .dial{width:70px;height:70px;font-size:17px}
 .info{margin-bottom:14px}
 .info small{display:block}
@@ -164,6 +165,7 @@ output{min-width:42px;text-align:right;font-weight:700}
 .choice{cursor:pointer;min-height:60px;background:var(--surface-raised);border-radius:12px;padding:8px;margin:6px 0;font-size:14px}
 .choice input{margin:0;width:17px;height:17px;accent-color:var(--accent);flex:none}
 .choice:has(:checked){outline:1px solid var(--accent);background:var(--accent-soft)}
+.choice:has(:checked) .dial{--border:var(--border-strong)}
 .primary{margin-top:12px;background:var(--accent);color:var(--accent-ink);width:100%;font-weight:600}
 .primary:hover{background:var(--accent-hover)}
 .menu button{width:100%;text-align:left}
@@ -208,7 +210,7 @@ $('theme').onclick=()=>theme(document.documentElement.dataset.theme!=='dark')
 function ring(key,dual=false){
  const val=Number($(key).value)
  const arc=(r,v,tint)=>`<circle cx="22" cy="22" r="${r}" stroke="var(--border)"/><circle cx="22" cy="22" r="${r}" pathLength="100" stroke="var(--${v>=90?'ring-red':tint})" stroke-linecap="${v?'round':'butt'}" stroke-dasharray="${v} 100" transform="rotate(-90 22 22)"/>`
- return `<span class="dial"><svg viewBox="0 0 44 44" fill="none" stroke-width="${dual?2.8:3.2}">${dual?arc(20,+$('week').value,'ring-orange'):''}${arc(dual?15:19,val,key==='week'?'ring-orange':'accent')}</svg>${val}%</span>`
+ return `<span class="dial${dual&&val===100?' tight':''}"><svg viewBox="0 0 44 44" fill="none" stroke-width="${dual?2.8:3.2}">${dual?arc(20,+$('week').value,'ring-orange'):''}${arc(dual?15:19,val,key==='week'?'ring-orange':'accent')}</svg>${val}%</span>`
 }
 function indicators(k,clickable){
  const btn=(id,label,r)=>clickable?`<button data-screen="${id}" aria-label="${label}">${r}</button>`:r
