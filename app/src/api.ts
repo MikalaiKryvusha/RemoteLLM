@@ -15,6 +15,16 @@ import type {
   ToolSettings,
 } from './types';
 
+export function clientIdentity() {
+  const ua = navigator.userAgent;
+  const platform = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad'
+    : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'
+    : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
+  const browser = /Edg/.test(ua) ? 'Edge' : /Firefox|FxiOS/.test(ua) ? 'Firefox'
+    : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Браузер';
+  return { name: [platform, browser].filter(Boolean).join(' · '), locale: navigator.language };
+}
+
 const TOKEN_KEY = 'remotellm.token';
 
 export const token = {
@@ -54,12 +64,17 @@ export type ProjectHook = {
   enabled: boolean; trusted: boolean; source?: string; manifest?: Record<string, unknown>; description?: string;
 };
 
-export type ProjectFile = {
-  name: string; project: string; file: string; size: number;
-  kind: 'markdown' | 'text' | 'download' | 'image' | 'large'; data?: string;
-};
-
 export const api = {
+  pairEnable: () => request<{ id: string }>('POST', '/api/pair/enable', {}),
+  pairPoll: (id: string) => request<{
+    remaining: number; count: number; qr?: { code: string; number: string; remaining: number };
+  }>('POST', '/api/pair/poll', { id }),
+  pairClose: (id: string) => request('POST', '/api/pair/close', { id }),
+  pairDismiss: (id: string, code: string) => request('POST', '/api/pair/dismiss', { id, code }),
+  pairRequest: () => request<{ phone: string; number: string; remaining: number }>('POST', '/api/pair/request', {}, ''),
+  pairCancel: (phone: string) => request('POST', '/api/pair/cancel', { phone }, ''),
+  pairExchange: (phone: string, code: string) =>
+    request<{ token: string }>('POST', '/api/pair/exchange', { phone, code }, ''),
   file: (project: string, file: string) => request<ProjectFile>('POST', '/api/files', { project, file }),
   download: (project: string, file: string) => request<{ ticket: string }>('POST', '/api/files', { project, file, download: true }),
   hooks: (id: string) => request<ProjectHook[]>('GET', `/api/chats/${id}/hooks`),
@@ -113,6 +128,11 @@ export const api = {
 
 /** Адрес картинки из хранилища чатов (то, что прислал ты или прочитал Claude). */
 export const mediaUrl = (id: string) => `/api/media/${encodeURIComponent(id)}`;
+
+export type ProjectFile = {
+  name: string; project: string; file: string; size: number;
+  kind: 'markdown' | 'text' | 'download' | 'image' | 'large'; data?: string;
+};
 /** Адрес картинки с диска компьютера: путь абсолютный или от папки проекта. */
 export const fileImageUrl = (chatId: string, path: string) => `/api/chats/${chatId}/image?path=${encodeURIComponent(path)}`;
 
@@ -184,7 +204,7 @@ export class Socket {
     const url = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
     const ws = new WebSocket(url);
     this.ws = ws;
-    ws.onopen = () => ws.send(JSON.stringify({ type: 'auth', token: token.get() }));
+    ws.onopen = () => ws.send(JSON.stringify({ type: 'auth', token: token.get(), device: clientIdentity() }));
     ws.onmessage = (m) => {
       let ev: ServerEvent;
       try {
