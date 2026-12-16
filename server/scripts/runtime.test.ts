@@ -20,8 +20,7 @@ function setup(t: TestContext, extra: Partial<Engine> = {}) {
   config.defaultPermissionMode = 'default';
   const starts: SessionOptions[] = [];
   const sent: string[] = [];
-  const settings: string[] = [];
-  ENGINES['runtime-fixture'] = () => ({
+  ENGINES[config.engine] = () => ({
     id: 'runtime-fixture', displayName: 'Fixture', agentName: 'Fixture',
     models: async () => [], permissionModes: ['default'],
     start(opts) {
