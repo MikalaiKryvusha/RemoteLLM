@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="1 открытый PR"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="3 открытых PR"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
@@ -83,6 +83,8 @@
 | Шесть вариантов фанфар и «Герой» для уведомлений. У каждого события свой звук и громкость. | [pr/fanfares][sounds-branch] · [Код][sounds-code] | ✅ [#53] · [#38][sounds-issue] |
 | Небольшая прокрутка вверх приостанавливает движение ленты во время ответа. Кнопка возвращает к последнему сообщению. | [pr/scroll-pause][scroll-branch] · [Код][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [pr/markdown-image-width][image-branch] · [Код][image-code] | ✅ [#52] · [#37][image-issue] |
+| [Ссылки из собственных сообщений](docs/small/links.webp) открываются в новой вкладке. Копирование сохраняет исходный текст. | [pr/user-links][links-branch] · [Код][links-code] | 💡 [#78] |
+| Широкую таблицу можно прокрутить [от первого](docs/small/left.webp) [до последнего столбца](docs/small/right.webp) внутри сообщения. | [pr/markdown-tables][tables-branch] · [Код][tables-code] | 💡 [#79] |
 | На компьютере проекты, список чатов и переписка открываются рядом. При выборе проекта открывается верхний чат. Боковые панели можно свернуть. На планшете остаются две области, на телефоне одна. | [pr/adaptive-workspace][wide-branch] · [Код][wide-code] | 💡 [#77] · [#36][wide-issue] |
 | «Работают» и «Ждут тебя» показывают число чатов с учётом выбранного проекта и поиска. | [pr/chat-filter-counts][counts-branch] · [Код][counts-code] | ✅ [#51] · [#34][counts-issue] |
 | На значках проектов видны работа агента, запрос действия и завершённая работа. Индикаторы можно отключить в настройках. [Пояснения цветов](docs/after-69/legend.webp) | [pr/project-indicators][dots-branch] · [Код][dots-code] | ✅ [#72] · [#35][dots-issue] |
@@ -99,7 +101,7 @@
 
 **3.2.** Автор принял 36 PR. [Отчёт о ребейзе #76][report75].
 
-✅ Есть · ➖ Нет · 💡 [Открыт 1 PR][pulls] на 16 декабря 2026 года
+✅ Есть · ➖ Нет · 💡 [Открыто 3 PR][pulls] на 16 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
@@ -150,7 +152,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="1 open PR"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="3 open PRs"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
 
@@ -217,6 +219,8 @@ The [combined fork build][rebased] uses [main after #75][base] and includes adap
 | Six fanfares and Hero for notifications. Each event has its own sound and volume. | [pr/fanfares][sounds-branch] · [Code][sounds-code] | ✅ [#53] · [#38][sounds-issue] |
 | Scroll up slightly to pause automatic scrolling during a reply. Jump back to the latest message with one tap. | [pr/scroll-pause][scroll-branch] · [Code][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Markdown images fit the message bubble. Select an image to open it full screen. | [pr/markdown-image-width][image-branch] · [Code][image-code] | ✅ [#52] · [#37][image-issue] |
+| [Open links in your own messages](docs/small/links.webp) in a new tab. Copying preserves the original text. | [pr/user-links][links-branch] · [Code][links-code] | 💡 [#78] |
+| Scroll a wide table from the [first](docs/small/left.webp) to the [last column](docs/small/right.webp) inside the message. | [pr/markdown-tables][tables-branch] · [Code][tables-code] | 💡 [#79] |
 | On desktop, projects, chats and the conversation appear side by side. Choosing a project opens the top chat. The side panels collapse independently. Smaller windows show two panes or a single screen. | [pr/adaptive-workspace][wide-branch] · [Code][wide-code] | 💡 [#77] · [#36][wide-issue] |
 | The working and attention filters count chats matching the selected project and search query. | [pr/chat-filter-counts][counts-branch] · [Code][counts-code] | ✅ [#51] · [#34][counts-issue] |
 | Project icons show work in progress, requests for action and completed work. You can turn the indicators off in Settings. [Color legend](docs/after-69/legend.webp) | [pr/project-indicators][dots-branch] · [Code][dots-code] | ✅ [#72] · [#35][dots-issue] |
@@ -233,7 +237,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 **3.2.** Upstream has accepted 36 PRs. [Rebase report #76][report75].
 
-✅ Available · ➖ Unavailable · 💡 [1 open PR][pulls] as of December 16, 2026
+✅ Available · ➖ Unavailable · 💡 [3 open PRs][pulls] as of December 16, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
@@ -390,3 +394,11 @@ A picker for sounds and image sources, plus the Claude context ring.
 [report75]: https://github.com/JustTryingAI/RemoteLLM/issues/76
 
 [#77]: https://github.com/JustTryingAI/RemoteLLM/pull/77
+
+[#78]: https://github.com/JustTryingAI/RemoteLLM/pull/78
+[links-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/user-links
+[links-code]: https://github.com/JustTryingAI/RemoteLLM/pull/78/files
+
+[#79]: https://github.com/JustTryingAI/RemoteLLM/pull/79
+[tables-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/markdown-tables
+[tables-code]: https://github.com/JustTryingAI/RemoteLLM/pull/79/files
