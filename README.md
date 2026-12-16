@@ -62,6 +62,7 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
+| В интерфейсе, подсказках и документации устройство с агентом называется компьютером. [Экран подключения](docs/computer/after.webp) | [feature/computer-wording][computer-branch] · [Код][computer-code] | [#57][computer-issue] |
 | Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [rebase-80a6d3d/project-reader][project-reader-branch] · [Код][project-reader-code] | [#46][project-reader-issue] |
 | Уточнение во время ответа остаётся под ним и после перезагрузки. Codex обрабатывает его между шагами. Если ответ прерван, уже полученный фрагмент остаётся в истории с пометкой. | [pr/chat-steer][codex-steering-branch] · [Код][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
 | В настройках выберите, откуда сохранять изображения после просмотра Codex. По умолчанию доступны текущий проект и разрешённые папки. При выборе всех локальных изображений в истории чата могут остаться личные снимки. | [pr/tool-images][image-scope-branch] · [Код][image-scope-code] | ✅ [#23] · [#48][image-scope-issue] |
@@ -85,7 +86,7 @@
 
 #### Сравнение возможностей
 
-**3.2.** Автор принял 20 PR, в том числе 15 в составе [#50](https://github.com/JustTryingAI/RemoteLLM/pull/50).
+**3.2.** Автор принял 20 PR. Из последних 15 восемь вошли в main отдельно и семь через [#50](https://github.com/JustTryingAI/RemoteLLM/pull/50).
 
 ✅ Есть · ➖ Нет · 💡 [Открыто 6 PR][pulls] на 16 декабря 2026 года
 
@@ -184,6 +185,7 @@ The six open PRs can each be tested independently. Fast builds on the effort sli
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
+| The interface, prompts and documentation refer to the device running the agent as a computer. [Connection screen](docs/computer/after.webp) | [feature/computer-wording][computer-branch] · [Code][computer-code] | [#57][computer-issue] |
 | Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [rebase-80a6d3d/project-reader][project-reader-branch] · [Code][project-reader-code] | [#46][project-reader-issue] |
 | Guidance sent during a reply stays below it after reload. Codex processes it between steps. If a reply is interrupted, the text received so far stays in the conversation with an interruption label. | [pr/chat-steer][codex-steering-branch] · [Code][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
 | Choose which images to save after Codex views them. The default covers the current project and allowed image folders. Allowing all local images can leave copies of private pictures in chat history. | [pr/tool-images][image-scope-branch] · [Code][image-scope-code] | ✅ [#23] · [#48][image-scope-issue] |
@@ -207,7 +209,7 @@ The six open PRs can each be tested independently. Fast builds on the effort sli
 
 #### Feature comparison
 
-**3.2.** Upstream has accepted 20 PRs, including 15 in [#50](https://github.com/JustTryingAI/RemoteLLM/pull/50).
+**3.2.** Upstream has accepted 20 PRs. Of the latest 15, eight landed individually and seven through [#50](https://github.com/JustTryingAI/RemoteLLM/pull/50).
 
 ✅ Available · ➖ Unavailable · 💡 [6 open PRs][pulls] as of December 16, 2026
 
@@ -326,3 +328,7 @@ The six open PRs can each be tested independently. Fast builds on the effort sli
 [#54]: https://github.com/JustTryingAI/RemoteLLM/pull/54
 [#55]: https://github.com/JustTryingAI/RemoteLLM/pull/55
 [#56]: https://github.com/JustTryingAI/RemoteLLM/pull/56
+
+[computer-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/computer-wording
+[computer-code]: https://github.com/MikalaiKryvusha/RemoteLLM/compare/80a6d3d...66c251c
+[computer-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/57
