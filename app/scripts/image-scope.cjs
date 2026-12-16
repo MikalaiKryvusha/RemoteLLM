@@ -45,12 +45,20 @@ async function run() {
       const errors = []
       page.on('pageerror', e => errors.push(e.message))
       await page.addInitScript(tok => localStorage.setItem('remotellm.token',tok), cfg.token)
-      const scope = page.getByRole('combobox')
-      const toggle = page.getByRole('switch')
+      const scope = page.getByRole('button', { name: /^Откуда сохранять изображения: / })
+      const label = { current: 'Текущий проект', projects: 'Все проекты RemoteLLM', all: 'Все локальные изображения' }
+      // Значение выбирается в панели (Picker.tsx), после выбора она сама возвращается в «Настройки».
+      async function pick(value) {
+        await scope.tap()
+        await page.getByRole('radio', { name: new RegExp('^' + label[value]) }).tap()
+        await scope.waitFor()
+      }
+      const current = async () => (await scope.getAttribute('aria-label')).match(/: (.+)\. Изменить$/)[1]
+      const toggle = page.getByRole('switch', { name: 'Показывать изображения, которые смотрит агент' })
       async function open() {
         await page.goto(url + '/')
         await page.getByRole('button',{name:'Ещё',exact:true}).tap()
-        await page.getByRole('button',{name:'Настройки',exact:true}).tap()
+        await page.getByRole('dialog',{name:'Ещё'}).getByRole('button',{name:'Настройки',exact:true}).tap()
         await scope.waitFor()
       }
       async function change(action) {
@@ -59,13 +67,13 @@ async function run() {
           action()
         ])
         assert.equal(response.status(),200)
-        await page.waitForFunction(()=>!document.querySelector('[role=switch]').disabled)
+        await page.waitForFunction(()=>!document.querySelector('[role=switch][aria-label^="Показывать изображения"]').disabled)
       }
       await open()
-      assert.equal(await scope.inputValue(),'current')
-      await change(()=>scope.selectOption('projects'))
+      assert.equal(await current(),label.current)
+      await change(()=>pick('projects'))
       assert.equal(store.toolSettings().codexImageScope,'projects')
-      await change(()=>scope.selectOption('all'))
+      await change(()=>pick('all'))
       await page.getByText(/даже из личных папок/).waitFor()
       assert.equal(store.toolSettings().codexImageScope,'all')
       assert.ok(await page.locator('.sheet__body').evaluate(el=>el.scrollWidth<=el.clientWidth+1))
@@ -74,9 +82,9 @@ async function run() {
       await page.reload()
       await open()
       assert.ok(await scope.isDisabled())
-      assert.equal(await scope.inputValue(),'all')
+      assert.equal(await current(),label.all)
       await change(()=>toggle.tap())
-      await change(()=>scope.selectOption('current'))
+      await change(()=>pick('current'))
       assert.equal(store.toolSettings().codexImageScope,'current')
       assert.deepEqual(errors,[])
       await page.close()

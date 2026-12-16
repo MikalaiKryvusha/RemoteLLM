@@ -2,40 +2,6 @@
 .workspace, .detail { height: 100%; min-width: 0; min-height: 0; }
 .rail-tools, .rail-toggle, .rail-suffix, .list-tools, .list-toggle, .chat-tools { display: none; }
 .phone-back { display: flex; }
-.settings-group { border: 1px solid var(--border); border-radius: 18px; background: var(--surface); }
-.settings-group .menu__item { border-bottom: 1px solid var(--border); border-radius: 18px 18px 0 0; }
-.settings-group .choice { background: transparent; border: 0; min-height: 48px; }
-.settings-group .menu__item + .choice { padding-block: 14px 2px; min-height: 44px; }
-.message-keys { min-width: 0; border: 0; border-top: 1px solid var(--border); margin: 0; padding: 12px 16px; }
-.message-keys legend { float: left; width: 100%; padding: 0 0 4px; font-weight: var(--weight-medium); }
-.message-keys label { clear: both; display: flex; align-items: flex-start; gap: 12px; padding-block: 8px; cursor: pointer; }
-.message-keys input { accent-color: var(--accent); margin: 2px 0; width: 18px; height: 18px; flex: none; }
-.message-keys label span { display: block; }
-.indicator-key { margin-inline: 16px; }
-.indicator-key .sheet__note { padding-bottom: 12px; }
-.color-key { width: 9px; height: 9px; background: #ffaf14; border-radius: 50%; margin-inline: 13px;
-  box-shadow: -13px 0 #14d3ec, 13px 0 #10bb70; }
-
-.sheet__back { margin-left: -10px; color: var(--accent); }
-.sheet__back + .sheet__title { flex: 1; min-width: 0; }
-.sheet__head > .btn { flex: none; }
-.indicator-key > button {
-  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px;
-  padding: 0 0 10px; border: 0; background: none; text-align: left;
-  cursor: pointer; color: var(--accent); font-size: var(--text-sm); font-weight: 600;
-}
-.indicator-key > button .icon { transition: transform 240ms var(--ease); }
-.indicator-key > button[aria-expanded="true"] .icon { transform: rotate(180deg); }
-.indicator-key .project-legend { padding-top: 4px; }
-.indicator-key__panel {
-  display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden;
-  transition: grid-template-rows 260ms var(--ease), opacity 180ms ease, visibility 0s 260ms;
-}
-.indicator-key__panel > div { min-height: 0; overflow: hidden; }
-.indicator-key__panel[aria-hidden="false"] {
-  grid-template-rows: 1fr; opacity: 1; visibility: visible;
-  transition-delay: 0s, 40ms, 0s;
-}
 @media (width < 768px) {
   .workspace:not([data-detail="list"]) .navigation { display: contents; }
   .workspace[data-detail="list"] .detail,

@@ -211,7 +211,7 @@ async function run(browser) {
   await page.waitForFunction(() => document.querySelector('.composer__input').value === '')
   assert.deepEqual(sent, ['Draft'])
   await page.click('.rail-tools [title="Настройки"]')
-  await page.getByRole('radio', { name: /RemoteLLM/ }).check()
+  await page.getByRole('radio', { name: /^Enter — новая строка/ }).click()
   await page.reload()
   await field.fill('Remote')
   await field.press('Enter')

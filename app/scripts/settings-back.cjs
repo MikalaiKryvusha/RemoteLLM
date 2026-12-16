@@ -23,30 +23,30 @@ async function run(browser, width) {
     if (name.startsWith('/api/')) return route.fulfill({ json: fixtures[name] ?? { id: 'codex', name: 'Codex' } })
     return route.fulfill({ path: path.join(process.env.READER_DIST || path.join(__dirname, '../dist'), name === '/' ? 'index.html' : name.slice(1)) })
   })
-  await page.addInitScript(() => localStorage.setItem('remotellm.token', 'test'))
+  const dark = width === 320 || width === 1024
+  await page.addInitScript(dark => {
+    localStorage.setItem('remotellm.token', 'test')
+    localStorage.setItem('remotellm.theme', dark ? 'dark' : 'light')
+  }, dark)
   await page.goto('http://localhost:38941/#/')
   await page.locator('.conn--online').waitFor()
   const sheet = page.locator('.sheet')
-  async function checkSelects() {
-    const selects = sheet.locator('select')
-    assert.ok(await selects.count())
-    for (const select of await selects.all()) {
-      const box = await select.evaluate(el => {
-        const icon = el.nextElementSibling
-        const a = el.getBoundingClientRect(), b = icon.getBoundingClientRect()
-        const css = getComputedStyle(el)
-        const ctx = document.createElement('canvas').getContext('2d')
-        ctx.font = css.font
-        const longest = Math.max(...Array.from(el.options, o => ctx.measureText(o.text).width))
+  // Поля выбора открывают панель (Picker.tsx): шеврон справа, текст значения его не перекрывает.
+  async function checkFields() {
+    const fields = sheet.locator('.picker-field')
+    assert.ok(await fields.count())
+    for (const field of await fields.all()) {
+      const box = await field.evaluate(el => {
+        const icon = el.querySelector('.icon'), value = el.querySelector('.picker-field__value')
+        const a = el.getBoundingClientRect(), b = icon.getBoundingClientRect(), v = value.getBoundingClientRect()
         return { gap:a.right-b.right, center:a.top+a.height/2-b.top-b.height/2, size:b.width,
-          room:b.left-a.left-parseFloat(css.paddingLeft)-1-longest, color:getComputedStyle(icon).color,
-          appearance:css.appearance, hit:getComputedStyle(icon).pointerEvents }
+          room:b.left-v.right, color:getComputedStyle(icon).color, hit:getComputedStyle(icon).pointerEvents,
+          disabled:el.disabled }
       })
       assert.equal(box.gap,12)
       assert.equal(box.center,0)
       assert.equal(box.size,18)
-      assert.equal(box.color,'rgb(91, 127, 166)')
-      assert.equal(box.appearance,'none')
+      if (!box.disabled) assert.equal(box.color, dark ? 'rgb(130, 165, 205)' : 'rgb(91, 127, 166)')
       assert.equal(box.hit,'none')
       assert.ok(box.room >= 0, JSON.stringify(box))
     }
@@ -59,48 +59,38 @@ async function run(browser, width) {
     await sheet.waitFor({ state: 'hidden' })
     await page.waitForFunction(() => !history.state?.sheet)
   }
-  const more = () => page.locator(width < 1200 ? '.home__menu' : '.rail-tools [title="Ещё"]').tap()
-  const legend = page.getByRole('button', { name: 'Что означают цвета' })
-  const panel = page.locator('#indicator-legend')
+  const more = () => page.locator(width >= 1200 ? '.rail-tools [title="Ещё"]' : '.home__menu').tap()
   await more()
   await open('Настройки')
-  await title('Настройки')
-  await legend.tap()
-  const frames = await panel.evaluate(el => {
-    const animation = el.getAnimations().find(a => a.transitionProperty === 'grid-template-rows')
-    if (!animation) return []
-    animation.pause()
-    const heights = [0, 0.4, 1].map(f => {
-      animation.currentTime = animation.effect.getTiming().duration * f
-      return el.getBoundingClientRect().height
-    })
-    animation.finish()
-    return heights
-  })
-  console.log('legend', width, frames)
-  assert.ok(frames[0] === 0 && frames[1] > 0 && frames[1] < frames[2])
-  await legend.tap()
-  const closing = await panel.evaluate(el => {
-    const animation = el.getAnimations().find(a => a.transitionProperty === 'grid-template-rows')
-    animation.pause()
-    animation.currentTime = animation.effect.getTiming().duration * .3
-    return el.getBoundingClientRect().height
-  })
-  assert.ok(closing > 0 && closing < frames[2])
-  await panel.evaluate(el => el.getAnimations().forEach(a => a.play()))
-  await page.waitForTimeout(30)
-  await legend.tap()
-  await page.waitForTimeout(360)
-  assert.equal(await panel.evaluate(el => el.offsetHeight), Math.round(frames[2]))
-  await checkSelects()
   await open('Звуковые оповещения')
   await title('Звуковые оповещения')
-  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))))
-  await checkSelects()
+  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))))
+  await checkFields()
   assert.ok(await sheet.evaluate(el => el.scrollWidth <= el.clientWidth))
+  // Панель выбора звука — ещё один уровень: 14 вариантов, поиск, выбор возвращает назад.
+  const sounds = sheet.getByRole('switch', { name: 'Звуковые оповещения' })
+  if ((await sounds.getAttribute('aria-checked')) !== 'true') await sounds.tap()
+  await sheet.getByRole('button', { name: /^Ответ завершён: / }).tap()
+  await title('Ответ завершён')
+  assert.equal(await sheet.getByRole('radio').count(), 14)
+  await sheet.getByRole('searchbox', { name: 'Найти звук' }).fill('фан')
+  assert.equal(await sheet.getByRole('radio').count(), 6)
+  await sheet.getByRole('radio', { name: 'Фанфары Сияние' }).tap()
+  await title('Звуковые оповещения')
+  await sheet.getByRole('button', { name: 'Ответ завершён: Фанфары Сияние. Изменить' }).waitFor()
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('remotellm.sounds.v1')).complete.sound), 'radiance')
+  await sheet.getByRole('button', { name: /^Ошибка: / }).tap()
+  await title('Ошибка')
+  await page.keyboard.press('Escape')
+  await title('Звуковые оповещения')
+  await sheet.getByRole('button', { name: /^Ошибка: / }).tap()
+  await title('Ошибка')
+  await page.goBack()
+  await title('Звуковые оповещения')
   await back()
   await title('Настройки')
-  assert.equal(await legend.getAttribute('aria-expanded'), 'true')
+  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))))
+  await checkFields()
   await page.keyboard.press('Escape')
   await title('Ещё')
   await open('Папки')
@@ -122,18 +112,7 @@ async function run(browser, width) {
   await open('Настройки')
   await open('Звуковые оповещения')
   await close()
-  if (width >= 1200) {
-    await page.locator('.rail-tools [title="Настройки"]').click()
-    await open('Звуковые оповещения')
-    await page.keyboard.press('Escape')
-    await title('Настройки')
-    assert.equal(await sheet.locator('.sheet__back').count(), 0)
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await legend.click()
-    assert.equal(await panel.evaluate(el => el.getAnimations().length), 0)
-    assert.ok(await panel.evaluate(el => el.offsetHeight > 0))
-    await close()
-  }
+  console.log(width, '14 sounds, chevrons, arrow, Escape, history, close OK')
   assert.deepEqual(errors, [])
   await page.close()
 }
