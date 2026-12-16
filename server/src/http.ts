@@ -1,4 +1,4 @@
-import { timingSafeEqual, createHash } from 'node:crypto';
+import { Pairing, tokenMatches } from './pairing.js';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
@@ -10,6 +10,7 @@ import { EFFORT_LEVELS, type EffortLevel, type PermissionMode } from './engine.j
 import { isImageScope, type Chat, type Store } from './store.js';
 import { refreshProjects } from './projects.js';
 import { tailscaleInfo } from './tailscale.js';
+import { projectFiles } from './projectFiles.js';
 
 const MAX_BODY = 1_000_000;
 /** Сообщение с картинками: до 6 штук по 8 МБ (в base64 это на треть больше). */
@@ -63,14 +64,6 @@ export function chatView(chat: Chat, runtime: Runtime): ChatView {
   };
 }
 
-/** Сравнение токена без утечки по времени. */
-export function tokenMatches(given: string | undefined, expected: string): boolean {
-  if (!given) return false;
-  const a = createHash('sha256').update(given).digest();
-  const b = createHash('sha256').update(expected).digest();
-  return timingSafeEqual(a, b);
-}
-
 type Ctx = { req: IncomingMessage; url: URL; params: string[]; body: unknown };
 type Handler = (ctx: Ctx) => Promise<unknown> | unknown;
 type Route = { method: string; pattern: RegExp; handler: Handler; status?: number; maxBody?: number };
@@ -117,7 +110,8 @@ function reqString(v: unknown, field: string, max = 200): string {
   return s;
 }
 
-export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Media) {
+export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Media, pairing = new Pairing()) {
+  const files = projectFiles(cfg);
   const view = (c: Chat) => chatView(c, runtime);
 
   async function hooks(id: string, change?: { key: string; hash: string; enabled: boolean }) {
@@ -357,10 +351,28 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
 
     try {
       if (url.pathname === '/api/health') return send(res, 200, { ok: true });
+      if (method === 'POST' && url.pathname === '/api/files/download') return await files.download(req, res);
 
       const auth = req.headers.authorization;
       const token = auth?.startsWith('Bearer ') ? auth.slice(7) : undefined;
-      if (!tokenMatches(token, cfg.token)) return send(res, 401, { error: 'Нужен токен' });
+      const owner = tokenMatches(token, cfg.token);
+      if (method === 'POST' && url.pathname.startsWith('/api/pair/')) {
+        const site = req.headers['sec-fetch-site'];
+        if ((site && site !== 'same-origin') || req.headers['content-type']?.split(';')[0] !== 'application/json')
+          return send(res, 403, { error: 'Откройте приложение на этом сервере' });
+        const action = url.pathname.slice('/api/pair/'.length);
+        return send(res, 200, pairing.handle(action, owner, obj(await readBody(req, 1024))));
+      }
+      if (!owner && !pairing.accepts(token)) return send(res, 401, { error: 'Нужен токен' });
+      if (method === 'GET' && url.pathname === '/api/devices') {
+        if (!owner) return send(res, 403, { error: 'Список доступен только с основным токеном' });
+        return send(res, 200, pairing.list());
+      }
+      if (method === 'POST' && url.pathname === '/api/files') {
+        const body = obj(await readBody(req, 16_384));
+        const target = { project: reqString(body.project, 'project'), file: reqString(body.file, 'file', 4096) };
+        return send(res, 200, await files.inspect(target, body.download === true));
+      }
 
       for (const route of routes) {
         if (route.method !== method) continue;

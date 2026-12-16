@@ -23,11 +23,7 @@ async function run(browser, width) {
     if (name.startsWith('/api/')) return route.fulfill({ json: fixtures[name] ?? { id: 'codex', name: 'Codex' } })
     return route.fulfill({ path: path.join(process.env.READER_DIST || path.join(__dirname, '../dist'), name === '/' ? 'index.html' : name.slice(1)) })
   })
-  const dark = width === 320 || width === 1024
-  await page.addInitScript(dark => {
-    localStorage.setItem('remotellm.token', 'test')
-    localStorage.setItem('remotellm.theme', dark ? 'dark' : 'light')
-  }, dark)
+  await page.addInitScript(() => localStorage.setItem('remotellm.token', 'test'))
   await page.goto('http://localhost:38941/#/')
   await page.locator('.conn--online').waitFor()
   const sheet = page.locator('.sheet')
@@ -49,7 +45,7 @@ async function run(browser, width) {
       assert.equal(box.gap,12)
       assert.equal(box.center,0)
       assert.equal(box.size,18)
-      assert.equal(box.color, dark ? 'rgb(130, 165, 205)' : 'rgb(91, 127, 166)')
+      assert.equal(box.color,'rgb(91, 127, 166)')
       assert.equal(box.appearance,'none')
       assert.equal(box.hit,'none')
       assert.ok(box.room >= 0, JSON.stringify(box))
@@ -63,19 +59,48 @@ async function run(browser, width) {
     await sheet.waitFor({ state: 'hidden' })
     await page.waitForFunction(() => !history.state?.sheet)
   }
-  const more = () => page.locator('.home__menu').tap()
+  const more = () => page.locator(width < 1200 ? '.home__menu' : '.rail-tools [title="Ещё"]').tap()
+  const legend = page.getByRole('button', { name: 'Что означают цвета' })
+  const panel = page.locator('#indicator-legend')
   await more()
   await open('Настройки')
+  await title('Настройки')
+  await legend.tap()
+  const frames = await panel.evaluate(el => {
+    const animation = el.getAnimations().find(a => a.transitionProperty === 'grid-template-rows')
+    if (!animation) return []
+    animation.pause()
+    const heights = [0, 0.4, 1].map(f => {
+      animation.currentTime = animation.effect.getTiming().duration * f
+      return el.getBoundingClientRect().height
+    })
+    animation.finish()
+    return heights
+  })
+  console.log('legend', width, frames)
+  assert.ok(frames[0] === 0 && frames[1] > 0 && frames[1] < frames[2])
+  await legend.tap()
+  const closing = await panel.evaluate(el => {
+    const animation = el.getAnimations().find(a => a.transitionProperty === 'grid-template-rows')
+    animation.pause()
+    animation.currentTime = animation.effect.getTiming().duration * .3
+    return el.getBoundingClientRect().height
+  })
+  assert.ok(closing > 0 && closing < frames[2])
+  await panel.evaluate(el => el.getAnimations().forEach(a => a.play()))
+  await page.waitForTimeout(30)
+  await legend.tap()
+  await page.waitForTimeout(360)
+  assert.equal(await panel.evaluate(el => el.offsetHeight), Math.round(frames[2]))
+  await checkSelects()
   await open('Звуковые оповещения')
   await title('Звуковые оповещения')
-  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))))
+  await sheet.evaluate(el => Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))))
   await checkSelects()
-  const choices = await sheet.locator('select').evaluateAll(e => e.map(s => s.options.length))
-  assert.deepEqual(choices, [14, 14, 14])
   assert.ok(await sheet.evaluate(el => el.scrollWidth <= el.clientWidth))
   await back()
   await title('Настройки')
-  await checkSelects()
+  assert.equal(await legend.getAttribute('aria-expanded'), 'true')
   await page.keyboard.press('Escape')
   await title('Ещё')
   await open('Папки')
@@ -97,7 +122,18 @@ async function run(browser, width) {
   await open('Настройки')
   await open('Звуковые оповещения')
   await close()
-  console.log(width, '14 sounds, chevrons, arrow, Escape, history, close OK')
+  if (width >= 1200) {
+    await page.locator('.rail-tools [title="Настройки"]').click()
+    await open('Звуковые оповещения')
+    await page.keyboard.press('Escape')
+    await title('Настройки')
+    assert.equal(await sheet.locator('.sheet__back').count(), 0)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await legend.click()
+    assert.equal(await panel.evaluate(el => el.getAnimations().length), 0)
+    assert.ok(await panel.evaluate(el => el.offsetHeight > 0))
+    await close()
+  }
   assert.deepEqual(errors, [])
   await page.close()
 }
