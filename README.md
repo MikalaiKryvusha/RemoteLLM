@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="5 открытых PR"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="0 открытых PR"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
@@ -56,11 +56,11 @@
 
 ### 3. Оригинал и форк
 
-**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом][base85] на 16 декабря 2026 года.
+**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом][base] на 17 декабря 2026 года.
 
 #### Ветки и обсуждения
 
-[Общая сборка форка][rebased] основана на [main после #84][base]. В неё входят адаптивная вёрстка, читалка файлов и подключение по одноразовому QR-коду.
+[Сборка форка][rebased] включает изменения [main после #93][base]. При просмотре изображений Codex видно имя файла. В читалке действуют обновлённые ограничения доступа. В форке сохранён сканер одноразовых QR-кодов из раздела 2.4.
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
@@ -70,7 +70,7 @@
 | В карточке хука видны событие, итог и число сообщений. [Передача контекста](docs/hook-runs/run-0.webp) · [Ошибка](docs/hook-runs/run-1.webp) · [Старая запись](docs/hook-runs/run-3.webp) | [pr/hook-run-details][run-branch] · [Код][run-code] | ✅ [#62] · [#59][run-issue] |
 | [Сканер в клиенте](docs/qr/connect.webp) и [одноразовый код на компьютере](docs/qr/panel.webp). Два телефона видят одни и те же чаты. | [feature/qr-pairing][qr-branch] · [Код][qr-code] | [#58][qr-issue] |
 | В интерфейсе, подсказках и документации устройство с агентом называется компьютером. [Экран подключения](docs/computer/after.webp) | [pr/computer-wording][computer-branch] · [Код][computer-code] | ✅ [#61] · [#57][computer-issue] |
-| Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [pr/reader-84][project-reader-branch] · [Код][project-reader-code] | 💡 [#87] · [#46][project-reader-issue] |
+| Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [pr/reader-84][project-reader-branch] · [Код][project-reader-code] | ✅ [#87] · [#46][project-reader-issue] |
 | Уточнение во время ответа остаётся под ним и после перезагрузки. Codex обрабатывает его между шагами. Если ответ прерван, уже полученный фрагмент остаётся в истории с пометкой. | [pr/chat-steer][codex-steering-branch] · [Код][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
 | В настройках выберите, откуда сохранять изображения после просмотра Codex. По умолчанию доступны текущий проект и разрешённые папки. При выборе всех локальных изображений в истории чата могут остаться личные снимки. | [pr/tool-images][image-scope-branch] · [Код][image-scope-code] | ✅ [#23] · [#48][image-scope-issue] |
 | Цитаты и блоки кода можно [развернуть](docs/message-blocks/quote.gif) или [скопировать целиком](docs/message-blocks/python.gif) даже в свёрнутом виде. В длинном раскрытом блоке вторая кнопка копирования доступна внизу. | [pr/message-blocks][blocks-branch] · [Код][blocks-code] | ✅ [#55] · [#49][blocks-issue] |
@@ -84,10 +84,10 @@
 | Небольшая прокрутка вверх приостанавливает движение ленты во время ответа. Кнопка возвращает к последнему сообщению. | [pr/scroll-pause][scroll-branch] · [Код][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Картинки из Markdown помещаются внутри сообщения и открываются на весь экран по нажатию. | [pr/markdown-image-width][image-branch] · [Код][image-code] | ✅ [#52] · [#37][image-issue] |
 | [Ссылки из собственных сообщений](docs/small/links.webp) открываются в новой вкладке. Копирование сохраняет исходный текст. | [pr/user-links][links-branch] · [Код][links-code] | ✅ [#78] |
-| [Автоматический выбор индикатора][weekly-card] для Claude и Codex. При смене чата кольца сохраняют размер и используют общую плавную цветовую шкалу. При одном периоде расход и контекст в одной кнопке. При двух периодах контекст слева, лимиты справа. [Настройки][usage-settings] | [pr/adaptive-indicators][weekly-branch] · [Код][weekly-code] | 💡 [#90] · [#82][weekly-issue] |
-| После отправки курсор остаётся в поле сообщения. [Можно сразу писать дальше][focus-shot]. | [pr/keep-composer-focus][focus-branch] · [Код][focus-code] | 💡 [#91] |
-| На телефоне [названию чата доступно больше места][header-shot]. На планшете и компьютере увеличены отступы по краям шапки. | [pr/compact-chat-header][compact-branch] · [Код][compact-code] | 💡 [#86] |
-| После простоя чата Codex фоновая задача может продолжать работу. Если прежний процесс ещё закрывается, через две секунды ожидания [текст остаётся в поле ввода](docs/idle-send/draft.webp). | [pr/idle-send-84][idle-branch] · [Код][idle-code] | 💡 [#88] · [#80][idle-issue] |
+| [Автоматический выбор индикатора][weekly-card] для Claude и Codex. При смене чата кольца сохраняют размер и используют общую плавную цветовую шкалу. При одном периоде расход и контекст в одной кнопке. При двух периодах контекст слева, лимиты справа. [Настройки][usage-settings] | [pr/adaptive-indicators][weekly-branch] · [Код][weekly-code] | ✅ [#90] · [#82][weekly-issue] |
+| После отправки курсор остаётся в поле сообщения. [Можно сразу писать дальше][focus-shot]. | [pr/keep-composer-focus][focus-branch] · [Код][focus-code] | ✅ [#91] |
+| На телефоне [названию чата доступно больше места][header-shot]. На планшете и компьютере увеличены отступы по краям шапки. | [pr/compact-chat-header][compact-branch] · [Код][compact-code] | ✅ [#86] |
+| После простоя чата Codex фоновая задача может продолжать работу. Если прежний процесс ещё закрывается, через две секунды ожидания [текст остаётся в поле ввода](docs/idle-send/draft.webp). | [pr/idle-send-84][idle-branch] · [Код][idle-code] | ✅ [#88] · [#80][idle-issue] |
 | Широкую таблицу можно прокрутить [от первого](docs/small/left.webp) [до последнего столбца](docs/small/right.webp) внутри сообщения. | [pr/markdown-tables][tables-branch] · [Код][tables-code] | ✅ [#79] |
 | На компьютере проекты, список чатов и переписка открываются рядом. При выборе проекта открывается верхний чат. Боковые панели можно свернуть. На планшете остаются две области, на телефоне одна. | [pr/adaptive-workspace][wide-branch] · [Код][wide-code] | ✅ [#77] · [#36][wide-issue] |
 | «Работают» и «Ждут тебя» показывают число чатов с учётом выбранного проекта и поиска. | [pr/chat-filter-counts][counts-branch] · [Код][counts-code] | ✅ [#51] · [#34][counts-issue] |
@@ -103,14 +103,14 @@
 
 #### Сравнение возможностей
 
-**3.2.** Автор принял 39 PR. [Отчёт о ребейзе #89][report84].
+**3.2.** Автор принял 44 PR, включая #86–88, #90 и #91. [Предыдущий отчёт о ребейзе #89][report84].
 
-✅ Есть · ➖ Нет · 💡 [Открыто 5 PR][pulls] на 16 декабря 2026 года
+✅ Есть · [Открытых PR нет][pulls] на 17 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
 | Чаты с Claude Code, история, остановка агента | ✅ | ✅ | — |
-| Подключение телефона по QR-коду | ✅ | ✅ | — |
+| Подключение телефона по QR-коду | Основной токен | Основной токен или одноразовый код в приложении | — |
 | Чаты с Codex CLI | ✅ | ✅ | ✅ [#3] |
 | Список моделей | Для агента текущего чата | Для агента текущего чата | ✅ [#1] |
 | Режимы работы и доступные действия | Для каждого агента | Для каждого агента | ✅ [#2] |
@@ -131,11 +131,11 @@
 | Индикатор связи с компьютером | Пульсирующий | Пульсирующий | ✅ [#24] |
 | Переключатель с анимацией и управлением с клавиатуры | ✅ | ✅ | ✅ [#25] |
 | Анимация выбора радиокнопки | ✅ | ✅ | ✅ [#27] |
-| Чтение и скачивание документов проекта | ➖ | ✅ | 💡 [#87] |
-| Ограничение ожидания закрытия сессии при отправке | ➖ | ✅ | 💡 [#88] |
-| Индикаторы расхода | Контекст и лимиты рядом | Автовыбор по доступным периодам, общее кольцо или отдельные кнопки | 💡 [#90] |
-| Сохранение фокуса после отправки | ➖ | ✅ | 💡 [#91] |
-| Компактная шапка на телефоне | ➖ | ✅ | 💡 [#86] |
+| Чтение и скачивание документов проекта | ✅ | ✅ | ✅ [#87] |
+| Ограничение ожидания закрытия сессии при отправке | ✅ | ✅ | ✅ [#88] |
+| Индикаторы расхода | Автовыбор, общее кольцо или отдельные кнопки | Автовыбор по доступным периодам, общее кольцо или отдельные кнопки | ✅ [#90] |
+| Сохранение фокуса после отправки | ✅ | ✅ | ✅ [#91] |
+| Компактная шапка на телефоне | ✅ | ✅ | ✅ [#86] |
 
 ❤️ Спасибо [JustTryingAI][author], автору RemoteLLM, за возможность с телефона работать с проектами на своём компьютере.
 
@@ -161,7 +161,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="5 open PRs"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="0 open PRs"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
 
@@ -201,11 +201,11 @@ Each phone has full access to the same projects and chats until the server resta
 
 ### 3. Upstream and fork
 
-**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream][base85] as of December 16, 2026.
+**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream][base] as of December 17, 2026.
 
 #### Branches and discussions
 
-The [combined fork build][rebased] uses [main after #84][base] and includes adaptive layout, a file reader and one-time QR pairing.
+The [fork build][rebased] includes [main through #93][base]. The Codex image viewer shows file names, and the reader uses the updated file access rules. The fork retains the one-time QR scanner described in section 2.4.
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
@@ -215,7 +215,7 @@ The [combined fork build][rebased] uses [main after #84][base] and includes adap
 | Expand a hook to see the event, outcome and message counts. [Context](docs/hook-runs/run-0.webp) · [Failure](docs/hook-runs/run-1.webp) · [Older entry](docs/hook-runs/run-3.webp) | [pr/hook-run-details][run-branch] · [Code][run-code] | ✅ [#62] · [#59][run-issue] |
 | [Scan in the client](docs/qr/connect.webp) using a [one-time code on the computer](docs/qr/panel.webp). Two phones share the same chats. | [feature/qr-pairing][qr-branch] · [Code][qr-code] | [#58][qr-issue] |
 | The interface, prompts and documentation refer to the device running the agent as a computer. [Connection screen](docs/computer/after.webp) | [pr/computer-wording][computer-branch] · [Code][computer-code] | ✅ [#61] · [#57][computer-issue] |
-| Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [pr/reader-84][project-reader-branch] · [Code][project-reader-code] | 💡 [#87] · [#46][project-reader-issue] |
+| Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [pr/reader-84][project-reader-branch] · [Code][project-reader-code] | ✅ [#87] · [#46][project-reader-issue] |
 | Guidance sent during a reply stays below it after reload. Codex processes it between steps. If a reply is interrupted, the text received so far stays in the conversation with an interruption label. | [pr/chat-steer][codex-steering-branch] · [Code][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
 | Choose which images to save after Codex views them. The default covers the current project and allowed image folders. Allowing all local images can leave copies of private pictures in chat history. | [pr/tool-images][image-scope-branch] · [Code][image-scope-code] | ✅ [#23] · [#48][image-scope-issue] |
 | [Expand a long quote](docs/message-blocks/quote.gif) or [copy an entire code block](docs/message-blocks/python.gif) while it is still collapsed. Expanded blocks also have a copy button at the bottom. | [pr/message-blocks][blocks-branch] · [Code][blocks-code] | ✅ [#55] · [#49][blocks-issue] |
@@ -229,10 +229,10 @@ The [combined fork build][rebased] uses [main after #84][base] and includes adap
 | Scroll up slightly to pause automatic scrolling during a reply. Jump back to the latest message with one tap. | [pr/scroll-pause][scroll-branch] · [Code][scroll-code] | ✅ [#63] · [#39][scroll-issue] |
 | Markdown images fit the message bubble. Select an image to open it full screen. | [pr/markdown-image-width][image-branch] · [Code][image-code] | ✅ [#52] · [#37][image-issue] |
 | [Open links in your own messages](docs/small/links.webp) in a new tab. Copying preserves the original text. | [pr/user-links][links-branch] · [Code][links-code] | ✅ [#78] |
-| [Automatic indicators][weekly-card] for Claude and Codex. Rings keep their size when switching chats and share the same continuous color scale. With one usage window, context and usage share a button. With two, context is on the left and usage on the right. [Settings][usage-settings] | [pr/adaptive-indicators][weekly-branch] · [Code][weekly-code] | 💡 [#90] · [#82][weekly-issue] |
-| The message field keeps focus after sending. [Keep typing immediately][focus-shot]. | [pr/keep-composer-focus][focus-branch] · [Code][focus-code] | 💡 [#91] |
-| [More room for chat titles][header-shot] on phones and wider margins around the controls on tablets and computers. | [pr/compact-chat-header][compact-branch] · [Code][compact-code] | 💡 [#86] |
-| Background tasks can keep running after an idle Codex chat closes. If the previous process still needs time to exit, [the draft stays in the composer](docs/idle-send/draft.webp) after a two-second wait. | [pr/idle-send-84][idle-branch] · [Code][idle-code] | 💡 [#88] · [#80][idle-issue] |
+| [Automatic indicators][weekly-card] for Claude and Codex. Rings keep their size when switching chats and share the same continuous color scale. With one usage window, context and usage share a button. With two, context is on the left and usage on the right. [Settings][usage-settings] | [pr/adaptive-indicators][weekly-branch] · [Code][weekly-code] | ✅ [#90] · [#82][weekly-issue] |
+| The message field keeps focus after sending. [Keep typing immediately][focus-shot]. | [pr/keep-composer-focus][focus-branch] · [Code][focus-code] | ✅ [#91] |
+| [More room for chat titles][header-shot] on phones and wider margins around the controls on tablets and computers. | [pr/compact-chat-header][compact-branch] · [Code][compact-code] | ✅ [#86] |
+| Background tasks can keep running after an idle Codex chat closes. If the previous process still needs time to exit, [the draft stays in the composer](docs/idle-send/draft.webp) after a two-second wait. | [pr/idle-send-84][idle-branch] · [Code][idle-code] | ✅ [#88] · [#80][idle-issue] |
 | Scroll a wide table from the [first](docs/small/left.webp) to the [last column](docs/small/right.webp) inside the message. | [pr/markdown-tables][tables-branch] · [Code][tables-code] | ✅ [#79] |
 | On desktop, projects, chats and the conversation appear side by side. Choosing a project opens the top chat. The side panels collapse independently. Smaller windows show two panes or a single screen. | [pr/adaptive-workspace][wide-branch] · [Code][wide-code] | ✅ [#77] · [#36][wide-issue] |
 | The working and attention filters count chats matching the selected project and search query. | [pr/chat-filter-counts][counts-branch] · [Code][counts-code] | ✅ [#51] · [#34][counts-issue] |
@@ -248,14 +248,14 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 #### Feature comparison
 
-**3.2.** Upstream has accepted 39 PRs. [Rebase report #89][report84].
+**3.2.** Upstream has accepted 44 PRs, including #86–88, #90 and #91. [Previous rebase report #89][report84].
 
-✅ Available · ➖ Unavailable · 💡 [5 open PRs][pulls] as of December 16, 2026
+✅ Available · [0 open PRs][pulls] as of December 17, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
 | Claude Code chats, history and stop button | ✅ | ✅ | — |
-| Pairing by QR code | ✅ | ✅ | — |
+| Pairing by QR code | Main token | Main token or a one-time code in the app | — |
 | Codex CLI chats | ✅ | ✅ | ✅ [#3] |
 | Model list | Agent in the current chat | Agent in the current chat | ✅ [#1] |
 | Modes and available actions | Per agent | Per agent | ✅ [#2] |
@@ -276,17 +276,17 @@ A picker for sounds and image sources, plus the Claude context ring.
 | Computer connection indicator | Pulsing | Pulsing | ✅ [#24] |
 | Animated toggle with keyboard support | ✅ | ✅ | ✅ [#25] |
 | Animated radio buttons | ✅ | ✅ | ✅ [#27] |
-| Read and download project documents | ➖ | ✅ | 💡 [#87] |
-| Bounded wait for a closing session when sending | ➖ | ✅ | 💡 [#88] |
-| Usage indicators | Context and limits side by side | Automatic layout based on available windows, paired ring or separate buttons | 💡 [#90] |
-| Keep focus after sending | ➖ | ✅ | 💡 [#91] |
-| Compact chat header on phones | ➖ | ✅ | 💡 [#86] |
+| Read and download project documents | ✅ | ✅ | ✅ [#87] |
+| Bounded wait for a closing session when sending | ✅ | ✅ | ✅ [#88] |
+| Usage indicators | Automatic layout, paired ring or separate buttons | Automatic layout based on available windows, paired ring or separate buttons | ✅ [#90] |
+| Keep focus after sending | ✅ | ✅ | ✅ [#91] |
+| Compact chat header on phones | ✅ | ✅ | ✅ [#86] |
 
 ❤️ Thanks to [JustTryingAI][author] for creating RemoteLLM so you can use your phone to work on projects on your own computer.
 
 [MIT License](LICENSE) · © 2026 JustTryingAI
 
-[base]: https://github.com/JustTryingAI/RemoteLLM/tree/50d50d4981b23113a518cd70af534a76b03cbeb2
+[base]: https://github.com/JustTryingAI/RemoteLLM/tree/ec1338865ddcbf3c1264b5782028fdb1614e0e1c
 [author]: https://github.com/JustTryingAI
 [server]: server/README.md
 [engines]: server/README.md#configjson
@@ -400,7 +400,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 [focus-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/context-focus
 [focus-code]: https://github.com/JustTryingAI/RemoteLLM/pull/68/files
 
-[rebased]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/rebase-50d50d4/combined
+[rebased]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/develop
 [report69]: https://github.com/JustTryingAI/RemoteLLM/issues/73
 [npm-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/hooks-npm
 [npm-code]: https://github.com/JustTryingAI/RemoteLLM/pull/70/files
@@ -425,7 +425,6 @@ A picker for sounds and image sources, plus the Claude context ring.
 [weekly-demo]: https://mikalaikryvusha.github.io/RemoteLLM/usage/two-limits.html
 [weekly-card]: https://raw.githubusercontent.com/MikalaiKryvusha/RemoteLLM/8d5947881f7478aa2fbcd54fb375d5fba21c0f11/usage/adaptive/codex-card.webp
 [usage-settings]: https://raw.githubusercontent.com/MikalaiKryvusha/RemoteLLM/8d5947881f7478aa2fbcd54fb375d5fba21c0f11/usage/adaptive/claude-settings.webp
-[base85]: https://github.com/JustTryingAI/RemoteLLM/tree/bb4326e9b3f7b1546b2fd6e2ecc1634e20c51fba
 [#90]: https://github.com/JustTryingAI/RemoteLLM/pull/90
 [header-shot]: https://raw.githubusercontent.com/MikalaiKryvusha/RemoteLLM/6414bdc3042380e78142f0b1baec0ebe4aafa506/usage/auto/header-after-390.webp
 [compact-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/compact-chat-header

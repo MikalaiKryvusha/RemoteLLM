@@ -30,11 +30,11 @@ import {
   type OutgoingImage,
   type SessionOptions,
   type SessionSummary,
+  type UsageLimits,
 } from '../../engine.js';
 import { HttpError } from '../../errors.js';
+import { ClaudeLimits } from './limits.js';
 import { AsyncQueue } from '../../queue.js';
-import { usageWindows } from './usage.js';
-import { UsageReader } from '../usage.js';
 import { askQuestions, assistantEntries, historyEntries, permissionDetail, toolResultEntries } from './convert.js';
 
 const PROBE_TIMEOUT_MS = 60_000;
@@ -137,6 +137,7 @@ class ClaudeSession implements EngineSession {
     private readonly opts: SessionOptions,
     private readonly ctx: EngineContext,
     private readonly onClose: () => void,
+    private readonly onLimits: (info: unknown) => void = () => {},
   ) {
     this.costBefore = opts.costUsd ?? 0;
     const canUseTool: CanUseTool = (toolName, toolInput, o) => this.ask(toolName, toolInput, o);
@@ -289,8 +290,13 @@ class ClaudeSession implements EngineSession {
         return;
       }
 
-      default:
+      default: {
+        // Лимиты аккаунта. Тип события сравниваем как строку: если SDK его уберёт,
+        // сборка не сломается, а лимиты просто перестанут обновляться из хода.
+        const raw = msg as { type: string; rate_limit_info?: unknown };
+        if (raw.type === 'rate_limit_event') this.onLimits(raw.rate_limit_info);
         return;
+      }
     }
   }
 
@@ -369,40 +375,29 @@ export class ClaudeEngine implements Engine {
   readonly agentName = 'Claude';
   readonly permissionModes = PERMISSION_MODES;
   private readonly open = new Set<ClaudeSession>();
-  private readonly usage = new UsageReader();
-
-  accountLimits() {
-    return this.usage.read(async () => {
-      // Экспериментальный метод SDK. Без него индикаторы расхода недоступны.
-      // Не открываем проекты, инструменты или историю чатов ради проверки лимита.
-      const input = new AsyncQueue<SDKUserMessage>();
-      const q = query({ prompt: input, options: {
-        cwd: process.cwd(), env: childEnv(), tools: [], settingSources: [],
-        permissionMode: 'dontAsk', strictMcpConfig: true, mcpServers: {}, persistSession: false,
-      } });
-      try {
-        const usage = q.usage_EXPERIMENTAL_MAY_CHANGE_DO_NOT_RELY_ON_THIS_API_YET;
-        if (typeof usage !== 'function') throw new Error('SDK не поддерживает чтение лимитов');
-        return usageWindows(await withTimeout(usage.call(q, { skipBehaviors: true }), 6000, 'Лимиты'));
-      } finally {
-        input.close();
-        q.close();
-      }
-    });
-  }
+  private readonly limits = new ClaudeLimits();
 
   constructor(private readonly ctx: EngineContext) {}
 
   start(options: SessionOptions): EngineSession {
-    const s: ClaudeSession = new ClaudeSession(options, this.ctx, () => this.open.delete(s));
+    const s: ClaudeSession = new ClaudeSession(
+      options,
+      this.ctx,
+      () => this.open.delete(s),
+      (info) => this.limits.record(info),
+    );
     this.open.add(s);
     return s;
   }
 
   async models(): Promise<ModelView[]> {
     const live = [...this.open][0];
-    const models = await (live ? live.q.supportedModels() : this.probe((q) => q.supportedModels()));
+    const models = await (live ? live.q.supportedModels() : this.probe((q) => q.supportedModels(), 'Список моделей'));
     return models.map(modelView);
+  }
+
+  usageLimits(): Promise<UsageLimits | null> {
+    return this.limits.read([...this.open][0]?.q, (fn) => this.probe(fn, 'Лимиты'));
   }
 
   async listSessions(cwd: string): Promise<SessionSummary[]> {
@@ -462,14 +457,14 @@ export class ClaudeEngine implements Engine {
     return out;
   }
 
-  /** Короткий процесс Claude Code без сообщений — чтобы спросить список моделей. */
-  private async probe<T>(fn: (q: Query) => Promise<T>): Promise<T> {
+  /** Короткий процесс Claude Code без сообщений — спросить список моделей или лимиты. */
+  private async probe<T>(fn: (q: Query) => Promise<T>, what: string): Promise<T> {
     const cwd = this.ctx.anyProjectDir();
     if (!cwd) throw new HttpError(500, 'Нет ни одного проекта в настройках');
     const input = new AsyncQueue<SDKUserMessage>();
     const q = query({ prompt: input, options: { cwd, settingSources: ['user', 'project', 'local'], env: childEnv() } });
     try {
-      return await withTimeout(fn(q), PROBE_TIMEOUT_MS, 'Список моделей');
+      return await withTimeout(fn(q), PROBE_TIMEOUT_MS, what);
     } finally {
       input.close();
       q.close();

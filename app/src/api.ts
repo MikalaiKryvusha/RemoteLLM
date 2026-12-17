@@ -13,6 +13,7 @@ import type {
   SessionInfo,
   StoredEntry,
   ToolSettings,
+  UsageLimits,
 } from './types';
 
 export function clientIdentity() {
@@ -111,9 +112,8 @@ export const api = {
   send: (id: string, text: string, images: ImageUpload[] = [], steerTarget?: string) =>
     request<{ ok: true }>('POST', `/api/chats/${id}/messages`, { text, images: images.length ? images : undefined, steerTarget }),
   context: (id: string) => request<ContextUsage>('GET', `/api/chats/${id}/context`),
-  accountLimits: (id: string, signal: AbortSignal) =>
-    request<{ weekly: { usedPercent: number; resetsAt: number } | null; fiveHour: { usedPercent: number; resetsAt: number } | null }>(
-      'GET', id ? `/api/chats/${id}/account-limits` : '/api/account-limits', undefined, token.get(), signal),
+  limits: (id: string, signal: AbortSignal) =>
+    request<{ limits: UsageLimits | null }>('GET', `/api/chats/${id}/limits`, undefined, token.get(), signal),
   models: (chatId?: string) => request<ModelInfo[]>('GET', chatId ? `/api/models?chatId=${encodeURIComponent(chatId)}` : '/api/models'),
   connectInfo: () => request<ConnectInfo>('GET', '/api/connect-info'),
   folders: () => request<FoldersInfo>('GET', '/api/folders'),

@@ -272,20 +272,17 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
     },
     {
       method: 'GET',
-      pattern: /^\/api\/chats\/([\w-]+)\/weekly-limit$/,
-      handler: async ({ params }) => {
-        const engine = runtime.engine(runtime.agentOf(runtime.chat(params[0])).id);
-        // Совместимость с клиентами, которые знают только неделю Codex.
-        return { weekly: engine.id === 'codex' ? (await engine.accountLimits?.())?.weekly ?? null : null };
-      },
-    },
-    {
-      method: 'GET',
-      pattern: /^\/api\/(?:chats\/([\w-]+)\/)?account-limits$/,
+      // Открытые вкладки прежних сборок форка используют два старых формата.
+      pattern: /^\/api\/chats\/([\w-]+)\/(limits|weekly-limit|account-limits)$|^\/api\/account-limits$/,
       handler: async ({ params }) => {
         const chat = params[0] ? runtime.chat(params[0]) : undefined;
         const engine = runtime.engine(runtime.agentOf(chat).id);
-        return await engine.accountLimits?.() ?? { fiveHour: null, weekly: null };
+        if (params[1] === 'weekly-limit' && engine.id !== 'codex') return { weekly: null };
+        // Источники лимитов экспериментальные: любая их ошибка — просто «данных нет».
+        const limits = await Promise.resolve(engine.usageLimits?.()).catch(() => null);
+        if (params[1] === 'limits') return { limits: limits ?? null };
+        if (params[1] === 'weekly-limit') return { weekly: limits?.week ?? null };
+        return { weekly: limits?.week ?? null, fiveHour: limits?.fiveHour ?? null };
       },
     },
     {

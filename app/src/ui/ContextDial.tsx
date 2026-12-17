@@ -1,82 +1,59 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { RefObject } from 'preact';
+import type { ComponentChildren, RefObject } from 'preact';
 import type { Chat, ContextSummary, EffortLevel } from '../types';
 import { useAgent } from '../store';
 import { useBackClose } from './common';
 import { EFFORT_TEXT } from './ModelContext';
-import { ringStyle, LimitRing, resolveMode, useDialMode, useLimits, LimitBlock } from './WeeklyLimit';
+import { dialLayout, MeterRing, LimitsDetails, LimitsRing, limitsLabel, useDialMode, useLimits } from './UsageLimits';
 
 const DISPLAY_MS = 10_000;
 const number = new Intl.NumberFormat('ru-RU');
 
-function contextPercent(summary?: ContextSummary) {
-  return summary?.maxTokens ? Math.min(100, 100 * summary.totalTokens / summary.maxTokens) : 0;
-}
-
-function Ring({ summary }: { summary?: ContextSummary }) {
-  const value = summary?.percentage;
-  const pct = contextPercent(summary);
-  return (
-    <span class="context-ring" style={ringStyle(pct)} aria-hidden="true">
-      <svg viewBox="0 0 48 48" fill="none" stroke-width="3.5">
-        <circle cx="24" cy="24" r="21" stroke="var(--border)" />
-        <circle class="context-ring__arc" cx="24" cy="24" r="21" pathLength="100"
-          stroke-dasharray={`${pct} 100`} stroke-linecap={pct ? 'round' : 'butt'} transform="rotate(-90 24 24)" />
-      </svg>
-      {value == null ? '—' : `${value}%`}
-    </span>
-  );
+function Ring({ summary, outer }: { summary?: ContextSummary; outer?: number }) {
+  const pct = summary?.maxTokens ? Math.min(100, 100 * summary.totalTokens / summary.maxTokens) : 0;
+  return <MeterRing arcs={outer == null ? [pct] : [outer, pct]} center={summary?.percentage} />;
 }
 
 type Props = { chat: Chat; offline: boolean; onClose: () => void };
 
 export function ContextDial(props: Props & { open: boolean; onOpen: () => void }) {
   const anchor = useRef<HTMLButtonElement>(null);
+  const limitsAnchor = useRef<HTMLButtonElement>(null);
+  const [limitsOpen, setLimitsOpen] = useState(false);
   const pct = props.chat.context?.percentage;
   const agent = useAgent(props.chat);
-  const saved = useDialMode(agent.id);
-  const limitsAnchor = useRef<HTMLButtonElement>(null);
-  const [detail, setDetail] = useState(false);
-  useLayoutEffect(() => { if (!props.open) setDetail(false); }, [props.open]);
-  const enabled = !props.offline && (agent.id === 'codex' || agent.id === 'claude') &&
-    (props.open || (saved !== 'none' && saved !== 'context'));
-  const limits = useLimits(props.chat.id, agent.id, enabled, props.open);
-  const mode = resolveMode(saved, limits.weekly, limits.fiveHour);
-  const compact = mode === 'both' || mode === 'compactShort';
-  const split = mode === 'split' || mode === 'all';
-  const showContext = mode === 'context' || compact || split;
-  const showLimits = split || mode === 'week' || mode === 'short' || mode === 'caps';
-  const limitsOnly = detail && showLimits && props.open;
-  const combined = !split && !limitsOnly && mode !== 'none';
+  const mode = useDialMode(agent.id);
+  const limits = useLimits(props.chat.id, agent.id, mode !== 'context' && mode !== 'none');
+  const { context, paired, separate } = dialLayout(mode, limits);
   const contextLabel = pct == null ? 'Контекст: пока нет данных' : `Контекст: занято ${pct}%`;
-  const week = limits.weekly?.usedPercent;
-  const short = limits.fiveHour?.usedPercent;
-  const weekLabel = week == null ? 'Неделя: нет данных' : 'Неделя: ' + week + '%';
-  const shortLabel = short == null ? 'Пять часов: нет данных' : 'Пять часов: ' + short + '%';
-  const dual = mode === 'caps' || mode === 'all';
-  const showShort = dual || mode === 'short';
-  const shortOutside = mode === 'compactShort';
-  const showWeek = dual || mode === 'week' || mode === 'split';
-  function open(onlyLimits: boolean) {
-    setDetail(onlyLimits);
-    props.onOpen();
-  }
+  useLayoutEffect(() => {
+    if (!separate && limitsOpen) setLimitsOpen(false);
+  }, [!!separate, limitsOpen]);
   return (
     <>
-      <button ref={anchor} type="button" class="context-dial" hidden={!showContext} aria-haspopup="dialog"
-        aria-expanded={props.open && !limitsOnly}
-        aria-label={compact ? contextLabel + '. ' + (shortOutside ? shortLabel : weekLabel) : contextLabel} onClick={() => open(false)}>
-        {compact ? <LimitRing used={shortOutside ? short : week} dual inner={pct} contextPct={contextPercent(props.chat.context)} /> : <Ring summary={props.chat.context} />}
+      {/* Кольцо контекста скрыто, но остаётся якорем карточки: её открывает и пункт меню «Контекст». */}
+      <button ref={anchor} type="button" class="context-dial" hidden={!context}
+        aria-haspopup="dialog" aria-expanded={props.open}
+        aria-label={paired && limits ? contextLabel + '. ' + limitsLabel(limits) : contextLabel} onClick={props.onOpen}>
+        <Ring summary={props.chat.context} outer={paired?.usedPercent} />
       </button>
-      {showLimits && <button ref={limitsAnchor} type="button" class="context-dial limits-dial" aria-haspopup="dialog"
-        aria-expanded={limitsOnly} aria-label={dual ? shortLabel + '. ' + weekLabel : showShort ? shortLabel : weekLabel}
-        onClick={() => open(true)}>
-        <LimitRing used={showWeek ? week : short} dual={dual} inner={short} />
-      </button>}
-      {props.open && <ContextCard {...props} anchor={limitsOnly ? limitsAnchor : anchor}
-        limitsOnly={limitsOnly} limits={limits}
-        showShort={(limitsOnly || combined) && !!limits.fiveHour}
-        showWeek={(limitsOnly || combined) && !!limits.weekly} />}
+      {separate && (
+        <button ref={limitsAnchor} type="button" class="context-dial" aria-haspopup="dialog" aria-expanded={limitsOpen}
+          aria-label={limitsLabel(separate)} onClick={() => setLimitsOpen(true)}>
+          <LimitsRing limits={separate} />
+        </button>
+      )}
+      {props.open && (
+        <DialCard anchor={anchor} label="Контекст чата" onClose={props.onClose}>
+          <ContextDetails chat={props.chat} offline={props.offline} />
+          {paired && limits && <LimitsDetails limits={limits} agentName={agent.name} offline={props.offline} />}
+        </DialCard>
+      )}
+      {limitsOpen && separate && limits && (
+        <DialCard anchor={limitsAnchor} label="Лимиты аккаунта" onClose={() => setLimitsOpen(false)}>
+          <LimitsDetails limits={limits} agentName={agent.name} offline={props.offline} />
+        </DialCard>
+      )}
     </>
   );
 }
@@ -105,19 +82,15 @@ function Metrics({ summary }: { summary: ContextSummary }) {
   );
 }
 
-function ContextCard({ anchor, chat, offline, onClose, limitsOnly, limits, showShort, showWeek }: Props & {
-  anchor: RefObject<HTMLButtonElement | null>; limitsOnly: boolean; limits: ReturnType<typeof useLimits>; showShort: boolean; showWeek: boolean;
+/** Карточка, которая раскрывается из кольца в шапке и сворачивается обратно в него. */
+function DialCard({ anchor, label, onClose, children }: {
+  anchor: RefObject<HTMLButtonElement | null>; label: string; onClose: () => void; children: ComponentChildren;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const dismiss = useRef(onClose);
   const returnFocus = useRef(false);
   const renew = useRef<() => void>(() => {});
   const close = useBackClose(() => dismiss.current());
-  const agent = useAgent(chat);
-  const summary = chat.context;
-  const effort = summary ? summary.effort : chat.effort;
-  const effortText = effort && Object.hasOwn(EFFORT_TEXT, effort)
-    ? EFFORT_TEXT[effort as EffortLevel] : effort || 'По умолчанию';
 
   useLayoutEffect(() => {
     const dialog = ref.current!;
@@ -126,6 +99,11 @@ function ContextCard({ anchor, chat, offline, onClose, limitsOnly, limits, showS
     const start = button.getBoundingClientRect();
     dialog.style.top = `${button.hidden ? 12 : start.top}px`;
     dialog.showModal();
+    if (!button.hidden) {
+      // Правый край карточки — у кольца, но карточка целиком на экране (широкая вёрстка, два кольца).
+      const room = innerWidth - dialog.offsetWidth - 12;
+      dialog.style.right = `${Math.max(12, Math.min(innerWidth - start.right, room))}px`;
+    }
     const panel = dialog.getBoundingClientRect();
     const ring = dialog.querySelector<HTMLElement>('.context-ring')!;
     const end = ring.getBoundingClientRect();
@@ -178,38 +156,45 @@ function ContextCard({ anchor, chat, offline, onClose, limitsOnly, limits, showS
   }, []);
 
   return (
-    <dialog ref={ref} class="context-card" aria-label={limitsOnly ? "Лимиты аккаунта" : "Контекст чата"}
+    <dialog ref={ref} class="context-card" aria-label={label}
       onCancel={e => { e.preventDefault(); returnFocus.current = true; close(); }}
       onClick={e => {
         if (e.target !== e.currentTarget) return renew.current();
         returnFocus.current = e.detail === 0;
         close();
       }}>
-      {!limitsOnly && <div class="context-card__body">
-        <div class="context-card__head">
-          <Ring summary={summary} />
-          <div class="context-card__detail">
-            <h2 class="sheet__title">Контекст чата</h2>
-            <span class="hint">{summary?.model || chat.model || chat.modelChoice || agent.name} · {effortText}</span>
-          </div>
-        </div>
-        <div class="context-card__detail">
-          {summary ? (
-            <>
-              <Metrics summary={summary} />
-              <p class="sheet__note">
-                {offline ? 'Нет связи · ' : ''}{new Date(summary.at).toLocaleString('ru-RU', {
-                  day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit',
-                })}
-              </p>
-            </>
-          ) : <p class="sheet__note">{agent.name} пока не сообщил размер и заполненность окна.</p>}
-        </div>
-      </div>}
-      {!showWeek && !showShort && !offline && limits.weekly === null &&
-        <div class="weekly-state ctx__row"><span>Лимиты недоступны</span><button type="button" onClick={limits.retry}>Повторить</button></div>}
-      {showShort && <LimitBlock name={agent.name} value={limits.fiveHour} short retry={limits.retry} offline={offline} />}
-      {showWeek && <LimitBlock name={agent.name} value={limits.weekly} retry={limits.retry} offline={offline} />}
+      {children}
     </dialog>
+  );
+}
+
+function ContextDetails({ chat, offline }: { chat: Chat; offline: boolean }) {
+  const agent = useAgent(chat);
+  const summary = chat.context;
+  const effort = summary ? summary.effort : chat.effort;
+  const effortText = effort && Object.hasOwn(EFFORT_TEXT, effort)
+    ? EFFORT_TEXT[effort as EffortLevel] : effort || 'По умолчанию';
+  return (
+    <div class="context-card__body">
+      <div class="context-card__head">
+        <Ring summary={summary} />
+        <div class="context-card__detail">
+          <h2 class="sheet__title">Контекст чата</h2>
+          <span class="hint">{summary?.model || chat.model || chat.modelChoice || agent.name} · {effortText}</span>
+        </div>
+      </div>
+      <div class="context-card__detail">
+        {summary ? (
+          <>
+            <Metrics summary={summary} />
+            <p class="sheet__note">
+              {offline ? 'Нет связи · ' : ''}{new Date(summary.at).toLocaleString('ru-RU', {
+                day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit',
+              })}
+            </p>
+          </>
+        ) : <p class="sheet__note">{agent.name} пока не сообщил размер и заполненность окна.</p>}
+      </div>
+    </div>
   );
 }

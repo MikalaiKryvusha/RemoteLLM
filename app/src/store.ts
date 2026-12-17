@@ -27,8 +27,7 @@ export type State = {
 };
 
 const modelsByAgent = new Map<string, Promise<ModelInfo[]>>();
-// Снимок для первого кадра после смены чата. Не сохраняем его между входами.
-export const limitsByAgent = new Map<string, Awaited<ReturnType<typeof api.accountLimits>>>();
+export const limitsByAgent = new Map<string, NonNullable<Awaited<ReturnType<typeof api.limits>>['limits']>>();
 
 /** Сервер старее движков знал только Claude. */
 const FALLBACK_AGENT: Agent = { id: 'claude', name: 'Claude', product: 'Claude Code' };
