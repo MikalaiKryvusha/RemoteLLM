@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="0 открытых PR"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="3 открытых PR"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
@@ -64,6 +64,9 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
+| Прокрутка длинного имени проекта, кнопка «+» остаётся на месте | [pr/project-title-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-title-scroll) · [8ed9814](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ed981456c113cc21a953ee02f1fc9745c8bc8d3) | Открыт [#95](https://github.com/JustTryingAI/RemoteLLM/pull/95) |
+| Выбор и запуск навыков Codex и Claude из чата | [pr/chat-skills](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-skills) · [af8b032](https://github.com/MikalaiKryvusha/RemoteLLM/commit/af8b03202d9cb4c52b9ebe215c6ab31960564973) | Открыт [#96](https://github.com/JustTryingAI/RemoteLLM/pull/96) |
+| Модель, уровень рассуждений и режим разрешений последнего созданного чата | [pr/chat-defaults](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-defaults) · [f4a19a9](https://github.com/MikalaiKryvusha/RemoteLLM/commit/f4a19a905cd4184630022af155ba3df9d4defb4a) | Открыт [#97](https://github.com/JustTryingAI/RemoteLLM/pull/97) |
 | [Готовые изображения](docs/after-60/attachment-return.webp) остаются в черновике своего чата при переключении в той же вкладке до отправки, удаления, выхода или перезагрузки. | [pr/attachment-drafts][drafts-branch] · [Код][drafts-code] | ✅ [#67] |
 | После щелчка вне карточки контекста рамка фокуса исчезает. [Escape возвращает фокус](docs/after-60/context-escape.webp) на индикатор. | [pr/context-focus][focus-branch] · [Код][focus-code] | ✅ [#68] |
 | В Windows проверка хуков находит Codex CLI, установленный через npm. [Результаты проверки](docs/after-69/hooks-npm.webp) | [pr/hooks-npm][npm-branch] · [Код][npm-code] | ✅ [#70] |
@@ -105,7 +108,7 @@
 
 **3.2.** Автор принял 44 PR, включая #86–88, #90 и #91. [Предыдущий отчёт о ребейзе #89][report84].
 
-✅ Есть · [Открытых PR нет][pulls] на 17 декабря 2026 года
+✅ Есть · [3 открытых PR][pulls] на 18 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
@@ -161,7 +164,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="0 open PRs"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="3 open PRs"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
 
@@ -209,6 +212,9 @@ The [fork build][rebased] includes [main through #93][base]. The Codex image vie
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
+| Long project names scroll while the new chat button stays in place | [pr/project-title-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-title-scroll) · [8ed9814](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ed981456c113cc21a953ee02f1fc9745c8bc8d3) | Open [#95](https://github.com/JustTryingAI/RemoteLLM/pull/95) |
+| Browse and run Codex and Claude skills from chat | [pr/chat-skills](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-skills) · [af8b032](https://github.com/MikalaiKryvusha/RemoteLLM/commit/af8b03202d9cb4c52b9ebe215c6ab31960564973) | Open [#96](https://github.com/JustTryingAI/RemoteLLM/pull/96) |
+| Reuse the model, reasoning effort and permission mode from the last new chat | [pr/chat-defaults](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-defaults) · [f4a19a9](https://github.com/MikalaiKryvusha/RemoteLLM/commit/f4a19a905cd4184630022af155ba3df9d4defb4a) | Open [#97](https://github.com/JustTryingAI/RemoteLLM/pull/97) |
 | [Prepared images](docs/after-60/attachment-return.webp) stay with their chat when switching chats in the same tab. Sending, removing, signing out or reloading clears them. | [pr/attachment-drafts][drafts-branch] · [Code][drafts-code] | ✅ [#67] |
 | Clicking outside the context card clears the focus outline. [Escape restores focus](docs/after-60/context-escape.webp) to the dial. | [pr/context-focus][focus-branch] · [Code][focus-code] | ✅ [#68] |
 | The Windows hook test locates Codex CLI installed via npm. [Test results](docs/after-69/hooks-npm.webp) | [pr/hooks-npm][npm-branch] · [Code][npm-code] | ✅ [#70] |
@@ -250,7 +256,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 **3.2.** Upstream has accepted 44 PRs, including #86–88, #90 and #91. [Previous rebase report #89][report84].
 
-✅ Available · [0 open PRs][pulls] as of December 17, 2026
+✅ Available · [3 open PRs][pulls] as of December 18, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
