@@ -70,6 +70,8 @@
 | Заполненность контекста Claude обновляется во время ответа | [pr/claude-live-context](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-live-context) · [1dfa0c5](https://github.com/MikalaiKryvusha/RemoteLLM/commit/1dfa0c5d929e4e3a458c7dc60f1946551cae7de9) | PR ещё не отправлен |
 | Одна настройка индикаторов в шапке чата для Codex и Claude, раздел «Индикаторы» в настройках | [pr/indicator-settings](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings) · [ecc0ade](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ecc0adeb6b37e9551704ceb7bca8b4c1bf79f3bb) | PR ещё не отправлен |
 | Ряд проектов на телефоне и планшете листается колесом мыши | [pr/projects-wheel](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/projects-wheel) · [462b51c](https://github.com/MikalaiKryvusha/RemoteLLM/commit/462b51c216b4f541da1c512661e0c77c7705d9e0) | PR ещё не отправлен |
+| В чатах Claude режим сообщений «Поставить в очередь» или «Скорректировать» меняется во время работы агента | [pr/claude-steer](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-steer) · [8ca2255](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ca2255ae9fa3510c8f565cea7f2d5067ab63727) | PR ещё не отправлен |
+| Хуки Claude: список в меню чата, запуски в ленте и общий переключатель проекта | [pr/claude-hooks](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-hooks) · [a6ece07](https://github.com/MikalaiKryvusha/RemoteLLM/commit/a6ece071912edebdf202659641f8f8a6ec8ecc7f) | PR ещё не отправлен |
 | Прокрутка длинного имени проекта, кнопка «+» остаётся на месте | [pr/project-title-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-title-scroll) · [8ed9814](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ed981456c113cc21a953ee02f1fc9745c8bc8d3) | ✅ [#95](https://github.com/JustTryingAI/RemoteLLM/pull/95) |
 | Выбор и запуск навыков Codex и Claude из чата | [pr/chat-skills](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-skills) · [5e8cf25](https://github.com/MikalaiKryvusha/RemoteLLM/commit/5e8cf250e6d61a56abc18ff85b6ea129287f5892) | ✅ [#96](https://github.com/JustTryingAI/RemoteLLM/pull/96) |
 | Модель, уровень рассуждений и режим разрешений последнего созданного чата | [pr/chat-defaults](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-defaults) · [f4a19a9](https://github.com/MikalaiKryvusha/RemoteLLM/commit/f4a19a905cd4184630022af155ba3df9d4defb4a) | ✅ [#97](https://github.com/JustTryingAI/RemoteLLM/pull/97) |
@@ -126,10 +128,11 @@
 | Чаты с Codex CLI | ✅ | ✅ | ✅ [#3] |
 | Список моделей | Для агента текущего чата | Для агента текущего чата | ✅ [#1] |
 | Режимы работы и доступные действия | Для каждого агента | Для каждого агента | ✅ [#2] |
-| Сообщение во время работы агента | Очередь или корректировка задачи в Codex | Очередь или корректировка задачи в Codex | ✅ [#14] |
+| Сообщение во время работы агента | Очередь или корректировка задачи в Codex | Очередь или корректировка задачи в Codex и Claude | ✅ [#14]. Для Claude: PR ещё не отправлен |
 | Режимы «Авто в проекте» и «Авто» для Codex | ✅ | ✅ | ✅ [#15] |
 | Доверие к хукам Codex и регистр буквы диска в Windows | ✅ | ✅ | ✅ [#13] |
 | Запуски хуков Codex в ленте чата | ✅ | ✅ | ✅ [#28] |
+| Список хуков Claude, запуски в ленте и переключатель проекта | — | ✅ | PR ещё не отправлен |
 | Остаток контекста Claude и Codex | ✅ | ✅ | ✅ [#21] · [#74] |
 | Просмотр изображений из инструментов Codex | ✅ | ✅ | ✅ [#23] |
 | Звуковые оповещения для Claude и Codex | ✅ | ✅ | ✅ [#29] |
@@ -227,6 +230,8 @@ The [fork build][rebased] includes [upstream main][base] with localization, a fe
 | Claude context usage updates while the agent is working | [pr/claude-live-context](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-live-context) · [1dfa0c5](https://github.com/MikalaiKryvusha/RemoteLLM/commit/1dfa0c5d929e4e3a458c7dc60f1946551cae7de9) | PR not sent yet |
 | One chat header indicator setting for Codex and Claude, with its own Indicators section in Settings | [pr/indicator-settings](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings) · [ecc0ade](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ecc0adeb6b37e9551704ceb7bca8b4c1bf79f3bb) | PR not sent yet |
 | The mouse wheel scrolls the row of projects on phone and tablet layouts | [pr/projects-wheel](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/projects-wheel) · [462b51c](https://github.com/MikalaiKryvusha/RemoteLLM/commit/462b51c216b4f541da1c512661e0c77c7705d9e0) | PR not sent yet |
+| Claude chats can switch between queueing and steering messages while the agent is working | [pr/claude-steer](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-steer) · [8ca2255](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ca2255ae9fa3510c8f565cea7f2d5067ab63727) | PR not sent yet |
+| Claude hooks: a list in the chat menu, runs in the feed and one switch per project | [pr/claude-hooks](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-hooks) · [a6ece07](https://github.com/MikalaiKryvusha/RemoteLLM/commit/a6ece071912edebdf202659641f8f8a6ec8ecc7f) | PR not sent yet |
 | Long project names scroll while the new chat button stays in place | [pr/project-title-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-title-scroll) · [8ed9814](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ed981456c113cc21a953ee02f1fc9745c8bc8d3) | ✅ [#95](https://github.com/JustTryingAI/RemoteLLM/pull/95) |
 | Browse and run Codex and Claude skills from chat | [pr/chat-skills](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-skills) · [5e8cf25](https://github.com/MikalaiKryvusha/RemoteLLM/commit/5e8cf250e6d61a56abc18ff85b6ea129287f5892) | ✅ [#96](https://github.com/JustTryingAI/RemoteLLM/pull/96) |
 | Reuse the model, reasoning effort and permission mode from the last new chat | [pr/chat-defaults](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-defaults) · [f4a19a9](https://github.com/MikalaiKryvusha/RemoteLLM/commit/f4a19a905cd4184630022af155ba3df9d4defb4a) | ✅ [#97](https://github.com/JustTryingAI/RemoteLLM/pull/97) |
@@ -283,10 +288,11 @@ A picker for sounds and image sources, plus the Claude context ring.
 | Codex CLI chats | ✅ | ✅ | ✅ [#3] |
 | Model list | Agent in the current chat | Agent in the current chat | ✅ [#1] |
 | Modes and available actions | Per agent | Per agent | ✅ [#2] |
-| Messages while the agent is working | Queue or steer the current task in Codex | Queue or steer the current task in Codex | ✅ [#14] |
+| Messages while the agent is working | Queue or steer the current task in Codex | Queue or steer the current task in Codex and Claude | ✅ [#14]. For Claude: PR not sent yet |
 | Codex automation modes for project access and full access | ✅ | ✅ | ✅ [#15] |
 | Codex hook trust and drive letter case on Windows | ✅ | ✅ | ✅ [#13] |
 | Codex hook runs in the chat feed | ✅ | ✅ | ✅ [#28] |
+| Claude hook list, runs in the feed and a project switch | — | ✅ | PR not sent yet |
 | Remaining context in Claude and Codex | ✅ | ✅ | ✅ [#21] · [#74] |
 | Image previews from Codex tools | ✅ | ✅ | ✅ [#23] |
 | Sound alerts for Claude and Codex | ✅ | ✅ | ✅ [#29] |
