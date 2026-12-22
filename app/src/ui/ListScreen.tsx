@@ -88,7 +88,6 @@ function langOptions(): PickerOption<LangChoice>[] {
 
 const INDICATORS_KEY = 'remotellm.projectIndicators';
 type SettingsProps = SheetNavigation & {
-  engine: string;
   indicatorsEnabled: boolean;
   onIndicatorsChange: (enabled: boolean) => void;
 };
@@ -122,7 +121,7 @@ function IndicatorSheet({ onClose, onBack, indicatorsEnabled, onIndicatorsChange
 }
 
 function SettingsSheet(props: SettingsProps) {
-  const { onClose, onBack, engine, indicatorsEnabled } = props;
+  const { onClose, onBack, indicatorsEnabled } = props;
   const [indicators, setIndicators] = useState(false);
   const [sounds, setSounds] = useState(false);
   const [scopePicker, setScopePicker] = useState(false);
@@ -174,7 +173,7 @@ function SettingsSheet(props: SettingsProps) {
         <button type="button" class="menu__item" onClick={() => setIndicators(true)}>
           <Icon name="indicators" />
           <span class="menu__text indicator-summary">{t('list.indicatorMenu')}
-            <DialSummary engine={engine} state={stateLabel(indicatorsEnabled)} />
+            <DialSummary state={stateLabel(indicatorsEnabled)} />
           </span>
           <Icon name="chevron" />
         </button>
@@ -320,7 +319,6 @@ export function ListScreen({ activeId, compact, toggleProjects, revealList }: Na
   const now = useMinuteTick();
   const [indicatorsEnabled, setIndicatorsEnabled] = useState(() => localStorage.getItem(INDICATORS_KEY) !== 'off');
   const [more, setMore] = useState<'menu' | 'settings' | null>(null);
-  const defaultEngine = useApp(s => s.agent.id);
   const Menu = more === 'settings' ? SettingsSheet : MoreSheet;
   const [filter, setFilter] = useSessionState<Filter>(FILTER_KEY, 'all');
   const [savedProject, setProject] = useSessionState<string | null>(PROJECT_KEY, null);
@@ -486,7 +484,6 @@ export function ListScreen({ activeId, compact, toggleProjects, revealList }: Na
       </section>
       {more && (
         <Menu
-          engine={(activeId && chats[activeId]?.agent?.id) || defaultEngine}
           onClose={() => dismissSheet(() => setMore(null))}
           indicatorsEnabled={indicatorsEnabled}
           onIndicatorsChange={enabled => {
