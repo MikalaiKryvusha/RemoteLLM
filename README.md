@@ -60,7 +60,7 @@
 
 #### Ветки и обсуждения
 
-[Сборка форка][rebased] включает [main автора][base] с локализацией, загрузкой ленты частями и безопасным перезапуском сервера. К нему добавлены открытые PR и [настройки индикаторов](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings), прокрутка ряда проектов колесом и обновление контекста Claude во время ответа. PR для них ещё не отправлены.
+[Сборка форка][rebased] включает [main автора][base] с локализацией, загрузкой ленты частями, безопасным перезапуском сервера и фоновыми задачами Claude. К нему добавлены открытые PR и [настройки индикаторов](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings), прокрутка ряда проектов колесом и обновление контекста Claude во время ответа. PR для них ещё не отправлены.
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
@@ -217,7 +217,7 @@ Each device gets its own key and access to all projects and chats. Keys survive 
 
 #### Branches and discussions
 
-The [fork build][rebased] includes [upstream main][base] with localization, a feed that loads in parts and safe server restarts. It adds the open PRs and the [indicator settings](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings), wheel scrolling for the project row and live Claude context usage. Their PRs have not been sent yet.
+The [fork build][rebased] includes [upstream main][base] with localization, a feed that loads in parts, safe server restarts and Claude background tasks. It adds the open PRs and the [indicator settings](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings), wheel scrolling for the project row and live Claude context usage. Their PRs have not been sent yet.
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
@@ -310,7 +310,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 [MIT License](LICENSE) · © 2026 JustTryingAI
 
-[base]: https://github.com/JustTryingAI/RemoteLLM/tree/93acfd497e7fda0be0d82cda07d52f6576c3bd73
+[base]: https://github.com/JustTryingAI/RemoteLLM/tree/c2e7ca160cd21347b1b99eaf93b314d058af72e8
 [author]: https://github.com/JustTryingAI
 [server]: server/README.md
 [engines]: server/README.md#configjson
