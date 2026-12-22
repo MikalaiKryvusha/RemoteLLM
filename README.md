@@ -64,9 +64,12 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
-| Прокрутка длинного имени проекта, кнопка «+» остаётся на месте | [pr/project-title-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-title-scroll) · [8ed9814](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ed981456c113cc21a953ee02f1fc9745c8bc8d3) | Открыт [#95](https://github.com/JustTryingAI/RemoteLLM/pull/95) |
-| Выбор и запуск навыков Codex и Claude из чата | [pr/chat-skills](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-skills) · [5e8cf25](https://github.com/MikalaiKryvusha/RemoteLLM/commit/5e8cf250e6d61a56abc18ff85b6ea129287f5892) | Открыт [#96](https://github.com/JustTryingAI/RemoteLLM/pull/96) |
-| Модель, уровень рассуждений и режим разрешений последнего созданного чата | [pr/chat-defaults](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-defaults) · [f4a19a9](https://github.com/MikalaiKryvusha/RemoteLLM/commit/f4a19a905cd4184630022af155ba3df9d4defb4a) | Открыт [#97](https://github.com/JustTryingAI/RemoteLLM/pull/97) |
+| Выбор Codex или Claude для каждого нового чата | [pr/agent-choice](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-choice) · [11e63fc](https://github.com/MikalaiKryvusha/RemoteLLM/commit/11e63fc3f384afb90b40b061447eb286beb54f33) | Открыт [#98](https://github.com/JustTryingAI/RemoteLLM/pull/98) |
+| Уровень рассуждений Persistent для Codex, кнопка «∞» рядом со шкалой | [pr/persistent-effort](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/persistent-effort) · [124c21a](https://github.com/MikalaiKryvusha/RemoteLLM/commit/124c21adcd235ab5487f7e09c68e178694c3c446) | Открыт [#99](https://github.com/JustTryingAI/RemoteLLM/pull/99) |
+| Окно «Агенты»: версии Codex и Claude Code, вход и обновления | [pr/agents-window](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agents-window) · [0cab1e1](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0cab1e18b211bfbdfdfa60a0b06dfe3bff1009cc) | Открыт [#100](https://github.com/JustTryingAI/RemoteLLM/pull/100) |
+| Прокрутка длинного имени проекта, кнопка «+» остаётся на месте | [pr/project-title-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-title-scroll) · [8ed9814](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ed981456c113cc21a953ee02f1fc9745c8bc8d3) | ✅ [#95](https://github.com/JustTryingAI/RemoteLLM/pull/95) |
+| Выбор и запуск навыков Codex и Claude из чата | [pr/chat-skills](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-skills) · [5e8cf25](https://github.com/MikalaiKryvusha/RemoteLLM/commit/5e8cf250e6d61a56abc18ff85b6ea129287f5892) | ✅ [#96](https://github.com/JustTryingAI/RemoteLLM/pull/96) |
+| Модель, уровень рассуждений и режим разрешений последнего созданного чата | [pr/chat-defaults](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-defaults) · [f4a19a9](https://github.com/MikalaiKryvusha/RemoteLLM/commit/f4a19a905cd4184630022af155ba3df9d4defb4a) | ✅ [#97](https://github.com/JustTryingAI/RemoteLLM/pull/97) |
 | [Готовые изображения](docs/after-60/attachment-return.webp) остаются в черновике своего чата при переключении в той же вкладке до отправки, удаления, выхода или перезагрузки. | [pr/attachment-drafts][drafts-branch] · [Код][drafts-code] | ✅ [#67] |
 | После щелчка вне карточки контекста рамка фокуса исчезает. [Escape возвращает фокус](docs/after-60/context-escape.webp) на индикатор. | [pr/context-focus][focus-branch] · [Код][focus-code] | ✅ [#68] |
 | В Windows проверка хуков находит Codex CLI, установленный через npm. [Результаты проверки](docs/after-69/hooks-npm.webp) | [pr/hooks-npm][npm-branch] · [Код][npm-code] | ✅ [#70] |
@@ -106,9 +109,9 @@
 
 #### Сравнение возможностей
 
-**3.2.** Автор принял 44 PR, включая #86–88, #90 и #91. [Предыдущий отчёт о ребейзе #89][report84].
+**3.2.** Автор принял 47 PR, включая #86–88, #90, #91 и #95–97. [Предыдущий отчёт о ребейзе #89][report84].
 
-✅ Есть · [3 открытых PR][pulls] на 18 декабря 2026 года
+✅ Есть · [3 открытых PR][pulls] на 22 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
@@ -212,9 +215,12 @@ The [fork build][rebased] includes [main through #93][base]. The Codex image vie
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
-| Long project names scroll while the new chat button stays in place | [pr/project-title-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-title-scroll) · [8ed9814](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ed981456c113cc21a953ee02f1fc9745c8bc8d3) | Open [#95](https://github.com/JustTryingAI/RemoteLLM/pull/95) |
-| Browse and run Codex and Claude skills from chat | [pr/chat-skills](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-skills) · [5e8cf25](https://github.com/MikalaiKryvusha/RemoteLLM/commit/5e8cf250e6d61a56abc18ff85b6ea129287f5892) | Open [#96](https://github.com/JustTryingAI/RemoteLLM/pull/96) |
-| Reuse the model, reasoning effort and permission mode from the last new chat | [pr/chat-defaults](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-defaults) · [f4a19a9](https://github.com/MikalaiKryvusha/RemoteLLM/commit/f4a19a905cd4184630022af155ba3df9d4defb4a) | Open [#97](https://github.com/JustTryingAI/RemoteLLM/pull/97) |
+| Choose Codex or Claude for each new chat | [pr/agent-choice](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-choice) · [11e63fc](https://github.com/MikalaiKryvusha/RemoteLLM/commit/11e63fc3f384afb90b40b061447eb286beb54f33) | Open [#98](https://github.com/JustTryingAI/RemoteLLM/pull/98) |
+| Persistent reasoning effort for Codex, with an “∞” key next to the scale | [pr/persistent-effort](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/persistent-effort) · [124c21a](https://github.com/MikalaiKryvusha/RemoteLLM/commit/124c21adcd235ab5487f7e09c68e178694c3c446) | Open [#99](https://github.com/JustTryingAI/RemoteLLM/pull/99) |
+| Agents window: Codex and Claude Code versions, sign-in and updates | [pr/agents-window](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agents-window) · [0cab1e1](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0cab1e18b211bfbdfdfa60a0b06dfe3bff1009cc) | Open [#100](https://github.com/JustTryingAI/RemoteLLM/pull/100) |
+| Long project names scroll while the new chat button stays in place | [pr/project-title-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-title-scroll) · [8ed9814](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ed981456c113cc21a953ee02f1fc9745c8bc8d3) | ✅ [#95](https://github.com/JustTryingAI/RemoteLLM/pull/95) |
+| Browse and run Codex and Claude skills from chat | [pr/chat-skills](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-skills) · [5e8cf25](https://github.com/MikalaiKryvusha/RemoteLLM/commit/5e8cf250e6d61a56abc18ff85b6ea129287f5892) | ✅ [#96](https://github.com/JustTryingAI/RemoteLLM/pull/96) |
+| Reuse the model, reasoning effort and permission mode from the last new chat | [pr/chat-defaults](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-defaults) · [f4a19a9](https://github.com/MikalaiKryvusha/RemoteLLM/commit/f4a19a905cd4184630022af155ba3df9d4defb4a) | ✅ [#97](https://github.com/JustTryingAI/RemoteLLM/pull/97) |
 | [Prepared images](docs/after-60/attachment-return.webp) stay with their chat when switching chats in the same tab. Sending, removing, signing out or reloading clears them. | [pr/attachment-drafts][drafts-branch] · [Code][drafts-code] | ✅ [#67] |
 | Clicking outside the context card clears the focus outline. [Escape restores focus](docs/after-60/context-escape.webp) to the dial. | [pr/context-focus][focus-branch] · [Code][focus-code] | ✅ [#68] |
 | The Windows hook test locates Codex CLI installed via npm. [Test results](docs/after-69/hooks-npm.webp) | [pr/hooks-npm][npm-branch] · [Code][npm-code] | ✅ [#70] |
@@ -254,9 +260,9 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 #### Feature comparison
 
-**3.2.** Upstream has accepted 44 PRs, including #86–88, #90 and #91. [Previous rebase report #89][report84].
+**3.2.** Upstream has accepted 47 PRs, including #86–88, #90, #91 and #95–97. [Previous rebase report #89][report84].
 
-✅ Available · [3 open PRs][pulls] as of December 18, 2026
+✅ Available · [3 open PRs][pulls] as of December 22, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
