@@ -7,6 +7,7 @@
  *
  * Как добавить свой движок — server/README.md, раздел «Движки». Образец — engines/claude/.
  */
+import type { L10n, Text } from './i18n/index.js';
 import type { ImageType } from './media.js';
 import type { Entry } from './store.js';
 
@@ -39,6 +40,8 @@ export type ModelView = {
   /** Какие уровни усилия поддерживает; [] — выбора усилия нет. */
   effortLevels: EffortLevel[];
   supportsFast?: boolean;
+  /** Переводы displayName/description, если их придумал сервер; в ответе подставляются по языку запроса. */
+  l10n?: L10n;
 };
 
 export type OutgoingImage = { type: ImageType; data: Buffer };
@@ -71,15 +74,18 @@ export type AskQuestion = {
 /** Запрос разрешения, как его увидит человек. */
 export type PermissionAsk = {
   toolName: string;
-  /** «Claude хочет выполнить команду». */
-  title: string;
+  /**
+   * «Claude хочет выполнить команду». Тексты для людей (Text) — одна строка или своя на каждом
+   * языке (texts() из i18n): в записи ленты будет английский, переводы — в l10n.
+   */
+  title: Text;
   /** Сама команда, путь, diff — что именно будет сделано. */
-  detail: string;
+  detail: Text;
   /**
    * Что сохранит «Разрешать всегда» и где будет действовать. Нет — кнопки «всегда» не будет.
    * Если человек выберет «всегда», в PermissionReply придёт always: true.
    */
-  always?: { rule: string; scope: string };
+  always?: { rule: Text; scope: Text };
   /** Вызов инструмента, о котором запрос: тот же toolUseId, что в записи tool_use. */
   toolUseId?: string;
   /**
@@ -112,7 +118,7 @@ export type TurnResult = {
   /** Сколько шагов (обращений к модели) занял ход. */
   numTurns: number;
   /** Ошибки для человека, если ход не удался. */
-  errors?: string[];
+  errors?: Text[];
 };
 
 /**
@@ -125,7 +131,7 @@ export interface SessionEvents {
     sessionId: string;
     model?: string;
     /** Как движок вошёл — для людей: «аккаунт Claude (подписка)», «ключ API». */
-    auth?: string;
+    auth?: Text;
     /** Сырое значение входа от движка (для отладки). */
     apiKeySource?: string;
   }): void;
@@ -149,6 +155,8 @@ export interface SessionEvents {
 
 /** Что нужно движку, чтобы открыть сессию чата. */
 export type SessionOptions = {
+  /** Чат RemoteLLM: агент получает его в REMOTELLM_CHAT_ID (npm run restart пишет туда итог). */
+  chatId?: string;
   fullAuto?: boolean;
   fullAccess?: boolean;
   /** Папка проекта — рабочая папка агента. */
@@ -230,12 +238,15 @@ export interface Engine {
   readonly canDenyWithMessage?: boolean;
   readonly canShowContext?: boolean;
   /** Собственные подписи, когда смысл режимов отличается от стандартного. */
-  readonly modeDescriptions?: readonly { id: PermissionMode; title: string; hint: string }[];
+  readonly modeDescriptions?: readonly { id: PermissionMode; title: Text; hint: Text }[];
 
   /** Запустить или продолжить сессию чата. */
   start(options: SessionOptions): EngineSession;
   /** Модели, доступные этому входу. Обёртка кеширует список на час. */
   models(): Promise<ModelView[]>;
+
+  /** Доступные команды проекта без путей к файлам навыков. */
+  skills?(cwd: string): Promise<{ name: string; description: string }[]>;
   /**
    * Расход лимитов аккаунта (общий для всех чатов движка). null — данных нет.
    * Не бросает: источники лимитов экспериментальные и могут пропасть.
@@ -245,7 +256,7 @@ export interface Engine {
   /** Сессии движка в папке проекта — в том числе начатые на компьютере (необязательно). */
   listSessions?(cwd: string): Promise<SessionSummary[]>;
   /** История сессии для импорта: заголовок и записи ленты; null — нет такой сессии. */
-  loadSession?(cwd: string, sessionId: string, limit: number): Promise<{ title: string; entries: Entry[] } | null>;
+  loadSession?(cwd: string, sessionId: string, limit: number): Promise<{ title: Text; entries: Entry[] } | null>;
   /**
    * Папки, где этим движком уже работали на компьютере, — для автопоиска проектов
    * (autoProjectRoots). at — когда последний раз, мс. Необязательно.

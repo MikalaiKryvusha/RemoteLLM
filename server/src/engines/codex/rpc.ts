@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { Socket } from 'node:net';
 import { createInterface } from 'node:readline';
+import { LocalizedError } from '../../errors.js';
 
 const WINDOWS_TARGETS: Record<string, string> = { x64: 'x86_64-pc-windows-msvc', arm64: 'aarch64-pc-windows-msvc' };
 
@@ -31,11 +32,12 @@ export function codexCommand(env: NodeJS.ProcessEnv = process.env, platform: str
   return 'codex.exe';
 }
 
-export type Launch = (cwd: string) => ChildProcessWithoutNullStreams;
+/** env — добавка к окружению сервера (например, REMOTELLM_CHAT_ID). */
+export type Launch = (cwd: string, env?: Record<string, string>) => ChildProcessWithoutNullStreams;
 /** command — codexPath из config.json. Без него ищем при каждом запуске: Codex могли поставить позже. */
-export const launcher = (command?: string): Launch => (cwd) =>
+export const launcher = (command?: string): Launch => (cwd, env) =>
   spawn(command || codexCommand(), ['app-server', '--listen', 'stdio://', '-c', 'features.instant_interrupt=false'], {
-    cwd, windowsHide: true, stdio: 'pipe',
+    cwd, windowsHide: true, stdio: 'pipe', ...(env ? { env: { ...process.env, ...env } } : {}),
   });
 export const launch: Launch = launcher();
 
@@ -57,7 +59,7 @@ export class Rpc {
   constructor(private child: ChildProcessWithoutNullStreams, onMessage: (msg: Message) => void) {
     this.done = new Promise((resolve, reject) => {
       const onClose = (code: number | null) => {
-        if (!this.closing) this.fail(new Error(`Codex CLI завершился (код ${code}). Проверьте вход через codex login.`));
+        if (!this.closing) this.fail(new LocalizedError('codexExited', { code: String(code) }));
         this.finish();
       };
       this.finish = () => {
@@ -70,14 +72,12 @@ export class Rpc {
       child.once('close', onClose);
     });
     // Только код ошибки: в тексте Node полный путь к программе, а он с именем пользователя и уходит в чат.
-    child.on('error', (err: NodeJS.ErrnoException) => this.fail(new Error(
-      `Не удалось запустить Codex CLI (${err.code ?? err.message}). Установите его или укажите путь в codexPath в server/config.json.`,
-    )));
+    child.on('error', (err: NodeJS.ErrnoException) => this.fail(new LocalizedError('codexLaunchFailed', { reason: err.code ?? err.message })));
     child.stdin.on('error', (err) => { if (!this.closing) this.fail(err); });
     // Диагностика процесса может содержать личные данные. Не отправляем её в чат.
     child.stderr.resume();
     this.lines = createInterface({ input: child.stdout, crlfDelay: Infinity });
-    void this.read(onMessage).catch(() => this.fail(new Error('Не удалось обработать сообщение Codex CLI')));
+    void this.read(onMessage).catch(() => this.fail(new LocalizedError('codexBadMessage')));
   }
 
   private async read(onMessage: (msg: Message) => void): Promise<void> {
@@ -94,7 +94,7 @@ export class Rpc {
       if (!p) continue;
       clearTimeout(p.timer);
       this.pending.delete(msg.id);
-      if (msg.error) p.reject(new Error(String(msg.error.message ?? 'Ошибка Codex CLI')));
+      if (msg.error) p.reject(msg.error.message !== undefined ? new Error(String(msg.error.message)) : new LocalizedError('codexError'));
       else p.resolve(msg.result);
     }
   }
@@ -109,10 +109,10 @@ export class Rpc {
   }
 
   call<T>(method: string, params: object): Promise<T> {
-    if (this.closing) return Promise.reject(this.failure ?? new Error('Сессия закрыта'));
+    if (this.closing) return Promise.reject(this.failure ?? new LocalizedError('sessionClosed'));
     const id = ++this.next;
     return new Promise<T>((resolve, reject) => {
-      const timer = setTimeout(() => this.fail(new Error(`Codex CLI не ответил на ${method}`)), 30_000);
+      const timer = setTimeout(() => this.fail(new LocalizedError('codexNoReply', { method })), 30_000);
       this.pending.set(id, { resolve: (v) => resolve(v as T), reject, timer });
       this.write({ method, id, params });
     });
@@ -137,7 +137,7 @@ export class Rpc {
     this.closing = true;
     for (const p of this.pending.values()) {
       clearTimeout(p.timer);
-      p.reject(this.failure ?? new Error('Сессия закрыта'));
+      p.reject(this.failure ?? new LocalizedError('sessionClosed'));
     }
     this.pending.clear();
     this.child.stdin.end();

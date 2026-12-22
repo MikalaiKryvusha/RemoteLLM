@@ -2,6 +2,8 @@ import type {
   Chat,
   Agent,
   ConnectInfo,
+  DeviceInvite,
+  DevicesInfo,
   FoldersInfo,
   ContextUsage,
   EffortLevel,
@@ -15,16 +17,7 @@ import type {
   ToolSettings,
   UsageLimits,
 } from './types';
-
-export function clientIdentity() {
-  const ua = navigator.userAgent;
-  const platform = /iPad/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? 'iPad'
-    : /iPhone/.test(ua) ? 'iPhone' : /Android/.test(ua) ? 'Android'
-    : /Windows/.test(ua) ? 'Windows' : /Macintosh/.test(ua) ? 'macOS' : /Linux/.test(ua) ? 'Linux' : '';
-  const browser = /Edg/.test(ua) ? 'Edge' : /Firefox|FxiOS/.test(ua) ? 'Firefox'
-    : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Браузер';
-  return { name: [platform, browser].filter(Boolean).join(' · '), locale: navigator.language };
-}
+import { lang, t } from './i18n';
 
 const TOKEN_KEY = 'remotellm.token';
 
@@ -49,11 +42,12 @@ async function request<T>(method: string, path: string, body?: unknown, tok = to
     res = await fetch(path, {
       method,
       signal,
-      headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json' },
+      // X-Lang: the server answers errors in the interface language.
+      headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json', 'X-Lang': lang },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, 'Нет связи с компьютером');
+    throw new ApiError(0, t('api.offline'));
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(res.status, (data as { error?: string }).error ?? res.statusText);
@@ -66,17 +60,12 @@ export type ProjectHook = {
   enabled: boolean; trusted: boolean; source?: string; manifest?: Record<string, unknown>; description?: string;
 };
 
+export type ProjectFile = {
+  name: string; project: string; file: string; size: number;
+  kind: 'markdown' | 'text' | 'download' | 'image' | 'large'; data?: string;
+};
+
 export const api = {
-  pairEnable: () => request<{ id: string }>('POST', '/api/pair/enable', {}),
-  pairPoll: (id: string) => request<{
-    remaining: number; count: number; qr?: { code: string; number: string; remaining: number };
-  }>('POST', '/api/pair/poll', { id }),
-  pairClose: (id: string) => request('POST', '/api/pair/close', { id }),
-  pairDismiss: (id: string, code: string) => request('POST', '/api/pair/dismiss', { id, code }),
-  pairRequest: () => request<{ phone: string; number: string; remaining: number }>('POST', '/api/pair/request', {}, ''),
-  pairCancel: (phone: string) => request('POST', '/api/pair/cancel', { phone }, ''),
-  pairExchange: (phone: string, code: string) =>
-    request<{ token: string }>('POST', '/api/pair/exchange', { phone, code }, ''),
   file: (project: string, file: string) => request<ProjectFile>('POST', '/api/files', { project, file }),
   download: (project: string, file: string) => request<{ ticket: string }>('POST', '/api/files', { project, file, download: true }),
   hooks: (id: string) => request<ProjectHook[]>('GET', `/api/chats/${id}/hooks`),
@@ -108,14 +97,32 @@ export const api = {
       unread: false;
     }>,
   ) => request<Chat>('PATCH', `/api/chats/${id}`, patch),
-  entries: (id: string, after = 0) => request<StoredEntry[]>('GET', `/api/chats/${id}/entries?after=${after}`),
+  /**
+   * Порция ленты: последние limit записей после after (и до before). Если новых больше limit,
+   * приходят только последние — в начале будет разрыв. Старый сервер limit не знает и отдаёт всё.
+   */
+  entries: (id: string, q: { limit: number; after?: number; before?: number }) => {
+    const params = new URLSearchParams({ limit: String(q.limit) });
+    if (q.after) params.set('after', String(q.after));
+    if (q.before) params.set('before', String(q.before));
+    return request<StoredEntry[]>('GET', `/api/chats/${id}/entries?${params}`);
+  },
   send: (id: string, text: string, images: ImageUpload[] = [], steerTarget?: string) =>
     request<{ ok: true }>('POST', `/api/chats/${id}/messages`, { text, images: images.length ? images : undefined, steerTarget }),
   context: (id: string) => request<ContextUsage>('GET', `/api/chats/${id}/context`),
   limits: (id: string, signal: AbortSignal) =>
     request<{ limits: UsageLimits | null }>('GET', `/api/chats/${id}/limits`, undefined, token.get(), signal),
+  skills: (chatId: string) => request<{ name: string; description: string }[]>('GET', `/api/chats/${encodeURIComponent(chatId)}/skills`),
   models: (chatId?: string) => request<ModelInfo[]>('GET', chatId ? `/api/models?chatId=${encodeURIComponent(chatId)}` : '/api/models'),
   connectInfo: () => request<ConnectInfo>('GET', '/api/connect-info'),
+  devices: () => request<DevicesInfo>('GET', '/api/devices'),
+  createInvite: () => request<DeviceInvite>('POST', '/api/devices/invites'),
+  cancelInvite: (id: string) => request<{ ok: true }>('DELETE', `/api/devices/invites/${encodeURIComponent(id)}`),
+  revokeDevice: (id: string) => request<{ ok: true }>('DELETE', `/api/devices/${encodeURIComponent(id)}`),
+  /** Выйти на этом устройстве: сервер удалит его ключ. Основной токен так не отзывается. */
+  logout: () => request<{ ok: true }>('POST', '/api/devices/logout'),
+  /** Обменять одноразовый код из QR-ссылки на ключ этого браузера. Токена ещё нет. */
+  pair: (code: string) => request<{ key: string; name: string }>('POST', '/api/devices/pair', { code }, ''),
   folders: () => request<FoldersInfo>('GET', '/api/folders'),
   agent: () => request<Agent>('GET', '/api/agent'),
   enableFullAuto: (id: string, projectId: string, engineId: string, fullAccess: boolean) => {
@@ -132,11 +139,6 @@ export const api = {
 
 /** Адрес картинки из хранилища чатов (то, что прислал ты или прочитал Claude). */
 export const mediaUrl = (id: string) => `/api/media/${encodeURIComponent(id)}`;
-
-export type ProjectFile = {
-  name: string; project: string; file: string; size: number;
-  kind: 'markdown' | 'text' | 'download' | 'image' | 'large'; data?: string;
-};
 /** Адрес картинки с диска компьютера: путь абсолютный или от папки проекта. */
 export const fileImageUrl = (chatId: string, path: string) => `/api/chats/${chatId}/image?path=${encodeURIComponent(path)}`;
 
@@ -149,7 +151,7 @@ const blobs = new Map<string, Promise<string>>();
 export function imageBlobUrl(url: string): Promise<string> {
   let p = blobs.get(url);
   if (!p) {
-    p = fetch(url, { headers: { Authorization: `Bearer ${token.get()}` } }).then(async (res) => {
+    p = fetch(url, { headers: { Authorization: `Bearer ${token.get()}`, 'X-Lang': lang } }).then(async (res) => {
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new ApiError(res.status, (data as { error?: string }).error ?? res.statusText);
@@ -208,7 +210,7 @@ export class Socket {
     const url = `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
     const ws = new WebSocket(url);
     this.ws = ws;
-    ws.onopen = () => ws.send(JSON.stringify({ type: 'auth', token: token.get(), device: clientIdentity() }));
+    ws.onopen = () => ws.send(JSON.stringify({ type: 'auth', token: token.get() }));
     ws.onmessage = (m) => {
       let ev: ServerEvent;
       try {

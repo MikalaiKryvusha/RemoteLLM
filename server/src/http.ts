@@ -1,16 +1,18 @@
-import { Pairing, tokenMatches } from './pairing.js';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { CONFIG_FILE, type Config } from './config.js';
+import { Devices, type Identity } from './devices.js';
 import { errorText, HttpError } from './errors.js';
+import { requestLang, resolveL10n, t, type Lang } from './i18n/index.js';
 import { IMAGE_TYPES, sniffImage, type ImageFile, type ImageType, type Media } from './media.js';
 import type { AgentInfo, OutgoingImage, Runtime } from './runtime.js';
 import { EFFORT_LEVELS, type EffortLevel, type PermissionMode } from './engine.js';
 import { isImageScope, type Chat, type Store } from './store.js';
+import { projectFiles } from './projectFiles.js';
+import { Restarter, STARTED_AT } from './restart.js';
 import { refreshProjects } from './projects.js';
 import { tailscaleInfo } from './tailscale.js';
-import { projectFiles } from './projectFiles.js';
 
 const MAX_BODY = 1_000_000;
 /** Сообщение с картинками: до 6 штук по 8 МБ (в base64 это на треть больше). */
@@ -18,6 +20,8 @@ const MAX_MESSAGE_BODY = 70 * 1024 * 1024;
 const MAX_IMAGES = 6;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_TEXT = 100_000;
+/** Больше записей за раз ленте не отдаём, сколько бы ни попросили. */
+const MAX_PAGE = 1000;
 
 /** Ответ-картинка вместо JSON. */
 class ImageReply {
@@ -29,18 +33,18 @@ class ImageReply {
 
 function parseImages(v: unknown): OutgoingImage[] {
   if (v === undefined || v === null) return [];
-  if (!Array.isArray(v)) throw new HttpError(400, 'images должен быть списком');
-  if (v.length > MAX_IMAGES) throw new HttpError(400, `Не больше ${MAX_IMAGES} картинок за раз`);
+  if (!Array.isArray(v)) throw new HttpError(400, 'imagesNotList');
+  if (v.length > MAX_IMAGES) throw new HttpError(400, 'tooManyImages', { max: MAX_IMAGES });
   return v.map((item, i) => {
     const it = (item ?? {}) as { mediaType?: unknown; data?: unknown };
     if (typeof it.mediaType !== 'string' || !(it.mediaType in IMAGE_TYPES)) {
-      throw new HttpError(415, `Картинка ${i + 1}: подходят png, jpg, webp и gif`);
+      throw new HttpError(415, 'imageBadType', { n: i + 1 });
     }
-    if (typeof it.data !== 'string' || !it.data) throw new HttpError(400, `Картинка ${i + 1}: нет данных`);
+    if (typeof it.data !== 'string' || !it.data) throw new HttpError(400, 'imageNoData', { n: i + 1 });
     const data = Buffer.from(it.data, 'base64');
-    if (data.length > MAX_IMAGE_BYTES) throw new HttpError(413, `Картинка ${i + 1} больше 8 МБ`);
+    if (data.length > MAX_IMAGE_BYTES) throw new HttpError(413, 'imageTooBig', { n: i + 1 });
     const type = sniffImage(data);
-    if (!type) throw new HttpError(415, `Картинка ${i + 1}: файл не похож на картинку`);
+    if (!type) throw new HttpError(415, 'imageNotImage', { n: i + 1 });
     return { type: type as ImageType, data };
   });
 }
@@ -48,10 +52,10 @@ function parseImages(v: unknown): OutgoingImage[] {
 /** Ответы на вопросы агента: объект «текст вопроса → ответ». Подробные проверки — в runtime.answer. */
 function parseAnswers(v: unknown): Record<string, string> | undefined {
   if (v === undefined || v === null) return undefined;
-  if (typeof v !== 'object' || Array.isArray(v)) throw new HttpError(400, 'answers должен быть объектом');
+  if (typeof v !== 'object' || Array.isArray(v)) throw new HttpError(400, 'answersNotObject');
   const entries = Object.entries(v as Record<string, unknown>);
-  if (entries.length > 4) throw new HttpError(400, 'Вопросов не больше четырёх');
-  for (const [, a] of entries) if (typeof a !== 'string') throw new HttpError(400, 'Ответ должен быть строкой');
+  if (entries.length > 4) throw new HttpError(400, 'tooManyQuestions');
+  for (const [, a] of entries) if (typeof a !== 'string') throw new HttpError(400, 'answerNotString');
   return Object.fromEntries(entries) as Record<string, string>;
 }
 
@@ -64,7 +68,7 @@ export function chatView(chat: Chat, runtime: Runtime): ChatView {
   };
 }
 
-type Ctx = { req: IncomingMessage; url: URL; params: string[]; body: unknown };
+type Ctx = { req: IncomingMessage; url: URL; params: string[]; body: unknown; who: Identity };
 type Handler = (ctx: Ctx) => Promise<unknown> | unknown;
 type Route = { method: string; pattern: RegExp; handler: Handler; status?: number; maxBody?: number };
 
@@ -75,7 +79,7 @@ function readBody(req: IncomingMessage, limit = MAX_BODY): Promise<unknown> {
     req.on('data', (chunk: Buffer) => {
       size += chunk.length;
       if (size > limit) {
-        reject(new HttpError(413, 'Слишком большой запрос'));
+        reject(new HttpError(413, 'bodyTooLarge'));
         req.destroy();
         return;
       }
@@ -86,7 +90,7 @@ function readBody(req: IncomingMessage, limit = MAX_BODY): Promise<unknown> {
       try {
         resolve(JSON.parse(Buffer.concat(chunks).toString('utf8')));
       } catch {
-        reject(new HttpError(400, 'Тело запроса — не JSON'));
+        reject(new HttpError(400, 'bodyNotJson'));
       }
     });
     req.on('error', reject);
@@ -94,30 +98,34 @@ function readBody(req: IncomingMessage, limit = MAX_BODY): Promise<unknown> {
 }
 
 function obj(body: unknown): Record<string, unknown> {
-  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new HttpError(400, 'Ожидался JSON-объект');
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw new HttpError(400, 'jsonObjectExpected');
   return body as Record<string, unknown>;
 }
 
 function optString(v: unknown, field: string, max = 200): string | undefined {
   if (v === undefined || v === null) return undefined;
-  if (typeof v !== 'string' || v.length > max) throw new HttpError(400, `Поле ${field} должно быть строкой до ${max} символов`);
+  if (typeof v !== 'string' || v.length > max) throw new HttpError(400, 'fieldTooLong', { field, max });
   return v;
 }
 
 function reqString(v: unknown, field: string, max = 200): string {
   const s = optString(v, field, max);
-  if (!s || !s.trim()) throw new HttpError(400, `Поле ${field} обязательно`);
+  if (!s || !s.trim()) throw new HttpError(400, 'fieldRequired', { field });
   return s;
 }
 
-export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Media, pairing = new Pairing()) {
-  const files = projectFiles(cfg);
+export function createApi(
+  cfg: Config, store: Store, runtime: Runtime, media: Media,
+  devices = new Devices(cfg.dataDir, () => cfg.token),
+  restarter = new Restarter(store, undefined),
+) {
+  const files = projectFiles(cfg, (who) => devices.isValid(who));
   const view = (c: Chat) => chatView(c, runtime);
 
   async function hooks(id: string, change?: { key: string; hash: string; enabled: boolean }) {
     const chat = runtime.chat(id);
     const engine = runtime.engine(runtime.agentOf(chat).id);
-    if (!engine.projectHooks) throw new HttpError(409, 'Движок не поддерживает управление хуками');
+    if (!engine.projectHooks) throw new HttpError(409, 'hooksUnsupported');
     const project = runtime.project(chat.projectId);
     const cwd = runtime.hookCwd(chat);
     const items = await engine.projectHooks(cwd, change);
@@ -125,6 +133,19 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
   }
 
   const routes: Route[] = [
+    // Устройства: список виден всем подключённым, любое может отключить другое или выйти само.
+    { method: 'GET', pattern: /^\/api\/devices$/, handler: ({ who }) => devices.list(who) },
+    { method: 'POST', pattern: /^\/api\/devices\/invites$/, status: 201, handler: () => devices.createInvite() },
+    {
+      method: 'DELETE', pattern: /^\/api\/devices\/invites\/([\w-]+)$/,
+      handler: ({ params }) => (devices.cancelInvite(params[0]), { ok: true }),
+    },
+    {
+      // Выйти на этом устройстве: ключ устройства удаляется. Основной токен так не отзывается.
+      method: 'POST', pattern: /^\/api\/devices\/logout$/,
+      handler: ({ who }) => (who.kind === 'device' && devices.revoke(who.id), { ok: true }),
+    },
+    { method: 'DELETE', pattern: /^\/api\/devices\/([\w-]+)$/, handler: ({ params }) => (devices.revoke(params[0]), { ok: true }) },
     { method: 'GET', pattern: /^\/api\/chats\/([\w-]+)\/hooks$/, handler: ({ params }) => hooks(params[0]) },
     {
       method: 'POST',
@@ -132,11 +153,21 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
       handler: ({ params, body }) => {
         const b = obj(body);
         if (typeof b.enabled !== 'boolean' || (b.enabled && b.confirmed !== true)) {
-          throw new HttpError(400, 'Подтвердите доверие к команде');
+          throw new HttpError(400, 'confirmHookTrust');
         }
         return hooks(params[0], {
           key: reqString(b.key, 'key', 4096), hash: reqString(b.hash, 'hash'), enabled: b.enabled,
         });
+      },
+    },
+    // Безопасный перезапуск (npm run restart в server/): см. restart.ts и supervisor.mjs.
+    { method: 'GET', pattern: /^\/api\/server\/restart$/, handler: () => restarter.state() },
+    {
+      method: 'POST', pattern: /^\/api\/server\/restart$/, status: 202,
+      handler: ({ body }) => {
+        const b = obj(body);
+        const build = typeof b.build === 'string' ? b.build : undefined;
+        return restarter.request(build, typeof b.chatId === 'string' ? b.chatId : undefined, b.now === true);
       },
     },
     { method: 'GET', pattern: /^\/api\/settings\/tools$/, handler: () => store.toolSettings() },
@@ -144,9 +175,9 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
       method: 'PATCH', pattern: /^\/api\/settings\/tools$/,
       handler: ({ body }) => {
         const { codexImagePreviews: value, codexImageScope: scope } = obj(body);
-        if (scope !== undefined && !isImageScope(scope)) throw new HttpError(400, 'Неизвестная область просмотра');
+        if (scope !== undefined && !isImageScope(scope)) throw new HttpError(400, 'unknownImageScope');
         if ((value !== undefined || scope === undefined) && typeof value !== 'boolean')
-          throw new HttpError(400, 'codexImagePreviews: boolean');
+          throw new HttpError(400, 'previewsBoolean');
         return runtime.setToolPreviews(value, scope);
       },
     },
@@ -187,12 +218,13 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
       method: 'POST',
       pattern: /^\/api\/chats$/,
       status: 201,
-      handler: ({ body }) => {
+      handler: ({ req, body }) => {
         const b = obj(body);
         const chat = runtime.createChat(
           reqString(b.projectId, 'projectId'),
           optString(b.title, 'title'),
           optString(b.permissionMode, 'permissionMode') as PermissionMode | undefined,
+          requestLang(req),
         );
         return view(chat);
       },
@@ -205,36 +237,36 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
     {
       method: 'PATCH',
       pattern: /^\/api\/chats\/([\w-]+)$/,
-      handler: async ({ params, body }) => {
+      handler: async ({ req, params, body }) => {
         const id = params[0];
         const b = obj(body);
         const chat = runtime.chat(id);
         if (b.messageMode !== undefined) {
-          if (b.messageMode !== 'queue' && b.messageMode !== 'steer') throw new HttpError(400, 'messageMode: queue или steer');
+          if (b.messageMode !== 'queue' && b.messageMode !== 'steer') throw new HttpError(400, 'messageModeValues');
           if (b.messageMode === 'steer' && !runtime.steering(chat).canSteer) {
-            throw new HttpError(409, 'Движок не поддерживает уточнения');
+            throw new HttpError(409, 'steerUnsupported');
           }
           store.setProjectMessageMode(chat.projectId, b.messageMode);
         }
         if (b.confirmations !== undefined) {
           const prefs = obj(b.confirmations);
           if (typeof prefs.double !== 'boolean' || typeof prefs.scroll !== 'boolean') {
-            throw new HttpError(400, 'Укажите оба параметра подтверждения команд');
+            throw new HttpError(400, 'confirmationsBoth');
           }
           store.setConfirmations(chat.projectId, { double: prefs.double, scroll: prefs.scroll });
         }
         const title = optString(b.title, 'title');
-        if (title !== undefined) store.update(id, { title: title.trim() || 'Без названия' });
+        if (title !== undefined) store.update(id, { title: title.trim() || t(requestLang(req), 'untitled') });
         if (b.permissionMode !== undefined) {
           await runtime.setPermissionMode(id, reqString(b.permissionMode, 'permissionMode') as PermissionMode);
         }
         if (b.fast !== undefined && (typeof b.fast !== 'boolean' || b.model === undefined)) {
-          throw new HttpError(400, 'Для fast нужны логическое значение и модель');
+          throw new HttpError(400, 'fastNeedsModel');
         }
         if (b.model !== undefined) await runtime.setModel(id, optString(b.model, 'model') || undefined, b.fast as boolean | undefined);
         if (b.effort !== undefined) {
           const effort = optString(b.effort, 'effort') || undefined;
-          if (effort && !EFFORT_LEVELS.includes(effort as EffortLevel)) throw new HttpError(400, `Усилие ${effort} не поддерживается`);
+          if (effort && !EFFORT_LEVELS.includes(effort as EffortLevel)) throw new HttpError(400, 'effortUnsupported', { effort });
           await runtime.setEffort(id, effort as EffortLevel | undefined);
         }
         if (b.unread === false) store.update(id, { unread: false });
@@ -247,8 +279,16 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
       pattern: /^\/api\/chats\/([\w-]+)\/entries$/,
       handler: ({ params, url }) => {
         runtime.chat(params[0]);
-        const after = Number(url.searchParams.get('after') ?? 0) || 0;
-        return store.entries(params[0], after);
+        const num = (name: string) => Math.max(0, Math.floor(Number(url.searchParams.get(name)) || 0));
+        const after = num('after');
+        const limit = Math.min(num('limit'), MAX_PAGE);
+        // Без limit — вся лента после after, как раньше (старые версии приложения).
+        if (!limit) return store.entries(params[0], after);
+        // before — догрузка ранних записей. Последняя порция всегда включает ожидающие запросы разрешения.
+        const before = num('before');
+        return before
+          ? store.page(params[0], { after, before, limit })
+          : store.page(params[0], { after, limit, keep: runtime.pendingFor(params[0]) });
       },
     },
     {
@@ -256,12 +296,12 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
       pattern: /^\/api\/chats\/([\w-]+)\/messages$/,
       status: 202,
       maxBody: MAX_MESSAGE_BODY,
-      handler: async ({ params, body }) => {
+      handler: async ({ req, params, body }) => {
         const b = obj(body);
         const images = parseImages(b.images);
         const text = images.length ? (optString(b.text, 'text', MAX_TEXT) ?? '') : reqString(b.text, 'text', MAX_TEXT);
         const target = b.steerTarget === undefined ? undefined : reqString(b.steerTarget, 'steerTarget');
-        await runtime.send(params[0], text, images, target);
+        await runtime.send(params[0], text, images, target, requestLang(req));
         return { ok: true };
       },
     },
@@ -272,17 +312,17 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
     },
     {
       method: 'GET',
-      // Открытые вкладки прежних сборок форка используют два старых формата.
-      pattern: /^\/api\/chats\/([\w-]+)\/(limits|weekly-limit|account-limits)$|^\/api\/account-limits$/,
+      pattern: /^\/api\/chats\/([\w-]+)\/skills$/,
+      handler: ({ params }) => runtime.skills(params[0]),
+    },
+    {
+      method: 'GET',
+      pattern: /^\/api\/chats\/([\w-]+)\/limits$/,
       handler: async ({ params }) => {
-        const chat = params[0] ? runtime.chat(params[0]) : undefined;
-        const engine = runtime.engine(runtime.agentOf(chat).id);
-        if (params[1] === 'weekly-limit' && engine.id !== 'codex') return { weekly: null };
+        const engine = runtime.engine(runtime.agentOf(runtime.chat(params[0])).id);
         // Источники лимитов экспериментальные: любая их ошибка — просто «данных нет».
         const limits = await Promise.resolve(engine.usageLimits?.()).catch(() => null);
-        if (params[1] === 'limits') return { limits: limits ?? null };
-        if (params[1] === 'weekly-limit') return { weekly: limits?.week ?? null };
-        return { weekly: limits?.week ?? null, fiveHour: limits?.fiveHour ?? null };
+        return { limits: limits ?? null };
       },
     },
     {
@@ -299,7 +339,9 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
     {
       method: 'GET',
       pattern: /^\/api\/models$/,
-      handler: ({ url }) => runtime.models(url.searchParams.get('chatId') ?? undefined),
+      // Список кешируется на всех; подписи, придуманные сервером, подставляем на языке запроса.
+      handler: async ({ req, url }) =>
+        (await runtime.models(url.searchParams.get('chatId') ?? undefined)).map((m) => resolveL10n(m, requestLang(req))),
     },
     {
       method: 'GET',
@@ -311,9 +353,9 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
       pattern: /^\/api\/chats\/([\w-]+)\/(full-auto|full-access)$/,
       handler: ({ params, body }) => {
         const b = obj(body);
-        if (b.confirmed !== true) throw new HttpError(400, 'Подтвердите включение режима «Авто»');
+        if (b.confirmed !== true) throw new HttpError(400, 'confirmAuto');
         const fullAccess = params[1] === 'full-access';
-        if (fullAccess && b.scope !== 'full-access') throw new HttpError(400, 'Подтвердите полный доступ к файлам и сети');
+        if (fullAccess && b.scope !== 'full-access') throw new HttpError(400, 'confirmFullAccess');
         return view(runtime.enableFullAuto(params[0], reqString(b.projectId, 'projectId'), reqString(b.engineId, 'engineId'), fullAccess));
       },
     },
@@ -327,7 +369,7 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
       pattern: /^\/api\/chats\/([\w-]+)\/permissions\/([\w-]+)$/,
       handler: ({ params, body }) => {
         const b = obj(body);
-        if (b.decision !== 'allow' && b.decision !== 'deny') throw new HttpError(400, 'decision: allow или deny');
+        if (b.decision !== 'allow' && b.decision !== 'deny') throw new HttpError(400, 'decisionValues');
         runtime.answer(params[0], params[1], b.decision, b.always === true, optString(b.message, 'message', 2000), parseAnswers(b.answers));
         return { ok: true };
       },
@@ -341,7 +383,8 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
       method: 'POST',
       pattern: /^\/api\/projects\/([\w.-]+)\/import$/,
       status: 201,
-      handler: async ({ params, body }) => view(await runtime.importSession(params[0], reqString(obj(body).sessionId, 'sessionId'))),
+      handler: async ({ req, params, body }) =>
+        view(await runtime.importSession(params[0], reqString(obj(body).sessionId, 'sessionId'), requestLang(req))),
     },
   ];
 
@@ -358,35 +401,32 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
   return async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const url = new URL(req.url ?? '/', 'http://localhost');
     const method = req.method ?? 'GET';
+    const lang = requestLang(req);
 
     if (!url.pathname.startsWith('/api/')) {
-      if (method === 'GET' || method === 'HEAD') return serveStatic(cfg.publicDir, url.pathname, res);
-      return send(res, 404, { error: 'Не найдено' });
+      if (method === 'GET' || method === 'HEAD') return serveStatic(cfg.publicDir, url.pathname, res, lang);
+      return send(res, 404, { error: t(lang, 'notFound') });
     }
 
     try {
-      if (url.pathname === '/api/health') return send(res, 200, { ok: true });
-      if (method === 'POST' && url.pathname === '/api/files/download') return await files.download(req, res);
+      if (url.pathname === '/api/health') {
+        return send(res, 200, { ok: true, startedAt: STARTED_AT, supervised: restarter.supervised });
+      }
 
+      if (method === 'POST' && url.pathname === '/api/files/download') return await files.download(req, res);
+      // Вход по QR: одноразовый код из ссылки меняется на ключ этого браузера. Токена у телефона ещё нет.
+      if (method === 'POST' && url.pathname === '/api/devices/pair') {
+        const body = obj(await readBody(req, 4096));
+        return send(res, 200, devices.redeem(body.code, req.headers['user-agent'], lang));
+      }
       const auth = req.headers.authorization;
-      const token = auth?.startsWith('Bearer ') ? auth.slice(7) : undefined;
-      const owner = tokenMatches(token, cfg.token);
-      if (method === 'POST' && url.pathname.startsWith('/api/pair/')) {
-        const site = req.headers['sec-fetch-site'];
-        if ((site && site !== 'same-origin') || req.headers['content-type']?.split(';')[0] !== 'application/json')
-          return send(res, 403, { error: 'Откройте приложение на этом сервере' });
-        const action = url.pathname.slice('/api/pair/'.length);
-        return send(res, 200, pairing.handle(action, owner, obj(await readBody(req, 1024))));
-      }
-      if (!owner && !pairing.accepts(token)) return send(res, 401, { error: 'Нужен токен' });
-      if (method === 'GET' && url.pathname === '/api/devices') {
-        if (!owner) return send(res, 403, { error: 'Список доступен только с основным токеном' });
-        return send(res, 200, pairing.list());
-      }
+      const who = devices.authenticate(auth?.startsWith('Bearer ') ? auth.slice(7) : undefined);
+      if (!who) return send(res, 401, { error: t(lang, 'tokenRequired') });
+
       if (method === 'POST' && url.pathname === '/api/files') {
         const body = obj(await readBody(req, 16_384));
         const target = { project: reqString(body.project, 'project'), file: reqString(body.file, 'file', 4096) };
-        return send(res, 200, await files.inspect(target, body.download === true));
+        return send(res, 200, await files.inspect(target, body.download === true, who));
       }
 
       for (const route of routes) {
@@ -394,7 +434,7 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
         const m = route.pattern.exec(url.pathname);
         if (!m) continue;
         const body = method === 'GET' ? undefined : await readBody(req, route.maxBody);
-        const result = await route.handler({ req, url, params: m.slice(1), body });
+        const result = await route.handler({ req, url, params: m.slice(1), body, who });
         if (result instanceof ImageReply) {
           res.writeHead(200, {
             'Content-Type': result.file.type,
@@ -407,11 +447,11 @@ export function createApi(cfg: Config, store: Store, runtime: Runtime, media: Me
         }
         return send(res, route.status ?? 200, result);
       }
-      return send(res, 404, { error: 'Не найдено' });
+      return send(res, 404, { error: t(lang, 'notFound') });
     } catch (err) {
-      if (err instanceof HttpError) return send(res, err.status, { error: err.message });
+      if (err instanceof HttpError) return send(res, err.status, { error: err.text(lang) });
       console.error('[http]', err);
-      return send(res, 500, { error: errorText(err) });
+      return send(res, 500, { error: errorText(err, lang) });
     }
   };
 }
@@ -434,10 +474,10 @@ const MIME: Record<string, string> = {
 };
 
 /** Раздаёт собранное приложение. Неизвестные пути → index.html (одностраничное приложение). */
-function serveStatic(root: string, pathname: string, res: ServerResponse): void {
+function serveStatic(root: string, pathname: string, res: ServerResponse, lang: Lang): void {
   if (!existsSync(root)) {
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
-    res.end('RemoteLLM server работает. Приложение ещё не собрано.');
+    res.end(t(lang, 'appNotBuilt'));
     return;
   }
   let rel: string;

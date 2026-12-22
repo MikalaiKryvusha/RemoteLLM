@@ -3,6 +3,7 @@ import { notifySound, unlockOnInteraction } from './sounds';
 import type { ImageScope, ToolSettings } from './types';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api, ApiError, Socket, token, type ConnState } from './api';
+import { loc, t } from './i18n';
 import type { Agent, Chat, EffortLevel, ImageUpload, ModelInfo, PermissionMode, Project, ServerEvent, SessionInfo, StoredEntry } from './types';
 
 export type State = {
@@ -11,8 +12,10 @@ export type State = {
   conn: ConnState;
   projects: Project[];
   chats: Record<string, Chat>;
-  /** Лента чата — загружается, когда чат открыли. */
+  /** Лента чата — загружается, когда чат открыли: последняя порция и то, что догрузили выше. */
   entries: Record<string, StoredEntry[] | undefined>;
+  /** Есть ли на сервере записи раньше загруженных: more — есть, loading — грузятся, error — не загрузились. */
+  older: Record<string, 'more' | 'loading' | 'error' | undefined>;
   /** Текст ответа, который агент набирает прямо сейчас. */
   streaming: Record<string, { text: string; startedAfterSeq?: number } | undefined>;
   /** Служебная активность, например «compacting». */
@@ -24,6 +27,15 @@ export type State = {
   demo: boolean;
   demoSessions?: SessionInfo[];
   demoModels?: ModelInfo[];
+  /** Растёт при каждом изменении списка устройств — открытый список перечитывается. */
+  devicesRev: number;
+  /** Последнее подключение по QR: окно с кодом узнаёт по invite, что телефон вошёл. */
+  paired?: { invite: string; name: string };
+  /**
+   * Вход по QR-ссылке: идёт обмен кода, он не удался или нужно решение. replace — браузер уже вошёл
+   * по основному токену: старый телефон стоит перевести на свой ключ, а компьютер — нет.
+   */
+  pairing?: 'busy' | { error: string } | { replace: string };
 };
 
 const modelsByAgent = new Map<string, Promise<ModelInfo[]>>();
@@ -37,11 +49,13 @@ let state: State = {
   projects: [],
   chats: {},
   entries: {},
+  older: {},
   streaming: {},
   activity: {},
   loaded: false,
   agent: FALLBACK_AGENT,
   demo: false,
+  devicesRev: 0,
 };
 
 const listeners = new Set<() => void>();
@@ -85,8 +99,11 @@ export function useApp<T>(select: (s: State) => T): T {
 
 const socket = new Socket(handleEvent, (conn) => set({ conn }));
 
+let booted = false;
+
 export function boot(): void {
-  if (!token.get()) return;
+  if (booted || !token.get()) return;
+  booted = true;
   window.addEventListener('pointerup', unlockOnInteraction, true);
   window.addEventListener('keydown', unlockOnInteraction, true);
   socket.start();
@@ -98,14 +115,51 @@ export function reconnect(): void {
   else socket.kick();
 }
 
+/**
+ * Вход по QR-ссылке /#/pair/<код>: обменять одноразовый код на собственный ключ этого браузера.
+ * Если браузер уже подключён, код зря не тратим: со своим ключом просто входим,
+ * с основным токеном спрашиваем (replaceOwner — ответ «заменить»).
+ */
+export async function pairDevice(code: string, replaceOwner = false): Promise<void> {
+  set({ pairing: 'busy' });
+  if (token.get() && !replaceOwner) {
+    const current = await api.devices().catch(() => null);
+    if (current) {
+      set({ pairing: current.owner.current ? { replace: code } : undefined });
+      if (!current.owner.current) boot();
+      return;
+    }
+  }
+  try {
+    const { key } = await api.pair(code);
+    token.set(key);
+    set({ pairing: undefined });
+  } catch (err) {
+    const error = err instanceof ApiError && err.status === 410
+      ? t('store.codeExpired')
+      : err instanceof ApiError && err.status !== 0 ? err.message : t('store.cannotReach');
+    set({ pairing: { error } });
+  }
+  boot();
+}
+
+/** Закрыть ошибку или вопрос входа по QR и продолжить с прежним ключом, если он есть. */
+export function dismissPairing(): void {
+  set({ pairing: undefined });
+  boot();
+}
+
 export function logout(): void {
+  // Ключ устройства удаляем и на сервере, чтобы в списке не оставались брошенные ключи.
+  if (token.get()) void api.logout().catch(() => {});
   window.removeEventListener('pointerup', unlockOnInteraction, true);
   window.removeEventListener('keydown', unlockOnInteraction, true);
+  booted = false;
   socket.stop();
   clearAttachmentDrafts();
   limitsByAgent.clear();
   token.clear();
-  set({ conn: 'offline', chats: {}, entries: {}, streaming: {}, activity: {}, loaded: false });
+  set({ conn: 'offline', chats: {}, entries: {}, older: {}, streaming: {}, activity: {}, loaded: false });
 }
 
 async function loadAll(): Promise<void> {
@@ -119,11 +173,22 @@ async function loadAll(): Promise<void> {
     // Архивные чаты, которые уже были в памяти (открыт архив), не теряем.
     const next: Record<string, Chat> = {};
     for (const c of Object.values(s.chats)) if (c.archived) next[c.id] = c;
-    for (const c of chats) next[c.id] = c;
-    return { projects, chats: next, agent, loaded: true, codexImagePreviews: settings?.codexImagePreviews,
+    for (const c of chats) next[c.id] = localChat(c);
+    return { projects, chats: next, agent: localAgent(agent), loaded: true, codexImagePreviews: settings?.codexImagePreviews,
       codexImageScope: settings?.codexImageScope };
   });
   for (const id of Object.keys(state.entries)) void syncEntries(id);
+}
+
+/** Записей в одной порции ленты: столько грузим при открытии чата и при прокрутке вверх. */
+const PAGE = 200;
+
+/** Записи чата идут с seq 1 подряд: если окно начинается позже, выше есть ещё. */
+function withWindow(s: State, chatId: string, list: StoredEntry[]): Partial<State> {
+  return {
+    entries: { ...s.entries, [chatId]: list },
+    older: { ...s.older, [chatId]: list.length && list[0].seq > 1 ? 'more' : undefined },
+  };
 }
 
 /** Догрузить записи после последней известной (после переподключения или пропуска). */
@@ -134,12 +199,15 @@ async function syncEntries(chatId: string): Promise<void> {
   try {
     const have = state.entries[chatId] ?? [];
     const after = have.length ? have[have.length - 1].seq : 0;
-    const fresh = await api.entries(chatId, after);
+    const fresh = await api.entries(chatId, { after, limit: PAGE });
     if (!fresh.length && state.entries[chatId]) return;
     set((s) => {
       const cur = s.entries[chatId] ?? [];
       const last = cur.length ? cur[cur.length - 1].seq : 0;
-      return { entries: { ...s.entries, [chatId]: cur.concat(fresh.filter((e) => e.seq > last)) } };
+      const tail = fresh.filter((e) => e.seq > last);
+      // Пропущено больше порции — склеить не с чем: лента начинается заново с последних записей.
+      if (!cur.length || (tail.length && tail[0].seq > last + 1)) return withWindow(s, chatId, fresh);
+      return { entries: { ...s.entries, [chatId]: cur.concat(tail) } };
     });
   } finally {
     syncing.delete(chatId);
@@ -155,7 +223,7 @@ function handleEvent(ev: ServerEvent): void {
       void loadAll();
       return;
     case 'chat':
-      set((s) => ({ chats: { ...s.chats, [ev.chat.id]: ev.chat } }));
+      set((s) => ({ chats: { ...s.chats, [ev.chat.id]: localChat(ev.chat) } }));
       if (ev.chat.status !== 'working' && ev.chat.status !== 'waiting') clearStreaming(ev.chat.id);
       return;
     case 'entry': {
@@ -179,6 +247,9 @@ function handleEvent(ev: ServerEvent): void {
     case 'activity':
       set((s) => ({ activity: { ...s.activity, [ev.chatId]: ev.status } }));
       return;
+    case 'devices':
+      set((s) => ({ devicesRev: s.devicesRev + 1, paired: ev.paired ?? s.paired }));
+      return;
   }
 }
 
@@ -187,7 +258,27 @@ function clearStreaming(chatId: string): void {
   set((s) => ({ streaming: { ...s.streaming, [chatId]: undefined } }));
 }
 
+/**
+ * Server texts on a chat (preview, sign-in label, Codex mode names) arrive in English with
+ * translations in l10n. Swap in the interface language once, when the chat enters the state.
+ */
+function localAgent<A extends Agent | undefined>(agent: A): A {
+  if (!agent?.modes) return agent;
+  return { ...agent, modes: agent.modes.map((m) => ({ ...m, title: loc(m, 'title', m.title), hint: loc(m, 'hint', m.hint) })) };
+}
+
+function localChat(chat: Chat): Chat {
+  if (!chat.l10n && !chat.agent?.modes) return chat;
+  return {
+    ...chat,
+    lastPreview: chat.lastPreview && loc(chat, 'lastPreview', chat.lastPreview),
+    auth: chat.auth && loc(chat, 'auth', chat.auth),
+    agent: localAgent(chat.agent),
+  };
+}
+
 function putChat(chat: Chat): Chat {
+  chat = localChat(chat);
   set((s) => ({ chats: { ...s.chats, [chat.id]: chat } }));
   return chat;
 }
@@ -232,18 +323,54 @@ export const actions = {
   openChat: async (chatId: string) => {
     if (state.demo) return;
     if (!state.entries[chatId]) {
-      const all = await api.entries(chatId);
-      set((s) => ({ entries: { ...s.entries, [chatId]: all } }));
+      const page = await api.entries(chatId, { limit: PAGE });
+      set((s) => withWindow(s, chatId, page));
     } else {
       await syncEntries(chatId);
     }
   },
-  /** Заново загрузить чат и всю его ленту (если что-то выглядит застрявшим). */
+  /**
+   * Чат закрыли: в памяти оставляем последнюю порцию, чтобы следующее открытие не рисовало
+   * всю прочитанную историю. Ожидающие запросы разрешения остаются в окне.
+   */
+  closeChat: (chatId: string) => {
+    const cur = state.entries[chatId];
+    if (state.demo || !cur || cur.length <= PAGE) return;
+    const pending = new Set(state.chats[chatId]?.pendingPermissions);
+    const ask = pending.size ? cur.findIndex((e) => e.kind === 'permission' && pending.has(e.requestId)) : -1;
+    const cut = ask >= 0 ? Math.min(ask, cur.length - PAGE) : cur.length - PAGE;
+    set((s) => withWindow(s, chatId, cur.slice(cut)));
+  },
+  /**
+   * Догрузить порцию записей раньше загруженных. beforeApply вызывается прямо перед вставкой:
+   * лента запоминает, что ты читаешь, чтобы после вставки сверху оно осталось на месте.
+   */
+  loadOlder: async (chatId: string, beforeApply?: () => void) => {
+    const cur = state.entries[chatId];
+    const status = state.older[chatId];
+    if (state.demo || !cur?.length || (status !== 'more' && status !== 'error')) return;
+    const before = cur[0].seq;
+    set((s) => ({ older: { ...s.older, [chatId]: 'loading' } }));
+    try {
+      const page = await api.entries(chatId, { before, limit: PAGE });
+      // Пока ждали, ленту перезагрузили или обрезали — у неё уже своё «есть ли выше».
+      if (state.entries[chatId]?.[0]?.seq !== before) return;
+      const earlier = page.filter((e) => e.seq < before);
+      beforeApply?.();
+      set((s) => ({
+        entries: { ...s.entries, [chatId]: earlier.concat(s.entries[chatId]!) },
+        older: { ...s.older, [chatId]: earlier.length && earlier[0].seq > 1 ? 'more' : undefined },
+      }));
+    } catch {
+      if (state.older[chatId] === 'loading') set((s) => ({ older: { ...s.older, [chatId]: 'error' } }));
+    }
+  },
+  /** Заново загрузить чат и последнюю порцию ленты (если что-то выглядит застрявшим). */
   refreshChat: async (chatId: string) => {
     if (state.demo) return;
-    const [chat, all] = await Promise.all([api.chat(chatId), api.entries(chatId)]);
+    const [chat, page] = await Promise.all([api.chat(chatId), api.entries(chatId, { limit: PAGE })]);
     putChat(chat);
-    set((s) => ({ entries: { ...s.entries, [chatId]: all } }));
+    set((s) => withWindow(s, chatId, page));
     if (chat.status !== 'working' && chat.status !== 'waiting') clearStreaming(chatId);
   },
   markRead: async (chatId: string) => {
@@ -292,7 +419,7 @@ export const actions = {
     const list = await api.chats(true);
     set((s) => {
       const next = { ...s.chats };
-      for (const c of list) next[c.id] = c;
+      for (const c of list) next[c.id] = localChat(c);
       return { chats: next };
     });
   },

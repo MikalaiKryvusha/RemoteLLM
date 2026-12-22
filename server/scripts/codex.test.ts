@@ -216,7 +216,7 @@ async function until(test: () => boolean) {
 test('продолжение, однократное подтверждение и отказ в дополнительных правах', timeout, async (t) => {
   const prompts: string[] = [];
   const p = session(t, true, async (ask) => {
-    prompts.push(ask.detail);
+    prompts.push(typeof ask.detail === 'string' ? ask.detail : ask.detail.en);
     return { decision: prompts.length === 1 ? 'allow' : 'deny', always: true };
   });
   p.s.send('продолжить', []);
@@ -489,8 +489,10 @@ test('steer preserves unfinished messages across item changes and turn end', tim
   delta('four', 'хвост');
   p.event('turn/completed', {turn: {id: 'a', status: 'completed'}});
   await until(() => p.ends.length === 1);
-  assert.deepEqual(p.history, ['часть 1', 'часть 2', 'ответ целиком', 'хвост'].map((text, i) =>
-    ({kind: 'assistant', text: i === 2 ? text : '**Ответ прерван**\n\n' + text})));
+  // Пометка о прерванном ответе — по-английски в text и по-русски в l10n.
+  assert.deepEqual(p.history, ['часть 1', 'часть 2', 'ответ целиком', 'хвост'].map((text, i) => i === 2
+    ? {kind: 'assistant', text}
+    : {kind: 'assistant', text: '**Response interrupted**\n\n' + text, l10n: {ru: {text: '**Ответ прерван**\n\n' + text}}}));
 });
 
 test('steer disables instant interruption only for the RemoteLLM CLI process',
@@ -558,4 +560,17 @@ test('trust refresh happens between turns and never drops the queued prompt', ti
   for (let i = 0; i < 50 && p.ends.length < 4; i++) await new Promise(resolve => setTimeout(resolve, 10));
   assert.equal(p.ends[3]?.subtype, 'interrupted');
   assert.equal(p.messages.length, 0);
+});
+
+test('skills/list requests the chat cwd and exposes only enabled names and descriptions', timeout, async t => {
+  const p = peer(t);
+  const skills = p.engine.skills(process.cwd());
+  await p.init();
+  const req = await p.next('skills/list');
+  assert.deepEqual(req.params.cwds, [process.cwd()]);
+  p.send({ id: req.id, result: { data: [{ skills: [
+    { name: 'resume', description: 'Continue', path: 'private', enabled: true },
+    { name: 'off', description: 'Disabled', enabled: false },
+  ] }] } });
+  assert.deepEqual(await skills, [{ name: 'resume', description: 'Continue' }]);
 });

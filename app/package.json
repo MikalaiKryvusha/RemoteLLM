@@ -11,7 +11,6 @@
   },
   "dependencies": {
     "highlight.js": "^11.13.0",
-    "jsqr": "1.4.0",
     "markdown-it": "^15.0.3",
     "preact": "^11.3.0",
     "uqr": "0.1.3"

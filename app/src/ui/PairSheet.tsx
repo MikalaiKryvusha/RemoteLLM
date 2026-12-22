@@ -1,90 +1,166 @@
-import { Receiver } from './Pairing';
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import { api, token } from '../api';
+import { api } from '../api';
 import { qrSvg } from '../qr';
+import { t } from '../i18n';
+import { useApp } from '../store';
 import type { ConnectInfo } from '../types';
-import { Sheet, type SheetNavigation } from './common';
+import { Icon, Sheet, type SheetNavigation } from './common';
 
 const LOCAL_HOSTS = ['localhost', '127.0.0.1', '[::1]', '::1'];
 
-/** Ссылка, открыв которую телефон сохранит токен и войдёт. Токен — после #, на сервер он не уходит. */
-export const connectLink = (origin: string, tok: string) => `${origin}/#/connect/${tok}`;
+/** Ссылка из QR-кода: одноразовый код после #, на сервер он уходит только телом запроса при обмене. */
+export const pairLink = (origin: string, code: string) => `${origin}/#/pair/${code}`;
+
+type Invite = { id: string; code: string; deadline: number };
+const message = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
 /**
- * «Подключить телефон»: QR-код с адресом Tailscale и токеном.
- * Код скрыт, пока не нажмёшь «Показать», — в нём ключ от компьютера.
+ * «Подключить устройство»: QR-код с адресом Tailscale и одноразовым кодом на 60 секунд.
+ * Без камеры ту же ссылку можно скопировать. Устройство меняет код на собственный ключ,
+ * его потом можно отключить в «Устройствах».
  */
 export function PairSheet({ onClose, onBack }: SheetNavigation) {
   const [info, setInfo] = useState<ConnectInfo | null>(null);
   const [error, setError] = useState('');
-  const [shown, setShown] = useState(false);
+  const [invite, setInvite] = useState<Invite | null>(null);
+  const [inviteError, setInviteError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [now, setNow] = useState(Date.now());
+  /** Ссылку скопировали; 'manual' — буфер недоступен, показываем ссылку для ручного копирования. */
+  const [copied, setCopied] = useState<'' | 'done' | 'manual'>('');
+  const paired = useApp((s) => s.paired);
+  const joined = invite && paired?.invite === invite.id ? paired.name : '';
 
   function load() {
     setError('');
-    api.connectInfo().then(setInfo, (err) => setError(err instanceof Error ? err.message : String(err)));
+    api.connectInfo().then(setInfo, (err) => setError(message(err)));
   }
   useEffect(load, []);
 
+  async function show() {
+    setInviteError('');
+    setBusy(true);
+    try {
+      const r = await api.createInvite();
+      setInvite({ id: r.id, code: r.code, deadline: Date.now() + r.expiresIn * 1000 });
+      setNow(Date.now());
+      setCopied('');
+    } catch (err) {
+      setInviteError(t('pair.codeFailed', { error: message(err) }));
+    }
+    setBusy(false);
+  }
+
+  // Отсчёт до конца действия кода. Закрыли окно или показали новый код — старый гасим на сервере.
+  useEffect(() => {
+    if (!invite) return;
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => {
+      clearInterval(timer);
+      void api.cancelInvite(invite.id).catch(() => {});
+    };
+  }, [invite]);
+
   const here = LOCAL_HOSTS.includes(location.hostname) ? undefined : location.origin;
   const url = info?.tailscale.serveUrl ?? here;
-  const svg = useMemo(() => (url && shown ? qrSvg(connectLink(url, token.get())) : ''), [url, shown]);
+  const link = url && invite ? pairLink(url, invite.code) : '';
+  const svg = useMemo(() => (link ? qrSvg(link) : ''), [link]);
 
-  if (token.get().startsWith('device_')) return (
-    <Sheet title="Подключить телефон" onClose={onClose} onBack={onBack}>
-      <p class="sheet__note">Подключить ещё один телефон можно с компьютера, где выполнен вход по основному токену.</p>
-    </Sheet>
-  );
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied('done');
+    } catch {
+      setCopied('manual');
+    }
+  }
+  const left = invite ? Math.max(0, Math.ceil((invite.deadline - now) / 1000)) : 0;
 
   let problem = '';
   if (info && !url) {
     const ts = info.tailscale;
     problem =
       ts.state === 'missing'
-        ? 'На компьютере не установлен Tailscale. Поставьте его и войдите в аккаунт — тот же, что на телефоне.'
+        ? t('pair.noTailscale')
         : ts.state === 'stopped'
-          ? 'Tailscale на компьютере выключен. Включите его через значок в трее у часов.'
-          : `Tailscale работает${ts.dnsName ? ` (${ts.dnsName})` : ''}, но адрес для телефона ещё не открыт. Выполните на компьютере в PowerShell: tailscale serve --bg 8787`;
+          ? t('pair.tailscaleOff')
+          : t('pair.notServed', { dns: ts.dnsName ? ` (${ts.dnsName})` : '' });
   }
 
   return (
-    <Sheet title="Подключить телефон" onClose={onClose} onBack={onBack}>
-      <Receiver />
+    <Sheet title={t('devices.connect')} onClose={onClose} onBack={onBack}>
       {!info && !error && <div class="skeleton" />}
       {error && (
         <p class="form-error" role="alert">
-          Не удалось узнать адрес: {error}
+          {t('pair.addressFailed', { error })}
         </p>
       )}
       {problem && (
         <div class="rows">
           <p class="sheet__note">{problem}</p>
           <button type="button" class="btn" onClick={load}>
-            Проверить ещё раз
+            {t('pair.checkAgain')}
           </button>
         </div>
       )}
-      {url && (
+      {url && joined && (
+        <div class="pair pair--done" role="status">
+          <span class="pair__done-mark" aria-hidden="true">
+            <Icon name="check" size={28} />
+          </span>
+          <p class="pair__done-title">{t('pair.connected', { name: joined })}</p>
+          <p class="sheet__note">{t('pair.connectedNote')}</p>
+          <button type="button" class="btn btn--primary btn--block" onClick={onBack ?? onClose}>
+            {t('common.done')}
+          </button>
+          <button type="button" class="btn btn--block" onClick={show} disabled={busy}>
+            {t('pair.connectAnother')}
+          </button>
+        </div>
+      )}
+      {url && !joined && (
         <div class="pair">
-          <details onToggle={e => { if (!e.currentTarget.open) setShown(false); }}>
-            <summary>Вход через обычную камеру по постоянному токену</summary>
-            <ol class="pair__steps">
-              <li>На телефоне включите Tailscale.</li>
-              <li>Наведите камеру телефона на код и откройте ссылку.</li>
-              <li>В браузере телефона выберите «Добавить на главный экран».</li>
-            </ol>
-            {shown ? (
+          <ol class="pair__steps">
+            <li>{t('pair.step1')}</li>
+            <li>{t('pair.step2')}</li>
+            <li>{t('pair.step3')}</li>
+          </ol>
+          {invite && left > 0 ? (
+            <>
               <div class="pair__qr" dangerouslySetInnerHTML={{ __html: svg }} />
-            ) : (
-              <button type="button" class="btn btn--primary btn--block" onClick={() => setShown(true)}>
-                Показать QR-код
+              <p class="pair__timer" aria-live="off">
+                {t('pair.timer', { time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` })}
+              </p>
+              <button type="button" class="btn btn--block" onClick={copy}>
+                <Icon name={copied === 'done' ? 'check' : 'copy'} /> {copied === 'done' ? t('pair.copied') : t('pair.copy')}
               </button>
-            )}
-            <p class="pair__url">{url}</p>
-            <p class="sheet__note">
-              В коде — ключ доступа к компьютеру. Не показывайте его посторонним и не фотографируйте. Если код увидел кто-то
-              чужой: удалите строку token в server/config.json и перезапустите сервер — появится новый ключ.
+              {copied === 'manual' && (
+                <input
+                  class="input input--mono"
+                  readOnly
+                  value={link}
+                  aria-label={t('pair.linkLabel')}
+                  onFocus={(e) => e.currentTarget.select()}
+                />
+              )}
+            </>
+          ) : (
+            <>
+              {invite && <p class="pair__timer">{t('pair.expired')}</p>}
+              <button type="button" class="btn btn--primary btn--block" onClick={show} disabled={busy}>
+                {invite ? t('pair.showNew') : t('pair.showQr')}
+              </button>
+            </>
+          )}
+          {inviteError && (
+            <p class="form-error" role="alert">
+              {inviteError}
             </p>
-          </details>
+          )}
+          <p class="pair__url">{url}</p>
+          <p class="sheet__note">
+            {t('pair.note')}
+          </p>
         </div>
       )}
     </Sheet>
