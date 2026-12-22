@@ -187,7 +187,7 @@ function SettingsSheet(props: SettingsProps) {
       </div>
       <MessageKeySettings />
       <div class="group">
-        <span class="group__title">{t('list.toolsCodex')}</span>
+        <span class="group__title">{t('list.tools')}</span>
         <Switch label={t('list.showAgentImages')} checked={!!previews}
           hint={t('list.showAgentImagesHint')}
           disabled={busy || !online || previews === undefined}
@@ -206,6 +206,7 @@ function SettingsSheet(props: SettingsProps) {
                 : t('list.scopeCurrentHint')}</span>
         </div>}
         <p class="sheet__note">{t('list.hideNote')}</p>
+        <p class="sheet__note">{t('list.scopeCodexOnly')}</p>
         {previews === undefined && <p class="sheet__note">{t('list.settingUnavailable')}</p>}
         {error && <p role="alert" class="form-error">{error}</p>}
       </div>
