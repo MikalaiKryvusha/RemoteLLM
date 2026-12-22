@@ -60,13 +60,14 @@
 
 #### Ветки и обсуждения
 
-[Сборка форка][rebased] включает [main автора][base] с локализацией, загрузкой ленты частями и безопасным перезапуском сервера. К нему добавлены открытые PR и [настройки индикаторов](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings) и прокрутка ряда проектов колесом. PR для них ещё не отправлены.
+[Сборка форка][rebased] включает [main автора][base] с локализацией, загрузкой ленты частями и безопасным перезапуском сервера. К нему добавлены открытые PR и [настройки индикаторов](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings), прокрутка ряда проектов колесом и обновление контекста Claude во время ответа. PR для них ещё не отправлены.
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
 | Выбор Codex или Claude для каждого нового чата | [pr/agent-choice](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-choice) · [11e63fc](https://github.com/MikalaiKryvusha/RemoteLLM/commit/11e63fc3f384afb90b40b061447eb286beb54f33) | Открыт [#98](https://github.com/JustTryingAI/RemoteLLM/pull/98) |
 | Уровень рассуждений Persistent для Codex, кнопка «∞» рядом со шкалой | [pr/persistent-effort](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/persistent-effort) · [124c21a](https://github.com/MikalaiKryvusha/RemoteLLM/commit/124c21adcd235ab5487f7e09c68e178694c3c446) | Открыт [#99](https://github.com/JustTryingAI/RemoteLLM/pull/99) |
 | Окно «Агенты»: версии Codex и Claude Code, вход и обновления | [pr/agents-window](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agents-window) · [0cab1e1](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0cab1e18b211bfbdfdfa60a0b06dfe3bff1009cc) | Открыт [#100](https://github.com/JustTryingAI/RemoteLLM/pull/100) |
+| Заполненность контекста Claude обновляется во время ответа | [pr/claude-live-context](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-live-context) · [a9e5731](https://github.com/MikalaiKryvusha/RemoteLLM/commit/a9e5731abd2d236278dbb5b8f9d8bfeda1a1f80f) | PR ещё не отправлен |
 | Ряд проектов на телефоне и планшете листается колесом мыши | [pr/projects-wheel](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/projects-wheel) · [462b51c](https://github.com/MikalaiKryvusha/RemoteLLM/commit/462b51c216b4f541da1c512661e0c77c7705d9e0) | PR ещё не отправлен |
 | Прокрутка длинного имени проекта, кнопка «+» остаётся на месте | [pr/project-title-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-title-scroll) · [8ed9814](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ed981456c113cc21a953ee02f1fc9745c8bc8d3) | ✅ [#95](https://github.com/JustTryingAI/RemoteLLM/pull/95) |
 | Выбор и запуск навыков Codex и Claude из чата | [pr/chat-skills](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-skills) · [5e8cf25](https://github.com/MikalaiKryvusha/RemoteLLM/commit/5e8cf250e6d61a56abc18ff85b6ea129287f5892) | ✅ [#96](https://github.com/JustTryingAI/RemoteLLM/pull/96) |
@@ -215,13 +216,14 @@ Each device gets its own key and access to all projects and chats. Keys survive 
 
 #### Branches and discussions
 
-The [fork build][rebased] includes [upstream main][base] with localization, a feed that loads in parts and safe server restarts. It adds the open PRs and the [indicator settings](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings) and wheel scrolling for the project row. PRs for these two have not been sent yet.
+The [fork build][rebased] includes [upstream main][base] with localization, a feed that loads in parts and safe server restarts. It adds the open PRs and the [indicator settings](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings), wheel scrolling for the project row and live Claude context usage. Their PRs have not been sent yet.
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
 | Choose Codex or Claude for each new chat | [pr/agent-choice](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-choice) · [11e63fc](https://github.com/MikalaiKryvusha/RemoteLLM/commit/11e63fc3f384afb90b40b061447eb286beb54f33) | Open [#98](https://github.com/JustTryingAI/RemoteLLM/pull/98) |
 | Persistent reasoning effort for Codex, with an “∞” key next to the scale | [pr/persistent-effort](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/persistent-effort) · [124c21a](https://github.com/MikalaiKryvusha/RemoteLLM/commit/124c21adcd235ab5487f7e09c68e178694c3c446) | Open [#99](https://github.com/JustTryingAI/RemoteLLM/pull/99) |
 | Agents window: Codex and Claude Code versions, sign-in and updates | [pr/agents-window](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agents-window) · [0cab1e1](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0cab1e18b211bfbdfdfa60a0b06dfe3bff1009cc) | Open [#100](https://github.com/JustTryingAI/RemoteLLM/pull/100) |
+| Claude context usage updates while the agent is working | [pr/claude-live-context](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-live-context) · [a9e5731](https://github.com/MikalaiKryvusha/RemoteLLM/commit/a9e5731abd2d236278dbb5b8f9d8bfeda1a1f80f) | PR not sent yet |
 | The mouse wheel scrolls the row of projects on phone and tablet layouts | [pr/projects-wheel](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/projects-wheel) · [462b51c](https://github.com/MikalaiKryvusha/RemoteLLM/commit/462b51c216b4f541da1c512661e0c77c7705d9e0) | PR not sent yet |
 | Long project names scroll while the new chat button stays in place | [pr/project-title-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-title-scroll) · [8ed9814](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ed981456c113cc21a953ee02f1fc9745c8bc8d3) | ✅ [#95](https://github.com/JustTryingAI/RemoteLLM/pull/95) |
 | Browse and run Codex and Claude skills from chat | [pr/chat-skills](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-skills) · [5e8cf25](https://github.com/MikalaiKryvusha/RemoteLLM/commit/5e8cf250e6d61a56abc18ff85b6ea129287f5892) | ✅ [#96](https://github.com/JustTryingAI/RemoteLLM/pull/96) |
