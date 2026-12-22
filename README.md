@@ -30,7 +30,7 @@
 
 **1.2.** **Работа на своём компьютере.** Ваш личный компьютер служит сервером для сайта RemoteLLM. На нём агент правит файлы проекта, выполняет команды и запускает тесты. На устройстве, с которого вы открыли сайт, устанавливать среду разработки не нужно.
 
-**1.3.** **Два провайдера ИИ.** Форк поддерживает флагманские инструменты **Codex CLI от OpenAI** и **Claude Code от Anthropic**. В [настройках сервера][engines] можно выбрать агента для новых чатов. В уже созданных чатах сохранится прежний агент.
+**1.3.** **Два провайдера ИИ.** Форк поддерживает флагманские инструменты **Codex CLI от OpenAI** и **Claude Code от Anthropic**. Когда на компьютере выполнен вход в оба, агента для каждого нового чата выбираем прямо в форме. Агент по умолчанию задан в [настройках сервера][engines]. В окне «Ещё → Агенты» видны версии, вход и обновления.
 
 **1.4.** **Управление из чата.** Вы описываете задачу, следите за ответом по мере его появления и можете остановить работу. Когда агент запрашивает разрешение на команду или правку файла, решение можно принять прямо в браузере.
 
@@ -46,9 +46,9 @@
 
 **2.3.** Для доступа с другого устройства подключите оба устройства к одной сети Tailscale. На основном компьютере выполните `tailscale serve --bg 8787` (порт по умолчанию). В браузере второго устройства откройте адрес, который покажет Tailscale, и введите токен.
 
-**2.4.** Войдите на компьютере с основным токеном и откройте «Ещё → Подключить телефон → Включить приём на 5 минут». Оставьте окно открытым. На телефоне откройте тот же сервер через HTTPS, нажмите «Сканировать QR-код» и разрешите доступ к камере. Сверьте номера запроса и наведите камеру на код на компьютере. Второй телефон подключайте по новому коду.
+**2.4.** Чтобы подключить телефон без ввода токена, откройте на компьютере «Ещё → Устройства → Подключить устройство» и наведите обычную камеру телефона на QR-код. Код действует минуту. Для следующего устройства покажите новый.
 
-Каждый телефон получает доступ ко всем проектам и чатам. Ключи действуют до перезапуска сервера. Вход через обычную камеру остаётся доступен в отдельном разделе. Его QR содержит постоянный токен, держите его в тайне.
+Каждое устройство получает свой ключ и доступ ко всем проектам и чатам. Ключи сохраняются после перезапуска сервера. Потерянное устройство можно отключить в том же списке.
 
 **2.5.** Откройте «Ещё → Настройки → Звуковые оповещения». Включите звук и выберите сигнал и громкость для каждого события в чатах Claude и Codex. Браузер запомнит настройки. В фоновом режиме звук может прерываться.
 
@@ -56,11 +56,11 @@
 
 ### 3. Оригинал и форк
 
-**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом][base] на 17 декабря 2026 года.
+**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом][base] на 22 декабря 2026 года.
 
 #### Ветки и обсуждения
 
-[Сборка форка][rebased] включает изменения [main после #93][base]. При просмотре изображений Codex видно имя файла. В читалке действуют обновлённые ограничения доступа. В форке сохранён сканер одноразовых QR-кодов из раздела 2.4.
+[Сборка форка][rebased] включает [main автора][base] с локализацией, загрузкой ленты частями и безопасным перезапуском сервера. К нему добавлены открытые PR и [настройки индикаторов](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings), PR для которых ещё не отправлен.
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
@@ -74,7 +74,7 @@
 | После щелчка вне карточки контекста рамка фокуса исчезает. [Escape возвращает фокус](docs/after-60/context-escape.webp) на индикатор. | [pr/context-focus][focus-branch] · [Код][focus-code] | ✅ [#68] |
 | В Windows проверка хуков находит Codex CLI, установленный через npm. [Результаты проверки](docs/after-69/hooks-npm.webp) | [pr/hooks-npm][npm-branch] · [Код][npm-code] | ✅ [#70] |
 | В карточке хука видны событие, итог и число сообщений. [Передача контекста](docs/hook-runs/run-0.webp) · [Ошибка](docs/hook-runs/run-1.webp) · [Старая запись](docs/hook-runs/run-3.webp) | [pr/hook-run-details][run-branch] · [Код][run-code] | ✅ [#62] · [#59][run-issue] |
-| [Сканер в клиенте](docs/qr/connect.webp) и [одноразовый код на компьютере](docs/qr/panel.webp). Два телефона видят одни и те же чаты. | [feature/qr-pairing][qr-branch] · [Код][qr-code] | [#58][qr-issue] |
+| Вход по одноразовому QR-коду и отдельный ключ для каждого устройства. Автор сделал его по мотивам предложения из #58. | [#94](https://github.com/JustTryingAI/RemoteLLM/pull/94) | ✅ [#58][qr-issue] |
 | В интерфейсе, подсказках и документации устройство с агентом называется компьютером. [Экран подключения](docs/computer/after.webp) | [pr/computer-wording][computer-branch] · [Код][computer-code] | ✅ [#61] · [#57][computer-issue] |
 | Откройте ссылку из чата или выберите «Меню чата → Открыть файл». Читайте Markdown, переключайтесь на исходный текст, ищите по документу и скачивайте оригинал. Доступны файлы явно настроенных проектов. | [pr/reader-84][project-reader-branch] · [Код][project-reader-code] | ✅ [#87] · [#46][project-reader-issue] |
 | Уточнение во время ответа остаётся под ним и после перезагрузки. Codex обрабатывает его между шагами. Если ответ прерван, уже полученный фрагмент остаётся в истории с пометкой. | [pr/chat-steer][codex-steering-branch] · [Код][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
@@ -116,7 +116,10 @@
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
 | Чаты с Claude Code, история, остановка агента | ✅ | ✅ | — |
-| Подключение телефона по QR-коду | Основной токен | Основной токен или одноразовый код в приложении | — |
+| Подключение устройств по одноразовому QR-коду | ✅ | ✅ | [#94](https://github.com/JustTryingAI/RemoteLLM/pull/94) |
+| Выбор Codex или Claude для каждого нового чата | В настройках сервера | В форме нового чата | Открыт [#98](https://github.com/JustTryingAI/RemoteLLM/pull/98) |
+| Уровень рассуждений Persistent для Codex | — | ✅ | Открыт [#99](https://github.com/JustTryingAI/RemoteLLM/pull/99) |
+| Версии агентов, вход и обновления | — | ✅ | Открыт [#100](https://github.com/JustTryingAI/RemoteLLM/pull/100) |
 | Чаты с Codex CLI | ✅ | ✅ | ✅ [#3] |
 | Список моделей | Для агента текущего чата | Для агента текущего чата | ✅ [#1] |
 | Режимы работы и доступные действия | Для каждого агента | Для каждого агента | ✅ [#2] |
@@ -181,7 +184,7 @@
 
 **1.2.** **Your own computer hosts the site.** The agent edits project files, runs commands and tests the code on that same computer. You can connect from another device without installing development tools on it.
 
-**1.3.** **Two AI providers.** The fork supports two flagship coding tools, **OpenAI’s Codex CLI** and **Anthropic’s Claude Code**. Choose the agent for new chats in the [server settings][engines]. Existing chats keep their original agent.
+**1.3.** **Two AI providers.** The fork supports two flagship coding tools, **OpenAI’s Codex CLI** and **Anthropic’s Claude Code**. When both are signed in on the computer, pick the agent for each new chat right in the form. The default agent comes from the [server settings][engines]. More → Agents shows versions, sign-in and updates.
 
 **1.4.** **Control from chat.** Describe a task, watch the response appear and stop the agent at any time. When the agent asks to run a command or edit a file, you can approve or deny the request in your browser.
 
@@ -197,21 +200,21 @@
 
 **2.3.** To connect from another device, join both devices to the same Tailscale network. On your main computer, run `tailscale serve --bg 8787` if you use the default port. Open the address shown by Tailscale in the other device’s browser and enter the token.
 
-**2.4.** Sign in on the computer with the main token. Open More → Connect phone and enable pairing for five minutes. Leave this panel visible. Open the same server over HTTPS on your phone, tap Scan QR code and allow camera access. Check that the request numbers match and scan the code on the computer. Use a fresh code for each additional phone.
+**2.4.** To connect a phone without typing the token, open More → Devices → Connect device on the computer and point the phone’s regular camera at the QR code. A code works for one minute. Show a new one for each additional device.
 
-Each phone has full access to the same projects and chats until the server restarts. The separate system camera option still uses the permanent token. Keep that QR code private.
+Each device gets its own key and access to all projects and chats. Keys survive a server restart. Disconnect a lost device from the same list.
 
-**2.5.** To enable sound, open “Ещё → Настройки → Звуковые оповещения” (More → Settings → Sound alerts). Turn on sound and choose a tone and volume for each event in Claude and Codex chats. Your browser remembers these settings. Your browser may pause playback in the background.
+**2.5.** To enable sound, open More → Settings → Sound alerts. Turn on sound and choose a tone and volume for each event in Claude and Codex chats. Your browser remembers these settings. Your browser may pause playback in the background.
 
 <a name="pr-en"></a>
 
 ### 3. Upstream and fork
 
-**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream][base] as of December 17, 2026.
+**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream][base] as of December 22, 2026.
 
 #### Branches and discussions
 
-The [fork build][rebased] includes [main through #93][base]. The Codex image viewer shows file names, and the reader uses the updated file access rules. The fork retains the one-time QR scanner described in section 2.4.
+The [fork build][rebased] includes [upstream main][base] with localization, a feed that loads in parts and safe server restarts. It adds the open PRs and the [indicator settings](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings), whose PR has not been sent yet.
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
@@ -225,7 +228,7 @@ The [fork build][rebased] includes [main through #93][base]. The Codex image vie
 | Clicking outside the context card clears the focus outline. [Escape restores focus](docs/after-60/context-escape.webp) to the dial. | [pr/context-focus][focus-branch] · [Code][focus-code] | ✅ [#68] |
 | The Windows hook test locates Codex CLI installed via npm. [Test results](docs/after-69/hooks-npm.webp) | [pr/hooks-npm][npm-branch] · [Code][npm-code] | ✅ [#70] |
 | Expand a hook to see the event, outcome and message counts. [Context](docs/hook-runs/run-0.webp) · [Failure](docs/hook-runs/run-1.webp) · [Older entry](docs/hook-runs/run-3.webp) | [pr/hook-run-details][run-branch] · [Code][run-code] | ✅ [#62] · [#59][run-issue] |
-| [Scan in the client](docs/qr/connect.webp) using a [one-time code on the computer](docs/qr/panel.webp). Two phones share the same chats. | [feature/qr-pairing][qr-branch] · [Code][qr-code] | [#58][qr-issue] |
+| One-time QR sign-in with a separate key for each device. Built by the upstream author, inspired by the proposal in #58. | [#94](https://github.com/JustTryingAI/RemoteLLM/pull/94) | ✅ [#58][qr-issue] |
 | The interface, prompts and documentation refer to the device running the agent as a computer. [Connection screen](docs/computer/after.webp) | [pr/computer-wording][computer-branch] · [Code][computer-code] | ✅ [#61] · [#57][computer-issue] |
 | Open a chat link or choose Open file in the chat menu. Read rendered Markdown, switch to source, search the document and download the original. Access is limited to explicitly configured projects. | [pr/reader-84][project-reader-branch] · [Code][project-reader-code] | ✅ [#87] · [#46][project-reader-issue] |
 | Guidance sent during a reply stays below it after reload. Codex processes it between steps. If a reply is interrupted, the text received so far stays in the conversation with an interruption label. | [pr/chat-steer][codex-steering-branch] · [Code][codex-steering-code] | ✅ [#14] · [#47][codex-steering-issue] |
@@ -267,7 +270,10 @@ A picker for sounds and image sources, plus the Claude context ring.
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
 | Claude Code chats, history and stop button | ✅ | ✅ | — |
-| Pairing by QR code | Main token | Main token or a one-time code in the app | — |
+| Connecting devices with a one-time QR code | ✅ | ✅ | [#94](https://github.com/JustTryingAI/RemoteLLM/pull/94) |
+| Codex or Claude for each new chat | In the server settings | In the new chat form | Open [#98](https://github.com/JustTryingAI/RemoteLLM/pull/98) |
+| Persistent reasoning effort for Codex | — | ✅ | Open [#99](https://github.com/JustTryingAI/RemoteLLM/pull/99) |
+| Agent versions, sign-in and updates | — | ✅ | Open [#100](https://github.com/JustTryingAI/RemoteLLM/pull/100) |
 | Codex CLI chats | ✅ | ✅ | ✅ [#3] |
 | Model list | Agent in the current chat | Agent in the current chat | ✅ [#1] |
 | Modes and available actions | Per agent | Per agent | ✅ [#2] |
@@ -298,7 +304,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 [MIT License](LICENSE) · © 2026 JustTryingAI
 
-[base]: https://github.com/JustTryingAI/RemoteLLM/tree/ec1338865ddcbf3c1264b5782028fdb1614e0e1c
+[base]: https://github.com/JustTryingAI/RemoteLLM/tree/93acfd497e7fda0be0d82cda07d52f6576c3bd73
 [author]: https://github.com/JustTryingAI
 [server]: server/README.md
 [engines]: server/README.md#configjson
@@ -389,8 +395,6 @@ A picker for sounds and image sources, plus the Claude context ring.
 [computer-code]: https://github.com/JustTryingAI/RemoteLLM/pull/61/files
 [computer-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/57
 
-[qr-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/feature/qr-pairing
-[qr-code]: https://github.com/MikalaiKryvusha/RemoteLLM/commit/b627e948e7a5bf1b923d2a3b7dfff99be3a58923
 [qr-issue]: https://github.com/JustTryingAI/RemoteLLM/issues/58
 
 [run-branch]: https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/hook-run-details
