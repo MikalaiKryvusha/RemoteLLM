@@ -308,7 +308,7 @@ Claude читает уточнение после текущего шага. Е�
 | GET | `/api/projects/:id/sessions?engineId=…` | | сессии выбранного агента в папке проекта (и из десктопа) |
 | POST | `/api/projects/:id/import` | `{sessionId, engineId?}` | чат с историей этой сессии |
 
-Чат: `status` — `idle` (ждёт тебя), `working`, `waiting` (нужен ответ на запрос разрешения), `error`; `unread`; `pendingPermissions` — id открытых запросов; `background` — сколько фоновых задач агента идёт (может быть больше нуля и при `idle`); `costUsd` — оценка по ценам API (при подписке это не счёт).
+Чат: `status` — `idle` (ждёт тебя), `working`, `waiting` (нужен ответ на запрос разрешения), `error`; `unread`; `asks` — агент закончил вопросом обычным текстом («?» в последнем абзаце), статус при этом `idle`; `pendingPermissions` — id открытых запросов; `background` — сколько фоновых задач агента идёт (может быть больше нуля и при `idle`); `costUsd` — оценка по ценам API (при подписке это не счёт).
 
 Записи (`entries`): `user`, `assistant`, `tool_use`, `tool_result`, `permission`, `permission_answer`, `result`, `error`, `system`. У каждой `seq` и `at`.
 
