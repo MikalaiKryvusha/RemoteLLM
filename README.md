@@ -56,7 +56,7 @@
 
 ### 3. Оригинал и форк
 
-**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом](https://github.com/JustTryingAI/RemoteLLM/tree/07ef1e6) на 26 декабря 2026 года.
+**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом](https://github.com/JustTryingAI/RemoteLLM/tree/5674684) на 26 декабря 2026 года.
 
 #### Ветки и обсуждения
 
@@ -64,11 +64,12 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
-| Сообщения доходят при плохой связи и выполняются один раз, рядом время написания | [pr/delivery](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/delivery) · [9572937](https://github.com/MikalaiKryvusha/RemoteLLM/commit/9572937) | Предложено [#80](https://github.com/JustTryingAI/RemoteLLM/issues/80) |
-| Короткие названия новых чатов по смыслу, длинные ползут в списке | [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) · [0801a99](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0801a99) | Предложено [#117](https://github.com/JustTryingAI/RemoteLLM/issues/117) |
-| Агенты переписываются между чатами: Claude → Codex, Codex → Claude, Codex → Codex | [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) · [ab1d076](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ab1d076) | Открыт [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
-| Ходы Codex, которые начала другая программа, и их запросы разрешений видны в чате | [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) · [8ac9e66](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ac9e66) | Открыт [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
-| «Выбрать всё» выделяет одно сообщение, указатели стоят у его краёв | [pr/select-all-handles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/select-all-handles) · [ca5ecd7](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ca5ecd7) | Открыт [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
+| После «Стоп» агент видит, что его помощник останавливается, и сам его не запускает | [pr/stopping-status](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/stopping-status) · [d2be831](https://github.com/MikalaiKryvusha/RemoteLLM/commit/d2be831) | Открыт [#118](https://github.com/JustTryingAI/RemoteLLM/pull/118) |
+| Сообщения доходят при плохой связи и выполняются один раз, рядом время написания | [pr/delivery](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/delivery) · [a5781c1](https://github.com/MikalaiKryvusha/RemoteLLM/commit/a5781c1) | Открыт [#120](https://github.com/JustTryingAI/RemoteLLM/pull/120) · [#80](https://github.com/JustTryingAI/RemoteLLM/issues/80) |
+| Короткие названия новых чатов по смыслу, длинные ползут в списке | [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) · [90caf1f](https://github.com/MikalaiKryvusha/RemoteLLM/commit/90caf1f) | Открыт [#119](https://github.com/JustTryingAI/RemoteLLM/pull/119) · [#117](https://github.com/JustTryingAI/RemoteLLM/issues/117) |
+| Агенты переписываются между чатами: Claude → Codex, Codex → Claude, Codex → Codex | [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) · [c9b26b2](https://github.com/MikalaiKryvusha/RemoteLLM/commit/c9b26b2) | ✅ [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
+| Ходы Codex, которые начала другая программа, и их запросы разрешений видны в чате | [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) · [8ac9e66](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ac9e66) | ✅ [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
+| «Выбрать всё» выделяет одно сообщение, указатели стоят у его краёв | [pr/select-all-handles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/select-all-handles) · [ca5ecd7](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ca5ecd7) | ✅ [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
 | Выбор Codex или Claude для каждого нового чата | [pr/agent-choice](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-choice) · [11e63fc](https://github.com/MikalaiKryvusha/RemoteLLM/commit/11e63fc3f384afb90b40b061447eb286beb54f33) | ✅ [#98](https://github.com/JustTryingAI/RemoteLLM/pull/98) |
 | Уровень рассуждений Persistent для Codex, кнопка «∞» рядом со шкалой | [pr/persistent-effort](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/persistent-effort) · [124c21a](https://github.com/MikalaiKryvusha/RemoteLLM/commit/124c21adcd235ab5487f7e09c68e178694c3c446) | ✅ [#99](https://github.com/JustTryingAI/RemoteLLM/pull/99) |
 | Окно «Агенты»: версии Codex и Claude Code, вход и обновления | [pr/agents-window](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agents-window) · [35f1b7f](https://github.com/MikalaiKryvusha/RemoteLLM/commit/35f1b7f04015a9843222bd14fdd9be33260c78e8) | ✅ [#100](https://github.com/JustTryingAI/RemoteLLM/pull/100) |
@@ -122,7 +123,7 @@
 
 #### Сравнение возможностей
 
-**3.2.** Автор принял 52 PR, включая #110 и #111. Шесть предложений (#102, #103, #105–108) он взял прямо из веток форка. [Отчёт о ребейзе #109][report64] · [Предыдущий отчёт #89][report84]
+**3.2.** Автор принял 55 PR, включая #114–116. Шесть предложений (#102, #103, #105–108) он взял прямо из веток форка. [Отчёт о ребейзе #109][report64] · [Предыдущий отчёт #89][report84]
 
 ✅ Есть · [3 открытых PR][pulls] на 26 декабря 2026 года
 
@@ -137,8 +138,8 @@
 | Список моделей | Для агента текущего чата | Для агента текущего чата | ✅ [#1] |
 | Режимы работы и доступные действия | Для каждого агента | Для каждого агента | ✅ [#2] |
 | Сообщение во время работы агента | Очередь или корректировка задачи в Codex и Claude | Очередь или корректировка задачи в Codex и Claude | ✅ [#14] · [#110](https://github.com/JustTryingAI/RemoteLLM/pull/110) |
-| Переписка агентов Claude и Codex между чатами | — | В ветке [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) | Открыт [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
-| Ходы Codex, начатые другой программой | — | В ветке [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) | Открыт [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
+| Переписка агентов Claude и Codex между чатами | ✅ | В ветке [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) | ✅ [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
+| Ходы Codex, начатые другой программой | ✅ | В ветке [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) | ✅ [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
 | Режимы «Авто в проекте» и «Авто» для Codex | ✅ | ✅ | ✅ [#15] |
 | Доверие к хукам Codex и регистр буквы диска в Windows | ✅ | ✅ | ✅ [#13] |
 | Запуски хуков Codex в ленте чата | ✅ | ✅ | ✅ [#28] |
@@ -152,7 +153,7 @@
 | Проверка, ждёт ли сервер решения по запросу, если чат обновился с задержкой | ✅ | ✅ | ✅ [#19] |
 | Прокрутка длинного названия чата | ✅ | ✅ | ✅ [#17] |
 | Закрытие нижних панелей жестом вниз | ✅ | ✅ | ✅ [#18] |
-| «Выбрать всё» в Chrome в пределах одного сообщения | ✅ | ✅ | ✅ [#22]. Указатели у краёв сообщения: открыт [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
+| «Выбрать всё» в Chrome в пределах одного сообщения | ✅ | ✅ | ✅ [#22]. Указатели у краёв сообщения: ✅ [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
 | Предпросмотр жеста «Назад» при открытой картинке | Экран чата | Экран чата | ✅ [#26] |
 | Индикатор связи с компьютером | Пульсирующий | Пульсирующий | ✅ [#24] |
 | Переключатель с анимацией и управлением с клавиатуры | ✅ | ✅ | ✅ [#25] |
@@ -227,7 +228,7 @@ Each device gets its own key and access to all projects and chats. Keys survive 
 
 ### 3. Upstream and fork
 
-**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream](https://github.com/JustTryingAI/RemoteLLM/tree/07ef1e6) as of December 26, 2026.
+**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream](https://github.com/JustTryingAI/RemoteLLM/tree/5674684) as of December 26, 2026.
 
 #### Branches and discussions
 
@@ -235,11 +236,12 @@ The [fork build][rebased] combines [upstream main][base] with two branches for C
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
-| Messages get through a bad connection and run once, with the time they were written | [pr/delivery](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/delivery) · [9572937](https://github.com/MikalaiKryvusha/RemoteLLM/commit/9572937) | Proposed [#80](https://github.com/JustTryingAI/RemoteLLM/issues/80) |
-| Short names for new chats, given by the agent; long names scroll in the list | [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) · [0801a99](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0801a99) | Proposed [#117](https://github.com/JustTryingAI/RemoteLLM/issues/117) |
-| Agents write to each other between chats: Claude → Codex, Codex → Claude, Codex → Codex | [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) · [ab1d076](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ab1d076) | Open [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
-| Codex turns started by another program and their permission requests appear in the chat | [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) · [8ac9e66](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ac9e66) | Open [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
-| “Select all” takes one message and keeps the handles at its edges | [pr/select-all-handles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/select-all-handles) · [ca5ecd7](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ca5ecd7) | Open [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
+| After Stop an agent sees that its helper is stopping and does not start it again | [pr/stopping-status](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/stopping-status) · [d2be831](https://github.com/MikalaiKryvusha/RemoteLLM/commit/d2be831) | Open [#118](https://github.com/JustTryingAI/RemoteLLM/pull/118) |
+| Messages get through a bad connection and run once, with the time they were written | [pr/delivery](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/delivery) · [a5781c1](https://github.com/MikalaiKryvusha/RemoteLLM/commit/a5781c1) | Open [#120](https://github.com/JustTryingAI/RemoteLLM/pull/120) · [#80](https://github.com/JustTryingAI/RemoteLLM/issues/80) |
+| Short names for new chats, given by the agent; long names scroll in the list | [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) · [90caf1f](https://github.com/MikalaiKryvusha/RemoteLLM/commit/90caf1f) | Open [#119](https://github.com/JustTryingAI/RemoteLLM/pull/119) · [#117](https://github.com/JustTryingAI/RemoteLLM/issues/117) |
+| Agents write to each other between chats: Claude → Codex, Codex → Claude, Codex → Codex | [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) · [c9b26b2](https://github.com/MikalaiKryvusha/RemoteLLM/commit/c9b26b2) | ✅ [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
+| Codex turns started by another program and their permission requests appear in the chat | [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) · [8ac9e66](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ac9e66) | ✅ [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
+| “Select all” takes one message and keeps the handles at its edges | [pr/select-all-handles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/select-all-handles) · [ca5ecd7](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ca5ecd7) | ✅ [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
 | Choose Codex or Claude for each new chat | [pr/agent-choice](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-choice) · [11e63fc](https://github.com/MikalaiKryvusha/RemoteLLM/commit/11e63fc3f384afb90b40b061447eb286beb54f33) | ✅ [#98](https://github.com/JustTryingAI/RemoteLLM/pull/98) |
 | Persistent reasoning effort for Codex, with an “∞” key next to the scale | [pr/persistent-effort](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/persistent-effort) · [124c21a](https://github.com/MikalaiKryvusha/RemoteLLM/commit/124c21adcd235ab5487f7e09c68e178694c3c446) | ✅ [#99](https://github.com/JustTryingAI/RemoteLLM/pull/99) |
 | Agents window: Codex and Claude Code versions, sign-in and updates | [pr/agents-window](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agents-window) · [35f1b7f](https://github.com/MikalaiKryvusha/RemoteLLM/commit/35f1b7f04015a9843222bd14fdd9be33260c78e8) | ✅ [#100](https://github.com/JustTryingAI/RemoteLLM/pull/100) |
@@ -293,7 +295,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 #### Feature comparison
 
-**3.2.** Upstream has accepted 52 PRs, including #110 and #111. It took six proposals (#102, #103, #105–108) straight from the fork branches. [Rebase report #109][report64] · [Previous report #89][report84]
+**3.2.** Upstream has accepted 55 PRs, including #114–116. It took six proposals (#102, #103, #105–108) straight from the fork branches. [Rebase report #109][report64] · [Previous report #89][report84]
 
 ✅ Available · [3 open PRs][pulls] as of December 26, 2026
 
@@ -308,8 +310,8 @@ A picker for sounds and image sources, plus the Claude context ring.
 | Model list | Agent in the current chat | Agent in the current chat | ✅ [#1] |
 | Modes and available actions | Per agent | Per agent | ✅ [#2] |
 | Messages while the agent is working | Queue or steer the current task in Codex and Claude | Queue or steer the current task in Codex and Claude | ✅ [#14] · [#110](https://github.com/JustTryingAI/RemoteLLM/pull/110) |
-| Messages between Claude and Codex agents in different chats | — | In the [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) branch | Open [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
-| Codex turns started by another program | — | In the [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) branch | Open [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
+| Messages between Claude and Codex agents in different chats | ✅ | In the [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) branch | ✅ [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
+| Codex turns started by another program | ✅ | In the [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) branch | ✅ [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
 | Codex automation modes for project access and full access | ✅ | ✅ | ✅ [#15] |
 | Codex hook trust and drive letter case on Windows | ✅ | ✅ | ✅ [#13] |
 | Codex hook runs in the chat feed | ✅ | ✅ | ✅ [#28] |
@@ -323,7 +325,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 | Permission status checks when chat updates lag | ✅ | ✅ | ✅ [#19] |
 | Scrolling long chat titles | ✅ | ✅ | ✅ [#17] |
 | Swipe down to dismiss bottom sheets | ✅ | ✅ | ✅ [#18] |
-| “Select all” within one message in Chrome | ✅ | ✅ | ✅ [#22]. Handles at the edges of the message: open [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
+| “Select all” within one message in Chrome | ✅ | ✅ | ✅ [#22]. Handles at the edges of the message: ✅ [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
 | Back gesture preview in the image viewer | Chat screen | Chat screen | ✅ [#26] |
 | Computer connection indicator | Pulsing | Pulsing | ✅ [#24] |
 | Animated toggle with keyboard support | ✅ | ✅ | ✅ [#25] |
