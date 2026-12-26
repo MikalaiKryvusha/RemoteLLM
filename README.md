@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="Открытых PR: 2"></a>
+  <a href="#pr-ru"><img src="docs/readme/prs.webp" width="76" alt="Открытых PR: 3"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="Лицензия MIT"></a>
 </p>
 
@@ -56,7 +56,7 @@
 
 ### 3. Оригинал и форк
 
-**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом][base] на 23 декабря 2026 года.
+**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом](https://github.com/JustTryingAI/RemoteLLM/tree/07ef1e6) на 26 декабря 2026 года.
 
 #### Ветки и обсуждения
 
@@ -64,15 +64,18 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
+| Агенты переписываются между чатами: Claude → Codex, Codex → Claude, Codex → Codex | [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) · [ab1d076](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ab1d076) | Открыт [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
+| Ходы Codex, которые начала другая программа, и их запросы разрешений видны в чате | [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) · [8ac9e66](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ac9e66) | Открыт [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
+| «Выбрать всё» выделяет одно сообщение, указатели стоят у его краёв | [pr/select-all-handles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/select-all-handles) · [ca5ecd7](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ca5ecd7) | Открыт [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
 | Выбор Codex или Claude для каждого нового чата | [pr/agent-choice](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-choice) · [11e63fc](https://github.com/MikalaiKryvusha/RemoteLLM/commit/11e63fc3f384afb90b40b061447eb286beb54f33) | ✅ [#98](https://github.com/JustTryingAI/RemoteLLM/pull/98) |
 | Уровень рассуждений Persistent для Codex, кнопка «∞» рядом со шкалой | [pr/persistent-effort](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/persistent-effort) · [124c21a](https://github.com/MikalaiKryvusha/RemoteLLM/commit/124c21adcd235ab5487f7e09c68e178694c3c446) | ✅ [#99](https://github.com/JustTryingAI/RemoteLLM/pull/99) |
 | Окно «Агенты»: версии Codex и Claude Code, вход и обновления | [pr/agents-window](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agents-window) · [35f1b7f](https://github.com/MikalaiKryvusha/RemoteLLM/commit/35f1b7f04015a9843222bd14fdd9be33260c78e8) | ✅ [#100](https://github.com/JustTryingAI/RemoteLLM/pull/100) |
 | Заполненность контекста Claude обновляется во время ответа | [pr/claude-live-context](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-live-context) · [1dfa0c5](https://github.com/MikalaiKryvusha/RemoteLLM/commit/1dfa0c5d929e4e3a458c7dc60f1946551cae7de9) | ✅ [#105](https://github.com/JustTryingAI/RemoteLLM/issues/105) |
 | Одна настройка индикаторов в шапке чата для Codex и Claude, раздел «Индикаторы» в настройках | [pr/indicator-settings](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings) · [b7a99b5](https://github.com/MikalaiKryvusha/RemoteLLM/commit/b7a99b55d8f1aaeff5669e6b8f2255260c6ec1b1) | ✅ [#106](https://github.com/JustTryingAI/RemoteLLM/issues/106) |
 | Ряд проектов на телефоне и планшете листается колесом мыши | [pr/projects-wheel](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/projects-wheel) · [462b51c](https://github.com/MikalaiKryvusha/RemoteLLM/commit/462b51c216b4f541da1c512661e0c77c7705d9e0) | ✅ [#107](https://github.com/JustTryingAI/RemoteLLM/issues/107) |
-| В чатах Claude режим сообщений «Поставить в очередь» или «Скорректировать» меняется во время работы агента | [pr/claude-steer](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-steer) · [1d78594](https://github.com/MikalaiKryvusha/RemoteLLM/commit/1d78594) | Открыт [#110](https://github.com/JustTryingAI/RemoteLLM/pull/110) |
+| В чатах Claude режим сообщений «Поставить в очередь» или «Скорректировать» меняется во время работы агента | [pr/claude-steer](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-steer) · [1d78594](https://github.com/MikalaiKryvusha/RemoteLLM/commit/1d78594) | ✅ [#110](https://github.com/JustTryingAI/RemoteLLM/pull/110) |
 | Реплики и ответы Claude во время работы видны в ленте | [pr/claude-narration](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-narration) · [344aece](https://github.com/MikalaiKryvusha/RemoteLLM/commit/344aece6fd99a128b517911105b43a9c1c905735) | ✅ [#108](https://github.com/JustTryingAI/RemoteLLM/issues/108) |
-| Хуки Claude: список в меню чата, запуски в ленте и общий переключатель проекта | [pr/claude-hooks](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-hooks) · [0a85990](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0a85990) | Открыт [#111](https://github.com/JustTryingAI/RemoteLLM/pull/111) |
+| Хуки Claude: список в меню чата, запуски в ленте и общий переключатель проекта | [pr/claude-hooks](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-hooks) · [0a85990](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0a85990) | ✅ [#111](https://github.com/JustTryingAI/RemoteLLM/pull/111) |
 | Изображения, которые смотрит Claude, стоят в ленте отдельно от свёрнутых действий | [pr/claude-images](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-images) · [337fee2](https://github.com/MikalaiKryvusha/RemoteLLM/commit/337fee29063a2c198c7aad6c72bd13e82a017d78) | ✅ [#103](https://github.com/JustTryingAI/RemoteLLM/issues/103) |
 | Полоса прокрутки на телефоне не закрывает карточки и кнопки в листах | [pr/sheet-scrollbar](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/sheet-scrollbar) · [ed609de](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ed609de280bad84436ce89e84bb101d41fe17f72) | ✅ [#102](https://github.com/JustTryingAI/RemoteLLM/issues/102) |
 | Прокрутка длинного имени проекта, кнопка «+» остаётся на месте | [pr/project-title-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-title-scroll) · [8ed9814](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ed981456c113cc21a953ee02f1fc9745c8bc8d3) | ✅ [#95](https://github.com/JustTryingAI/RemoteLLM/pull/95) |
@@ -117,9 +120,9 @@
 
 #### Сравнение возможностей
 
-**3.2.** Автор принял 50 PR, включая #98–100. Шесть предложений (#102, #103, #105–108) он взял прямо из веток форка. [Отчёт о ребейзе #109][report64] · [Предыдущий отчёт #89][report84]
+**3.2.** Автор принял 52 PR, включая #110 и #111. Шесть предложений (#102, #103, #105–108) он взял прямо из веток форка. [Отчёт о ребейзе #109][report64] · [Предыдущий отчёт #89][report84]
 
-✅ Есть · [2 открытых PR][pulls] на 23 декабря 2026 года
+✅ Есть · [3 открытых PR][pulls] на 26 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
@@ -131,11 +134,13 @@
 | Чаты с Codex CLI | ✅ | ✅ | ✅ [#3] |
 | Список моделей | Для агента текущего чата | Для агента текущего чата | ✅ [#1] |
 | Режимы работы и доступные действия | Для каждого агента | Для каждого агента | ✅ [#2] |
-| Сообщение во время работы агента | Очередь или корректировка задачи в Codex | Очередь или корректировка задачи в Codex и Claude | ✅ [#14]. Для Claude открыт [#110](https://github.com/JustTryingAI/RemoteLLM/pull/110) |
+| Сообщение во время работы агента | Очередь или корректировка задачи в Codex и Claude | Очередь или корректировка задачи в Codex и Claude | ✅ [#14] · [#110](https://github.com/JustTryingAI/RemoteLLM/pull/110) |
+| Переписка агентов Claude и Codex между чатами | — | В ветке [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) | Открыт [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
+| Ходы Codex, начатые другой программой | — | В ветке [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) | Открыт [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
 | Режимы «Авто в проекте» и «Авто» для Codex | ✅ | ✅ | ✅ [#15] |
 | Доверие к хукам Codex и регистр буквы диска в Windows | ✅ | ✅ | ✅ [#13] |
 | Запуски хуков Codex в ленте чата | ✅ | ✅ | ✅ [#28] |
-| Список хуков Claude, запуски в ленте и переключатель проекта | — | ✅ | Открыт [#111](https://github.com/JustTryingAI/RemoteLLM/pull/111) |
+| Список хуков Claude, запуски в ленте и переключатель проекта | ✅ | ✅ | ✅ [#111](https://github.com/JustTryingAI/RemoteLLM/pull/111) |
 | Остаток контекста Claude и Codex | ✅ | ✅ | ✅ [#21] · [#74] |
 | Просмотр изображений из инструментов Codex | ✅ | ✅ | ✅ [#23] |
 | Изображения, которые смотрит Claude, в ленте чата | ✅ | ✅ | ✅ [#103](https://github.com/JustTryingAI/RemoteLLM/issues/103) |
@@ -145,7 +150,7 @@
 | Проверка, ждёт ли сервер решения по запросу, если чат обновился с задержкой | ✅ | ✅ | ✅ [#19] |
 | Прокрутка длинного названия чата | ✅ | ✅ | ✅ [#17] |
 | Закрытие нижних панелей жестом вниз | ✅ | ✅ | ✅ [#18] |
-| «Выбрать всё» в Chrome в пределах одного сообщения | ✅ | ✅ | ✅ [#22] |
+| «Выбрать всё» в Chrome в пределах одного сообщения | ✅ | ✅ | ✅ [#22]. Указатели у краёв сообщения: открыт [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
 | Предпросмотр жеста «Назад» при открытой картинке | Экран чата | Экран чата | ✅ [#26] |
 | Индикатор связи с компьютером | Пульсирующий | Пульсирующий | ✅ [#24] |
 | Переключатель с анимацией и управлением с клавиатуры | ✅ | ✅ | ✅ [#25] |
@@ -180,7 +185,7 @@
 
 <p align="center">
   <a href="server/README.md"><img src="docs/readme/node.webp" width="96" alt="Node.js 20+"></a>
-  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="Open PRs: 2"></a>
+  <a href="#pr-en"><img src="docs/readme/prs.webp" width="76" alt="Open PRs: 3"></a>
   <a href="LICENSE"><img src="docs/readme/license.webp" width="100" alt="MIT License"></a>
 </p>
 
@@ -220,7 +225,7 @@ Each device gets its own key and access to all projects and chats. Keys survive 
 
 ### 3. Upstream and fork
 
-**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream][base] as of December 23, 2026.
+**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream](https://github.com/JustTryingAI/RemoteLLM/tree/07ef1e6) as of December 26, 2026.
 
 #### Branches and discussions
 
@@ -228,15 +233,18 @@ The [fork build][rebased] combines [upstream main][base] with two branches for C
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
+| Agents write to each other between chats: Claude → Codex, Codex → Claude, Codex → Codex | [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) · [ab1d076](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ab1d076) | Open [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
+| Codex turns started by another program and their permission requests appear in the chat | [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) · [8ac9e66](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ac9e66) | Open [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
+| “Select all” takes one message and keeps the handles at its edges | [pr/select-all-handles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/select-all-handles) · [ca5ecd7](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ca5ecd7) | Open [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
 | Choose Codex or Claude for each new chat | [pr/agent-choice](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-choice) · [11e63fc](https://github.com/MikalaiKryvusha/RemoteLLM/commit/11e63fc3f384afb90b40b061447eb286beb54f33) | ✅ [#98](https://github.com/JustTryingAI/RemoteLLM/pull/98) |
 | Persistent reasoning effort for Codex, with an “∞” key next to the scale | [pr/persistent-effort](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/persistent-effort) · [124c21a](https://github.com/MikalaiKryvusha/RemoteLLM/commit/124c21adcd235ab5487f7e09c68e178694c3c446) | ✅ [#99](https://github.com/JustTryingAI/RemoteLLM/pull/99) |
 | Agents window: Codex and Claude Code versions, sign-in and updates | [pr/agents-window](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agents-window) · [35f1b7f](https://github.com/MikalaiKryvusha/RemoteLLM/commit/35f1b7f04015a9843222bd14fdd9be33260c78e8) | ✅ [#100](https://github.com/JustTryingAI/RemoteLLM/pull/100) |
 | Claude context usage updates while the agent is working | [pr/claude-live-context](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-live-context) · [1dfa0c5](https://github.com/MikalaiKryvusha/RemoteLLM/commit/1dfa0c5d929e4e3a458c7dc60f1946551cae7de9) | ✅ [#105](https://github.com/JustTryingAI/RemoteLLM/issues/105) |
 | One chat header indicator setting for Codex and Claude, with its own Indicators section in Settings | [pr/indicator-settings](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/indicator-settings) · [b7a99b5](https://github.com/MikalaiKryvusha/RemoteLLM/commit/b7a99b55d8f1aaeff5669e6b8f2255260c6ec1b1) | ✅ [#106](https://github.com/JustTryingAI/RemoteLLM/issues/106) |
 | The mouse wheel scrolls the row of projects on phone and tablet layouts | [pr/projects-wheel](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/projects-wheel) · [462b51c](https://github.com/MikalaiKryvusha/RemoteLLM/commit/462b51c216b4f541da1c512661e0c77c7705d9e0) | ✅ [#107](https://github.com/JustTryingAI/RemoteLLM/issues/107) |
-| Claude chats can switch between queueing and steering messages while the agent is working | [pr/claude-steer](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-steer) · [1d78594](https://github.com/MikalaiKryvusha/RemoteLLM/commit/1d78594) | Open [#110](https://github.com/JustTryingAI/RemoteLLM/pull/110) |
+| Claude chats can switch between queueing and steering messages while the agent is working | [pr/claude-steer](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-steer) · [1d78594](https://github.com/MikalaiKryvusha/RemoteLLM/commit/1d78594) | ✅ [#110](https://github.com/JustTryingAI/RemoteLLM/pull/110) |
 | Claude replies sent while it is working appear in the feed | [pr/claude-narration](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-narration) · [344aece](https://github.com/MikalaiKryvusha/RemoteLLM/commit/344aece6fd99a128b517911105b43a9c1c905735) | ✅ [#108](https://github.com/JustTryingAI/RemoteLLM/issues/108) |
-| Claude hooks: a list in the chat menu, runs in the feed and one switch per project | [pr/claude-hooks](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-hooks) · [0a85990](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0a85990) | Open [#111](https://github.com/JustTryingAI/RemoteLLM/pull/111) |
+| Claude hooks: a list in the chat menu, runs in the feed and one switch per project | [pr/claude-hooks](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-hooks) · [0a85990](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0a85990) | ✅ [#111](https://github.com/JustTryingAI/RemoteLLM/pull/111) |
 | Images Claude looks at stand in the feed outside collapsed actions | [pr/claude-images](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/claude-images) · [337fee2](https://github.com/MikalaiKryvusha/RemoteLLM/commit/337fee29063a2c198c7aad6c72bd13e82a017d78) | ✅ [#103](https://github.com/JustTryingAI/RemoteLLM/issues/103) |
 | On phones the scrollbar no longer covers cards and buttons in sheets | [pr/sheet-scrollbar](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/sheet-scrollbar) · [ed609de](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ed609de280bad84436ce89e84bb101d41fe17f72) | ✅ [#102](https://github.com/JustTryingAI/RemoteLLM/issues/102) |
 | Long project names scroll while the new chat button stays in place | [pr/project-title-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/project-title-scroll) · [8ed9814](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ed981456c113cc21a953ee02f1fc9745c8bc8d3) | ✅ [#95](https://github.com/JustTryingAI/RemoteLLM/pull/95) |
@@ -281,9 +289,9 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 #### Feature comparison
 
-**3.2.** Upstream has accepted 50 PRs, including #98–100. It took six proposals (#102, #103, #105–108) straight from the fork branches. [Rebase report #109][report64] · [Previous report #89][report84]
+**3.2.** Upstream has accepted 52 PRs, including #110 and #111. It took six proposals (#102, #103, #105–108) straight from the fork branches. [Rebase report #109][report64] · [Previous report #89][report84]
 
-✅ Available · [2 open PRs][pulls] as of December 23, 2026
+✅ Available · [3 open PRs][pulls] as of December 26, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
@@ -295,11 +303,13 @@ A picker for sounds and image sources, plus the Claude context ring.
 | Codex CLI chats | ✅ | ✅ | ✅ [#3] |
 | Model list | Agent in the current chat | Agent in the current chat | ✅ [#1] |
 | Modes and available actions | Per agent | Per agent | ✅ [#2] |
-| Messages while the agent is working | Queue or steer the current task in Codex | Queue or steer the current task in Codex and Claude | ✅ [#14]. For Claude: open [#110](https://github.com/JustTryingAI/RemoteLLM/pull/110) |
+| Messages while the agent is working | Queue or steer the current task in Codex and Claude | Queue or steer the current task in Codex and Claude | ✅ [#14] · [#110](https://github.com/JustTryingAI/RemoteLLM/pull/110) |
+| Messages between Claude and Codex agents in different chats | — | In the [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) branch | Open [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
+| Codex turns started by another program | — | In the [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) branch | Open [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
 | Codex automation modes for project access and full access | ✅ | ✅ | ✅ [#15] |
 | Codex hook trust and drive letter case on Windows | ✅ | ✅ | ✅ [#13] |
 | Codex hook runs in the chat feed | ✅ | ✅ | ✅ [#28] |
-| Claude hook list, runs in the feed and a project switch | — | ✅ | Open [#111](https://github.com/JustTryingAI/RemoteLLM/pull/111) |
+| Claude hook list, runs in the feed and a project switch | ✅ | ✅ | ✅ [#111](https://github.com/JustTryingAI/RemoteLLM/pull/111) |
 | Remaining context in Claude and Codex | ✅ | ✅ | ✅ [#21] · [#74] |
 | Image previews from Codex tools | ✅ | ✅ | ✅ [#23] |
 | Images Claude looks at in the chat feed | ✅ | ✅ | ✅ [#103](https://github.com/JustTryingAI/RemoteLLM/issues/103) |
@@ -309,7 +319,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 | Permission status checks when chat updates lag | ✅ | ✅ | ✅ [#19] |
 | Scrolling long chat titles | ✅ | ✅ | ✅ [#17] |
 | Swipe down to dismiss bottom sheets | ✅ | ✅ | ✅ [#18] |
-| “Select all” within one message in Chrome | ✅ | ✅ | ✅ [#22] |
+| “Select all” within one message in Chrome | ✅ | ✅ | ✅ [#22]. Handles at the edges of the message: open [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
 | Back gesture preview in the image viewer | Chat screen | Chat screen | ✅ [#26] |
 | Computer connection indicator | Pulsing | Pulsing | ✅ [#24] |
 | Animated toggle with keyboard support | ✅ | ✅ | ✅ [#25] |
