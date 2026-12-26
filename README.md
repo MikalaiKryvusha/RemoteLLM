@@ -64,6 +64,7 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
+| Короткие названия новых чатов по смыслу, длинные ползут в списке | [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) · [0801a99](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0801a99) | Предложено [#117](https://github.com/JustTryingAI/RemoteLLM/issues/117) |
 | Агенты переписываются между чатами: Claude → Codex, Codex → Claude, Codex → Codex | [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) · [ab1d076](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ab1d076) | Открыт [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
 | Ходы Codex, которые начала другая программа, и их запросы разрешений видны в чате | [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) · [8ac9e66](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ac9e66) | Открыт [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
 | «Выбрать всё» выделяет одно сообщение, указатели стоят у его краёв | [pr/select-all-handles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/select-all-handles) · [ca5ecd7](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ca5ecd7) | Открыт [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
@@ -233,6 +234,7 @@ The [fork build][rebased] combines [upstream main][base] with two branches for C
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
+| Short names for new chats, given by the agent; long names scroll in the list | [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) · [0801a99](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0801a99) | Proposed [#117](https://github.com/JustTryingAI/RemoteLLM/issues/117) |
 | Agents write to each other between chats: Claude → Codex, Codex → Claude, Codex → Codex | [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) · [ab1d076](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ab1d076) | Open [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
 | Codex turns started by another program and their permission requests appear in the chat | [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) · [8ac9e66](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ac9e66) | Open [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
 | “Select all” takes one message and keeps the handles at its edges | [pr/select-all-handles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/select-all-handles) · [ca5ecd7](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ca5ecd7) | Open [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
