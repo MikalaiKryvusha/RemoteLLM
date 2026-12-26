@@ -64,6 +64,7 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
+| Сообщения доходят при плохой связи и выполняются один раз, рядом время написания | [pr/delivery](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/delivery) · [9572937](https://github.com/MikalaiKryvusha/RemoteLLM/commit/9572937) | Предложено [#80](https://github.com/JustTryingAI/RemoteLLM/issues/80) |
 | Короткие названия новых чатов по смыслу, длинные ползут в списке | [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) · [0801a99](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0801a99) | Предложено [#117](https://github.com/JustTryingAI/RemoteLLM/issues/117) |
 | Агенты переписываются между чатами: Claude → Codex, Codex → Claude, Codex → Codex | [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) · [ab1d076](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ab1d076) | Открыт [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
 | Ходы Codex, которые начала другая программа, и их запросы разрешений видны в чате | [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) · [8ac9e66](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ac9e66) | Открыт [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
@@ -234,6 +235,7 @@ The [fork build][rebased] combines [upstream main][base] with two branches for C
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
+| Messages get through a bad connection and run once, with the time they were written | [pr/delivery](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/delivery) · [9572937](https://github.com/MikalaiKryvusha/RemoteLLM/commit/9572937) | Proposed [#80](https://github.com/JustTryingAI/RemoteLLM/issues/80) |
 | Short names for new chats, given by the agent; long names scroll in the list | [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) · [0801a99](https://github.com/MikalaiKryvusha/RemoteLLM/commit/0801a99) | Proposed [#117](https://github.com/JustTryingAI/RemoteLLM/issues/117) |
 | Agents write to each other between chats: Claude → Codex, Codex → Claude, Codex → Codex | [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) · [ab1d076](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ab1d076) | Open [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
 | Codex turns started by another program and their permission requests appear in the chat | [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) · [8ac9e66](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ac9e66) | Open [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
