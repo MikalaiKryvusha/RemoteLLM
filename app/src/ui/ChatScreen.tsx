@@ -338,7 +338,7 @@ function Composer({ chat, offline, onSent }: { chat: Chat; offline: boolean; onS
     draft.begin();
     setError('');
     try {
-      await actions.send(chat.id, value, files.uploads, steering ? chat.steerTarget : undefined);
+      await actions.send(chat.id, value, files.uploads, steering ? chat.steerTarget : undefined, files.originals);
       onSent?.();
       draft.finish(true);
       files.clear();
@@ -392,7 +392,7 @@ function Composer({ chat, offline, onSent }: { chat: Chat; offline: boolean; onS
       )}
       <div class="composer__row">
         <div class="composer__field">
-          <AttachButton onFiles={(f) => void files.add(f)} disabled={offline || sending} count={files.items.length} />
+          <AttachButton onFiles={files.add} disabled={offline || sending || files.busy} count={files.items.length} />
           <button type="button" class="composer__skills" aria-haspopup="dialog" disabled={offline || sending}
             aria-label={t('skills.title')} title={t('skills.title')} onClick={() => setSkillsOpen(true)}>
             <Icon name="brain" />
@@ -760,7 +760,7 @@ export function ChatScreen({ id, listHidden, toggleList }: {
               streaming={streaming}
               working={working}
               waiting={perms.length > 0}
-              onRetry={chat.archived ? undefined : (text) => actions.send(chat.id, text).then(() => toBottom(false))}
+              onRetry={chat.archived ? undefined : (text, files) => actions.send(chat.id, text, [], undefined, files).then(() => toBottom(false))}
               onContinue={chat.archived || offline ? undefined : () => actions.send(chat.id, CONTINUE_TEXT).then(() => toBottom(false))}
             />
           )}

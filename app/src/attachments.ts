@@ -2,8 +2,9 @@ import { useLayoutEffect, useState } from 'preact/hooks';
 import type { ImageUpload } from './types';
 import { t } from './i18n';
 
-/** Сколько картинок за раз (как на сервере). */
+/** Общий предел для фотографий и оригиналов. */
 export const MAX_ATTACHMENTS = 6;
+const MAX_FILE_MIB = 256;
 /** Длинная сторона, до которой ужимаем большие фото: больше Claude всё равно уменьшит сам. */
 const MAX_EDGE = 1568;
 /** Картинку до этого размера отправляем как есть — так спрайты и скриншоты не мылятся. */
@@ -13,7 +14,17 @@ const KEEP_EDGE = 8000;
 const TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const;
 type UploadType = (typeof TYPES)[number];
 
-export type Attachment = { id: string; name: string; preview: string; upload: ImageUpload };
+export type Attachment = { id: string; name: string } & (
+  | { preview: string; upload: ImageUpload; file?: never }
+  | { file: File; preview?: never; upload?: never }
+);
+
+function original(file: File): Attachment {
+  if (file.size > MAX_FILE_MIB * 1024 * 1024) {
+    throw new Error(t('attachments.tooBig', { name: file.name, max: MAX_FILE_MIB }));
+  }
+  return { id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, name: file.name, file };
+}
 
 function toBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -93,7 +104,7 @@ const drafts = new Map<string, Attachment[]>();
 
 export function clearAttachmentDrafts() {
   for (const files of drafts.values()) {
-    for (const file of files) URL.revokeObjectURL(file.preview);
+    for (const file of files) if (file.preview) URL.revokeObjectURL(file.preview);
   }
   drafts.clear();
 }
@@ -109,8 +120,8 @@ export function useAttachments(chatId?: string) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  async function add(files: FileList | File[] | null | undefined) {
-    const list = [...(files ?? [])].filter((f) => f.type.startsWith('image/'));
+  async function add(files: FileList | File[] | null | undefined, asFile = false) {
+    const list = [...(files ?? [])];
     if (!list.length) return;
     setError('');
     const room = MAX_ATTACHMENTS - items.length;
@@ -120,7 +131,8 @@ export function useAttachments(chatId?: string) {
     const ready: Attachment[] = [];
     for (const f of list.slice(0, room)) {
       try {
-        ready.push(await prepareImage(f));
+        // «Файл» всегда передаёт оригинал. Фото из галереи по-прежнему видит сама модель.
+        ready.push(!asFile && f.type.startsWith('image/') ? await prepareImage(f) : original(f));
       } catch (err) {
         setError(err instanceof Error ? err.message : String(err));
       }
@@ -132,17 +144,21 @@ export function useAttachments(chatId?: string) {
   function remove(id: string) {
     setItems((prev) => {
       const gone = prev.find((a) => a.id === id);
-      if (gone) URL.revokeObjectURL(gone.preview);
+      if (gone?.preview) URL.revokeObjectURL(gone.preview);
       return prev.filter((a) => a.id !== id);
     });
   }
 
   function clear() {
     if (chatId) drafts.delete(chatId);
-    for (const a of items) URL.revokeObjectURL(a.preview);
+    for (const a of items) if (a.preview) URL.revokeObjectURL(a.preview);
     setItems([]);
     setError('');
   }
 
-  return { items, busy, error, add, remove, clear, uploads: items.map((a) => a.upload) };
+  return {
+    items, busy, error, add, remove, clear,
+    uploads: items.flatMap(a => a.upload ? [a.upload] : []),
+    originals: items.flatMap(a => a.file ? [a.file] : []),
+  };
 }

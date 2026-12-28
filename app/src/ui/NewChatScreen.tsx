@@ -93,6 +93,7 @@ export function NewChatScreen({ projectId: preset }: { projectId?: string }) {
         effort: effort || undefined,
         fast,
         images: files.uploads,
+        files: files.originals,
         autoEngine: automatic ? agent.id : undefined,
         fullAccess: automatic === 'full',
       });
@@ -109,8 +110,8 @@ export function NewChatScreen({ projectId: preset }: { projectId?: string }) {
       draft.finish(true, chat.id);
       files.clear();
       if (draft.ref.current) go({ name: 'chat', id: chat.id }, true);
-    } catch {
-      setError(t('newChat.createFailed'));
+    } catch (err) {
+      setError(files.originals.length && err instanceof Error ? err.message : t('newChat.createFailed'));
       draft.finish(false);
     }
   }
@@ -208,7 +209,7 @@ export function NewChatScreen({ projectId: preset }: { projectId?: string }) {
           />
         </label>
         <div class="attach-row">
-          <AttachButton onFiles={(f) => void files.add(f)} disabled={offline || busy} count={files.items.length} />
+          <AttachButton onFiles={files.add} disabled={offline || busy || files.busy} count={files.items.length} />
           <span class="hint">{files.items.length ? t('newChat.images', { count: files.items.length }) : t('newChat.attach')}</span>
         </div>
         <AttachmentStrip items={files.items} busy={files.busy} onRemove={files.remove} />

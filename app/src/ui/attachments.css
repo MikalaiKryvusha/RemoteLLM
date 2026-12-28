@@ -1,0 +1,22 @@
+.attach-menu {
+  position: fixed; margin: 0; padding: 5px; width: min(222px, 100vw - 12px);
+  color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  transform-origin: 20px bottom; animation: attach-open var(--duration-normal) var(--ease);
+}
+.attach-menu::backdrop { background: #111b301c; }
+.attach-menu .menu__item { min-height: 48px; }
+@keyframes attach-open { from { opacity: 0; transform: scale(.88); } }
+@media (prefers-reduced-motion: reduce) { .attach-menu { animation: none; } }
+
+.file-card {
+  display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 50px;
+  padding: 4px 6px 4px 12px; border-radius: 14px; background: var(--surface-raised);
+}
+.file-card > .icon { color: var(--accent); flex: none; }
+.file-card__body { display: grid; flex: 1; min-width: 0; gap: 2px; font-size: 14px; font-weight: 600; }
+.file-card__body bdi { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.file-card__body small { font-size: var(--text-xs); font-weight: 400; color: var(--text-secondary); }
+.attachments .file-card { flex: 1 1 100%; }
+.attachments:has(.file-card) { max-height: min(32dvh, 220px); overflow-y: auto; }
+.feed > .file-card { align-self: flex-end; max-width: 88%; background: var(--surface); padding-right: 14px; }

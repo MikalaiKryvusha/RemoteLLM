@@ -24,6 +24,7 @@ const PATHS: Record<string, string> = {
   chevron: 'M9 6l6 6-6 6',
   down: 'M6 9l6 6 6-6',
   terminal: 'M4 17l6-6-6-6M12 19h8',
+  play: 'M8 5.6v12.8a1 1 0 001.5.9l10.6-6.4a1 1 0 000-1.8L9.5 4.7A1 1 0 008 5.6z',
   file: 'M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8zM14 3v5h5',
   edit: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
   search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',

@@ -4,7 +4,7 @@ import type { ImageScope, ToolSettings } from './types';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { api, ApiError, Socket, token, type ConnState } from './api';
 import { loc, t } from './i18n';
-import type { Agent, Chat, EffortLevel, ImageUpload, ModelInfo, PermissionMode, Project, ServerEvent, SessionInfo, StoredEntry } from './types';
+import type { Agent, Chat, ChatFile, EffortLevel, ImageUpload, ModelInfo, PermissionMode, Project, ServerEvent, SessionInfo, StoredEntry } from './types';
 
 export type State = {
   codexImagePreviews?: boolean;
@@ -402,7 +402,7 @@ export const actions = {
     if (state.chats[chatId]?.unread) await patchChat(chatId, { unread: false });
   },
   setMessageMode: (id: string, messageMode: 'queue' | 'steer') => patchChat(id, { messageMode }),
-  send: (chatId: string, text: string, images: ImageUpload[] = [], target?: string, files?: File[]) =>
+  send: (chatId: string, text: string, images: ImageUpload[] = [], target?: string, files?: (File | ChatFile)[]) =>
     api.send(chatId, text, images, target, files),
   enableFullAuto: async (id: string, projectId: string, engineId: string, fullAccess: boolean) =>
     putChat(await api.enableFullAuto(id, projectId, engineId, fullAccess)),

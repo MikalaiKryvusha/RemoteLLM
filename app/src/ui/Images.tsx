@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ApiError, imageBlobUrl } from '../api';
 import type { Attachment } from '../attachments';
 import { MAX_ATTACHMENTS } from '../attachments';
 import { Icon, reserveBackEntry, useBackClose } from './common';
-import { t } from '../i18n';
+import { locale, t } from '../i18n';
+import './attachments.css';
 
 export type ImageItem = { url: string; alt: string };
 
@@ -209,9 +210,11 @@ export function ImageViewer(props: { src: string; alt: string; onClose: () => vo
   );
 }
 
-/** Кнопка «прикрепить картинку»: галерея или камера телефона. */
-export function AttachButton(props: { onFiles: (files: FileList | null) => void; disabled?: boolean; count: number }) {
+/** Оба пути используют системный выбор. На телефоне открыть его нужно прямо в обработчике нажатия. */
+export function AttachButton(props: { onFiles: (files: FileList | null, asFile: boolean) => void; disabled?: boolean; count: number }) {
   const input = useRef<HTMLInputElement>(null);
+  const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
+  const asFile = useRef(false);
   const full = props.count >= MAX_ATTACHMENTS;
   return (
     <>
@@ -221,33 +224,103 @@ export function AttachButton(props: { onFiles: (files: FileList | null) => void;
         aria-label={full ? t('images.full', { max: MAX_ATTACHMENTS }) : t('images.attach')}
         title={t('images.attach')}
         disabled={props.disabled || full}
-        onClick={() => input.current?.click()}
+        aria-haspopup="dialog"
+        aria-expanded={!!anchor}
+        onClick={e => setAnchor(e.currentTarget)}
       >
         <Icon name="attach" />
       </button>
       <input
         ref={input}
         type="file"
-        accept="image/*"
+        accept="image/*,video/*"
         multiple
         hidden
         onChange={(e) => {
           const el = e.target as HTMLInputElement;
-          props.onFiles(el.files);
+          props.onFiles(el.files, asFile.current);
           el.value = '';
         }}
       />
+      {anchor && <AttachmentMenu anchor={anchor} onClose={() => setAnchor(null)} onPick={original => {
+        const el = input.current!;
+        asFile.current = original;
+        if (original) el.removeAttribute('accept');
+        else el.accept = 'image/*,video/*';
+        el.click();
+      }} />}
     </>
   );
 }
 
-/** Прикреплённые картинки над полем ввода. */
+function AttachmentMenu({ anchor, onClose, onPick }: {
+  anchor: HTMLButtonElement; onClose: () => void; onPick: (original: boolean) => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const close = useBackClose(onClose);
+  useLayoutEffect(() => {
+    const dialog = ref.current!;
+    const place = () => {
+      const field = (anchor.closest('.composer__field') ?? anchor).getBoundingClientRect();
+      const left = anchor.getBoundingClientRect().left - 3;
+      const above = field.top - dialog.offsetHeight - 10;
+      const top = above >= 6 ? above : field.bottom + 10;
+      dialog.style.left = Math.max(6, Math.min(left, innerWidth - dialog.offsetWidth - 6)) + 'px';
+      dialog.style.top = Math.max(6, Math.min(top, (window.visualViewport?.height ?? innerHeight) - dialog.offsetHeight - 6)) + 'px';
+    };
+    dialog.showModal();
+    place();
+    window.addEventListener('resize', place);
+    window.visualViewport?.addEventListener('resize', place);
+    return () => {
+      window.removeEventListener('resize', place);
+      window.visualViewport?.removeEventListener('resize', place);
+      dialog.close();
+    };
+  }, [anchor]);
+  function choose(original: boolean) {
+    ref.current?.close();
+    close();
+    onPick(original);
+  }
+  return (
+    <dialog class="attach-menu" ref={ref} aria-label={t('images.attach')}
+      onCancel={e => { e.preventDefault(); close(); }}
+      onClick={e => { if (e.target === e.currentTarget) close(); }}>
+      <div class="menu">
+        <button type="button" class="menu__item" onClick={() => choose(false)}><Icon name="image" />{t('attachments.media')}</button>
+        <button type="button" class="menu__item" onClick={() => choose(true)}><Icon name="file" />{t('attachments.file')}</button>
+      </div>
+    </dialog>
+  );
+}
+
+const sizeFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+export function FileCard({ file, onRemove }: { file: { name: string; size: number }; onRemove?: () => void }) {
+  const video = /\.(mp4|mov|webm|m4v|avi|mkv|3gp)$/i.test(file.name);
+  const { size, name } = file;
+  const unit = size >= 1048576 ? 2 : size >= 1024 ? 1 : 0;
+  return (
+    <div class="file-card">
+      <Icon name={video ? 'play' : 'file'} />
+      <span class="file-card__body">
+        <bdi title={name}>{name}</bdi>
+        <small>{video ? t('attachments.video') : t('attachments.file')} · {sizeFormat.format(size / 1024 ** unit)} {t((['attachments.bytes', 'attachments.kb', 'attachments.mb'] as const)[unit])}</small>
+      </span>
+      {onRemove && <button type="button" class="icon-btn" onClick={onRemove} aria-label={t('images.remove', { name })}><Icon name="x" /></button>}
+    </div>
+  );
+}
+
+/** Вложения над полем ввода. */
 export function AttachmentStrip(props: { items: Attachment[]; busy: boolean; onRemove: (id: string) => void }) {
   if (!props.items.length && !props.busy) return null;
   return (
     <div class="attachments" aria-label={t('images.attached')}>
-      {props.items.map((a) => (
-        <span class="attachment">
+      {props.items.map((a) => a.file ? (
+        <FileCard key={a.id} file={a.file} onRemove={() => props.onRemove(a.id)} />
+      ) : (
+        <span key={a.id} class="attachment">
           <img src={a.preview} alt={a.name} />
           <button type="button" class="attachment__remove" aria-label={t('images.remove', { name: a.name })} onClick={() => props.onRemove(a.id)}>
             <Icon name="x" size={14} />

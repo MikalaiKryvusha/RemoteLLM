@@ -74,10 +74,14 @@ function query(fields: Record<string, string | undefined>): string {
 }
 
 /** Send the originals one at a time. Never post just the caption if an upload failed. */
-async function uploadFiles(chatId: string, files: File[], tok: string): Promise<ChatFile[] | undefined> {
+async function uploadFiles(chatId: string, files: (File | ChatFile)[], tok: string): Promise<ChatFile[] | undefined> {
   if (!files.length) return;
   const uploaded: ChatFile[] = [];
   for (const file of files) {
+    if ('id' in file) {
+      uploaded.push(file);
+      continue;
+    }
     const ext = /\.([a-z0-9]{1,16})$/i.exec(file.name)?.[1];
     const { id, size } = await request<{ id: string; size: number }>(
       'POST', `/api/chats/${chatId}/attachments` + query({ ext }), file, tok,
@@ -133,7 +137,7 @@ export const api = {
     if (q.before) params.set('before', String(q.before));
     return request<StoredEntry[]>('GET', `/api/chats/${id}/entries?${params}`);
   },
-  send: async (id: string, text: string, images: ImageUpload[] = [], steerTarget?: string, originals: File[] = []) => {
+  send: async (id: string, text: string, images: ImageUpload[] = [], steerTarget?: string, originals: (File | ChatFile)[] = []) => {
     const tok = token.get();
     const files = await uploadFiles(id, originals, tok);
     return request<{ ok: true }>('POST', `/api/chats/${id}/messages`, { text, images: images.length ? images : undefined, files, steerTarget }, tok);

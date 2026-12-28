@@ -8,9 +8,9 @@ import { cost, duration, renderMarkdown, webLinks } from '../format';
 import { loc, locale, t } from '../i18n';
 import { HookRun } from './HookRun';
 import { useAgent, useApp } from '../store';
-import type { Peer, StoredEntry } from '../types';
+import type { ChatFile, Peer, StoredEntry } from '../types';
 import { Icon, reserveBackEntry, toolIcon } from './common';
-import { imagePaths, ImageStrip, ImageViewer } from './Images';
+import { FileCard, imagePaths, ImageStrip, ImageViewer } from './Images';
 import { openFile, resolveFile } from '../files';
 import { go, href } from '../router';
 
@@ -438,7 +438,7 @@ export function Feed(props: {
   streaming?: { text: string; startedAfterSeq?: number };
   working: boolean;
   waiting: boolean;
-  onRetry?: (text: string) => void;
+  onRetry?: (text: string, files?: ChatFile[]) => void;
   /** Дослать «продолжай» после оборванного хода. Нет — кнопку не показываем (чат в архиве). */
   onContinue?: () => Promise<unknown>;
 }) {
@@ -553,6 +553,7 @@ export function Feed(props: {
                   </span>
                 )}
                 <ImageStrip items={mediaItems(item.entry.images)} align="end" />
+                {item.entry.files?.map((file, i) => <FileCard key={i} file={file} />)}
                 {item.entry.peer ? (
                   <PeerMessage peer={item.entry.peer} text={item.entry.text} at={item.entry.at} />
                 ) : item.entry.text && (
@@ -587,7 +588,7 @@ export function Feed(props: {
                   <strong>{t('feed.taskFailed')}</strong>
                   <div>{loc(item.entry, 'text', item.entry.text)}</div>
                   {props.onRetry && lastUser && !props.working && (
-                    <button type="button" class="btn btn--small" style={{ marginTop: 8 }} onClick={() => props.onRetry!(lastUser.text)}>
+                    <button type="button" class="btn btn--small" style={{ marginTop: 8 }} onClick={() => props.onRetry!(lastUser.text, lastUser.files)}>
                       {t('feed.retryTask')}
                     </button>
                   )}
