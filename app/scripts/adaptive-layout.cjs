@@ -205,14 +205,21 @@ async function run(browser, engine) {
     await fold('.list-toggle', '.detail', width - (width >= 1200 ? 560 : 320))
     assert.equal(await checkCanvas(), originalWidth)
   }
-  await page.setViewportSize({ width: 1440, height: 900 })
-  for (const text of ['Draft', 'Line 1\nLine 2\nLine 3']) {
-    await field.fill(text)
-    await page.waitForFunction(() => {
-      const outer = document.querySelector('.composer-box').getBoundingClientRect()
-      const button = document.querySelector('.composer__send').getBoundingClientRect()
-      return Math.abs(outer.top + outer.height / 2 - button.top - button.height / 2) < 1
-    })
+  // Align with the input itself, independent of attachments and the model row.
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    for (let lines=1; lines<=5; lines++) {
+      await field.fill(Array(lines).fill('Line').join('\n'))
+      const positions=await field.evaluate(async el=>{
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
+        const middle=rect=>rect.top+rect.height/2
+        const center=middle(el.getBoundingClientRect())
+        const deltas=['attach','skills','send'].map(name=>middle(document.querySelector('.composer__'+name).getBoundingClientRect())-center)
+        return {deltas, padding:getComputedStyle(el.closest('.composer')).paddingTop}
+      })
+      assert.ok(positions.deltas.every(d=>Math.abs(d)<1),JSON.stringify({width,lines,positions}))
+      if(width<768)assert.equal(positions.padding,'12px')
+    }
   }
   await field.fill('Draft')
   await page.fill('.list-search input', 'Atlas')
