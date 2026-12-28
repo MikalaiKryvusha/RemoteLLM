@@ -402,8 +402,8 @@ export const actions = {
     if (state.chats[chatId]?.unread) await patchChat(chatId, { unread: false });
   },
   setMessageMode: (id: string, messageMode: 'queue' | 'steer') => patchChat(id, { messageMode }),
-  send: (chatId: string, text: string, images: ImageUpload[] = [], target?: string) =>
-    api.send(chatId, text, images, target),
+  send: (chatId: string, text: string, images: ImageUpload[] = [], target?: string, files?: File[]) =>
+    api.send(chatId, text, images, target, files),
   enableFullAuto: async (id: string, projectId: string, engineId: string, fullAccess: boolean) =>
     putChat(await api.enableFullAuto(id, projectId, engineId, fullAccess)),
   interrupt: (chatId: string) => api.interrupt(chatId),
@@ -420,7 +420,7 @@ export const actions = {
     projectId: string,
     mode: PermissionMode,
     firstMessage: string,
-    opts: { engine?: string; model?: string; effort?: EffortLevel; fast?: boolean; images?: ImageUpload[]; autoEngine?: string; fullAccess?: boolean } = {},
+    opts: { engine?: string; model?: string; effort?: EffortLevel; fast?: boolean; images?: ImageUpload[]; files?: File[]; autoEngine?: string; fullAccess?: boolean } = {},
   ) => {
     let chat = putChat(await api.createChat(projectId, mode, opts.engine));
     set((s) => ({ entries: { ...s.entries, [chat.id]: [] } }));
@@ -428,7 +428,7 @@ export const actions = {
       chat = putChat(await api.patchChat(chat.id, { model: opts.model ?? '', effort: opts.effort ?? '', fast: opts.fast }));
     }
     if (opts.autoEngine) chat = await actions.enableFullAuto(chat.id, projectId, opts.autoEngine, opts.fullAccess === true);
-    if (firstMessage.trim() || opts.images?.length) await api.send(chat.id, firstMessage, opts.images);
+    if (firstMessage.trim() || opts.images?.length || opts.files?.length) await api.send(chat.id, firstMessage, opts.images, undefined, opts.files);
     return chat;
   },
   /** model и effort: '' — по умолчанию. */

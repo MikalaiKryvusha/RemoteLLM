@@ -6,6 +6,8 @@ export const en = {
   tokenRequired: 'Token required',
   appNotBuilt: 'RemoteLLM server is running. The app is not built yet.',
   imagesNotList: 'images must be a list',
+  attachmentTooBig: 'Each file can be up to {max} MiB',
+  badAttachments: 'Check the file names and number of attachments',
   tooManyImages: 'No more than {max} images at a time',
   imageBadType: 'Image {n}: png, jpg, webp and gif are supported',
   imageNoData: 'Image {n}: no data',

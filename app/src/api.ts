@@ -1,5 +1,6 @@
 import type {
   Chat,
+  ChatFile,
   Agent,
   ConnectInfo,
   DeviceInvite,
@@ -44,8 +45,8 @@ async function request<T>(method: string, path: string, body?: unknown, tok = to
       method,
       signal,
       // X-Lang: the server answers errors in the interface language.
-      headers: { Authorization: `Bearer ${tok}`, 'Content-Type': 'application/json', 'X-Lang': lang },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: { Authorization: `Bearer ${tok}`, 'Content-Type': body instanceof Blob ? 'application/octet-stream' : 'application/json', 'X-Lang': lang },
+      body: body instanceof Blob ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, t('api.offline'));
@@ -70,6 +71,21 @@ export type ProjectFile = {
 function query(fields: Record<string, string | undefined>): string {
   const params = new URLSearchParams(Object.entries(fields).filter((f): f is [string, string] => f[1] !== undefined));
   return params.size ? '?' + params : '';
+}
+
+/** Send the originals one at a time. Never post just the caption if an upload failed. */
+async function uploadFiles(chatId: string, files: File[], tok: string): Promise<ChatFile[] | undefined> {
+  if (!files.length) return;
+  const uploaded: ChatFile[] = [];
+  for (const file of files) {
+    const ext = /\.([a-z0-9]{1,16})$/i.exec(file.name)?.[1];
+    const { id, size } = await request<{ id: string; size: number }>(
+      'POST', `/api/chats/${chatId}/attachments` + query({ ext }), file, tok,
+    );
+    if (!id || size !== file.size) throw new ApiError(400, t('api.fileIncomplete', { name: file.name }));
+    uploaded.push({ id, size, name: file.name });
+  }
+  return uploaded;
 }
 
 export const api = {
@@ -117,8 +133,11 @@ export const api = {
     if (q.before) params.set('before', String(q.before));
     return request<StoredEntry[]>('GET', `/api/chats/${id}/entries?${params}`);
   },
-  send: (id: string, text: string, images: ImageUpload[] = [], steerTarget?: string) =>
-    request<{ ok: true }>('POST', `/api/chats/${id}/messages`, { text, images: images.length ? images : undefined, steerTarget }),
+  send: async (id: string, text: string, images: ImageUpload[] = [], steerTarget?: string, originals: File[] = []) => {
+    const tok = token.get();
+    const files = await uploadFiles(id, originals, tok);
+    return request<{ ok: true }>('POST', `/api/chats/${id}/messages`, { text, images: images.length ? images : undefined, files, steerTarget }, tok);
+  },
   context: (id: string) => request<ContextUsage>('GET', `/api/chats/${id}/context`),
   limits: (id: string, signal: AbortSignal) =>
     request<{ limits: UsageLimits | null }>('GET', `/api/chats/${id}/limits`, undefined, token.get(), signal),

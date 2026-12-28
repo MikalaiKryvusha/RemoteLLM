@@ -132,6 +132,7 @@ export type ConnectInfo = {
 
 /** Картинка к сообщению: base64 без префикса data:. */
 export type ImageUpload = { mediaType: 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif'; data: string };
+export type ChatFile = { id: string; name: string; size: number };
 
 /** Вопрос агента с вариантами (у Claude — AskUserQuestion). */
 export type AskQuestion = {
@@ -158,7 +159,7 @@ export type Peer = { chatId: string; title: string; agent: string; project?: str
 
 export type Entry =
   | { kind: 'hook'; runId: string; event: string; title: string; status: 'running' | 'completed' | 'failed' | 'blocked' | 'stopped'; durationMs?: number; details?: HookDetails }
-  | { kind: 'user'; text: string; images?: string[]; delivery?: 'queue' | 'steer'; peer?: Peer }
+  | { kind: 'user'; text: string; images?: string[]; files?: ChatFile[]; delivery?: 'queue' | 'steer'; peer?: Peer }
   | { kind: 'assistant'; text: string; startedAfterSeq?: number; peer?: Peer }
   | { kind: 'tool_use'; toolUseId: string; name: string; summary: string }
   | { kind: 'tool_result'; toolUseId: string; isError: boolean; preview: string; images?: string[] }

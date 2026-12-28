@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import type { ChatFile } from './attachments.js';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { AskQuestion, ContextSummary, EffortLevel, PermissionMode } from './engine.js';
@@ -89,7 +90,7 @@ export type Peer = { chatId: string; title: string; agent: string; project?: str
 
 type EntryBody =
   | { kind: 'hook'; runId: string; event: string; title: string; status: 'running' | 'completed' | 'failed' | 'blocked' | 'stopped'; durationMs?: number; details?: HookDetails }
-  | { kind: 'user'; text: string; images?: string[]; delivery?: 'queue' | 'steer'; peer?: Peer }
+  | { kind: 'user'; text: string; images?: string[]; files?: ChatFile[]; delivery?: 'queue' | 'steer'; peer?: Peer }
   | { kind: 'assistant'; text: string; startedAfterSeq?: number; peer?: Peer }
   | { kind: 'tool_use'; toolUseId: string; name: string; summary: string }
   | { kind: 'tool_result'; toolUseId: string; isError: boolean; preview: string; images?: string[] }
@@ -341,7 +342,8 @@ export class Store {
     if (entry.kind === 'user' || entry.kind === 'assistant') {
       const preview = textsOf((lang) => {
         const source = entry.l10n?.[lang]?.text ?? entry.text;
-        const text = (plainText(source) || (entry.kind === 'user' && entry.images?.length ? t(lang, 'previewImage') : '')).slice(0, PREVIEW_LEN);
+        const attachment = entry.kind === 'user' && (entry.files?.[0]?.name || (entry.images?.length && t(lang, 'previewImage')));
+        const text = (plainText(source) || attachment || '').slice(0, PREVIEW_LEN);
         if (entry.kind === 'user' && entry.peer) return `${entry.peer.agent}: ${text}`;
         return entry.kind === 'user' ? t(lang, 'previewYou', { text }) : text;
       });

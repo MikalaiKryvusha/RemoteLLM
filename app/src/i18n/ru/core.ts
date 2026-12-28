@@ -18,6 +18,7 @@ export default {
   'settings.langSystem': 'Как на устройстве ({name})',
 
   'api.offline': 'Нет связи с компьютером',
+  'api.fileIncomplete': 'Файл «{name}» передан не полностью',
 
   'format.externalImage': 'Внешнее изображение',
   'format.image': 'Изображение',

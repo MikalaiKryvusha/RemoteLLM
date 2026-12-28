@@ -330,7 +330,8 @@ Claude читает уточнение после текущего шага. Е�
 | GET | `/api/chats/:id` | | чат |
 | PATCH | `/api/chats/:id` | `{title?, permissionMode?, model?, effort?, messageMode? (queue/steer), archived?, unread?: false}` (`model`/`effort` = `""` — по умолчанию) | чат |
 | GET | `/api/chats/:id/entries?after=N` | | записи с `seq > N` |
-| POST | `/api/chats/:id/messages` | `{text, steerTarget?, images?: [{mediaType, data(base64)}]}` — до 6 картинок по 8 МБ | 202 |
+| POST | `/api/chats/:id/attachments?ext=mp4` | Тело запроса — файл любого типа до 256 МиБ. Расширение необязательно | 201, `{id, size}` |
+| POST | `/api/chats/:id/messages` | `{text, steerTarget?, images?: [{mediaType, data(base64)}], files?: [{id, name}]}` — до 6 вложений в сумме. Каждая картинка в `images` до 8 МиБ | 202 |
 | GET | `/api/chats/:id/context` | | заполненность контекста; у активного чата — по категориям, как `/context` |
 | GET | `/api/chats/:id/skills` | | навыки проекта для движка чата: `[{name, description}]`, без встроенных команд Claude и отключённых навыков Codex |
 | GET | `/api/chats/:id/image?path=…` | | картинка с диска (путь от папки проекта или абсолютный; только проекты и `imageRoots`) |
@@ -345,6 +346,10 @@ Claude читает уточнение после текущего шага. Е�
 Чат: `status` — `idle` (ждёт тебя), `working`, `waiting` (нужен ответ на запрос разрешения), `error`; `unread`; `asks` — агент закончил вопросом обычным текстом («?» в последнем абзаце), статус при этом `idle`; `pendingPermissions` — id открытых запросов; `background` — сколько фоновых задач агента идёт (может быть больше нуля и при `idle`); `costUsd` — оценка по ценам API (при подписке это не счёт).
 
 Записи (`entries`): `user`, `assistant`, `tool_use`, `tool_result`, `permission`, `permission_answer`, `result`, `error`, `system`. У каждой `seq` и `at`.
+
+Чтобы отправить оригинал, загрузите файл в чат через `attachments`. Передайте полученный `id` и исходное имя в `files` при отправке сообщения в этот чат. Сообщение с вложением можно отправить без текста. Сервер хранит файлы в `dataDir/attachments/<чат>` отдельно от папки проекта. Загрузка завершается до отправки сообщения. При отказе отправки уже загруженный файл остаётся на компьютере.
+
+Агент получает путь к файлу на компьютере. Для чтения может потребоваться разрешение. В ленте сохраняются имя, размер в байтах и идентификатор файла. Для передачи картинки самой модели по-прежнему используйте `images`.
 
 ### WebSocket `/ws`
 

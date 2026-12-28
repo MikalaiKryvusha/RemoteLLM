@@ -16,6 +16,7 @@ export default {
   'settings.langSystem': 'Device language ({name})',
 
   'api.offline': 'Cannot reach the computer',
+  'api.fileIncomplete': 'The computer did not receive the complete file “{name}”',
 
   'format.externalImage': 'External image',
   'format.image': 'Image',

@@ -7,6 +7,8 @@ export const ru: Dict<typeof en> = {
   tokenRequired: 'Нужен токен',
   appNotBuilt: 'RemoteLLM server работает. Приложение ещё не собрано.',
   imagesNotList: 'images должен быть списком',
+  attachmentTooBig: 'Размер файла не должен превышать {max} МиБ',
+  badAttachments: 'Проверьте имена файлов и число вложений',
   tooManyImages: 'Не больше {max} картинок за раз',
   imageBadType: 'Картинка {n}: подходят png, jpg, webp и gif',
   imageNoData: 'Картинка {n}: нет данных',

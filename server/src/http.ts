@@ -2,6 +2,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { mailAllows, mailRpc } from './agentMail.js';
+import { chatFiles, uploadFile } from './attachments.js';
 import { CONFIG_FILE, type Config } from './config.js';
 import { Devices, type Identity } from './devices.js';
 import { errorText, HttpError } from './errors.js';
@@ -316,9 +317,10 @@ export function createApi(
       handler: async ({ req, params, body }) => {
         const b = obj(body);
         const images = parseImages(b.images);
-        const text = images.length ? (optString(b.text, 'text', MAX_TEXT) ?? '') : reqString(b.text, 'text', MAX_TEXT);
+        const attached = chatFiles(cfg.dataDir, params[0], b.files, MAX_IMAGES - images.length);
+        const text = images.length || attached.length ? (optString(b.text, 'text', MAX_TEXT) ?? '') : reqString(b.text, 'text', MAX_TEXT);
         const target = b.steerTarget === undefined ? undefined : reqString(b.steerTarget, 'steerTarget');
-        await runtime.send(params[0], text, images, target, requestLang(req));
+        await runtime.send(params[0], text, images, target, requestLang(req), attached);
         return { ok: true };
       },
     },
@@ -449,6 +451,18 @@ export function createApi(
       const auth = req.headers.authorization;
       const who = devices.authenticate(auth?.startsWith('Bearer ') ? auth.slice(7) : undefined);
       if (!who) return send(res, 401, { error: t(lang, 'tokenRequired') });
+
+      const upload = /^\/api\/chats\/([\w-]+)\/attachments$/.exec(url.pathname);
+      if (method === 'POST' && upload) {
+        const chat = runtime.chat(upload[1]);
+        if (chat.archived) throw new HttpError(409, 'chatArchived');
+        try {
+          return send(res, 201, await uploadFile(cfg.dataDir, chat.id, req, url.searchParams.get('ext')));
+        } catch (err) {
+          if (req.aborted) return;
+          throw err;
+        }
+      }
 
       if (method === 'POST' && url.pathname === '/api/files') {
         const body = obj(await readBody(req, 16_384));

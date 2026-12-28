@@ -3,6 +3,7 @@
  * Не знает, какой агент ведёт чат, — с агентом говорит движок (engine.ts, engines/).
  */
 import { randomUUID } from 'node:crypto';
+import { withFiles, type ChatFile } from './attachments.js';
 import type { Config, Project } from './config.js';
 import {
   EFFORT_LEVELS,
@@ -309,9 +310,11 @@ export class Runtime implements MailHost {
   }
 
   /** lang — язык отправителя: на нём заголовок чата из одной картинки. */
-  async send(chatId: string, text: string, images: OutgoingImage[] = [], target?: string, lang: Lang = 'en'): Promise<void> {
+  async send(chatId: string, text: string, images: OutgoingImage[] = [], target?: string, lang: Lang = 'en', files: ChatFile[] = []): Promise<void> {
     const chat = this.chat(chatId);
     if (chat.archived) throw new HttpError(409, 'chatArchived');
+    const words = withFiles(text, this.cfg.dataDir, chatId, files);
+    const attached = files.length ? { files } : {};
     // Человек снова в разговоре: счёт писем его агента начинается заново.
     this.mailed.delete(chatId);
 
@@ -326,18 +329,18 @@ export class Runtime implements MailHost {
         throw new HttpError(409, 'turnChanged');
       }
       const saved = images.map((img) => this.media.save(img.data, img.type));
-      const accepted = await live.session.steer(target, text, images);
+      const accepted = await live.session.steer(target, words, images);
       if (!accepted) throw new HttpError(409, 'turnUnavailable');
       live.steered = true;
       if (chat.asked) this.store.update(chatId, { asked: false });
-      this.store.append(chatId, { kind: 'user', text, delivery: 'steer', ...(saved.length ? { images: saved } : {}) });
+      this.store.append(chatId, { kind: 'user', text, delivery: 'steer', ...attached, ...(saved.length ? { images: saved } : {}) });
       return;
     }
     live = await this.open(chatId);
     const ids = images.map((img) => this.media.save(img.data, img.type));
-    this.hand(live, chat, { kind: 'user', text, ...(ids.length ? { images: ids } : {}) }, text, images);
+    this.hand(live, chat, { kind: 'user', text, ...attached, ...(ids.length ? { images: ids } : {}) }, words, images);
     if (isDefaultTitle(chat.title)) {
-      const title = text.replace(/\s+/g, ' ').trim().slice(0, 60) || (images.length ? t(lang, 'imageTitle') : '');
+      const title = (text.replace(/\s+/g, ' ').trim() || files[0]?.name || (images.length ? t(lang, 'imageTitle') : '')).slice(0, 60);
       if (title) this.store.update(chatId, { title });
     }
     this.store.update(chatId, { unread: false }, true);
