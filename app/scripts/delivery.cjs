@@ -66,6 +66,8 @@ async function run(browser, width, theme) {
   // Компьютер принял сообщение, ответ потерялся вместе со связью.
   pc.lose = true
   await send('Проверь оплату')
+  // Связь рвём, когда запрос уже ушёл: иначе доставлено быть не могло.
+  for (let i = 0; i < 50 && !pc.posts.length; i++) await page.waitForTimeout(50)
   pc.drop()
   await page.locator('.feed__delivery', { hasText: 'Ждёт связи' }).waitFor()
   assert.deepEqual(await bubbles(), ['Подготовь стенд', 'Проверь оплату'], 'лента на месте, сообщение в ней')

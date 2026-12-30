@@ -77,6 +77,8 @@ async function test(browser, width, engine) {
   await switchTo(1)
   await switchTo(0)
   await page.waitForFunction(() => !document.querySelector('.bubble--waiting'), undefined, { timeout: 9000 })
+  // Повтор сначала записывается на устройство, запрос уходит чуть позже.
+  for (let i = 0; i < 50 && sent.length < 2; i++) await page.waitForTimeout(50)
   assert.equal(sent.length, 2)
   assert.equal(sent[0].sendId, sent[1].sendId)
   assert.deepEqual(sent[0].images, sent[1].images)
