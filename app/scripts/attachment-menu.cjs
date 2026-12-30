@@ -18,13 +18,14 @@ async function test(browser, width, engine, lang) {
   const data={'/api/agent':agent,'/api/agents':[agent],'/api/projects':[{id:'demo',name:'Маршруты',path:'demo'}],
     '/api/chats':[chat],'/api/chats/a':chat,'/api/chats/a/entries':entries,'/api/chats/b':next,'/api/chats/b/entries':[],
     '/api/models':[],'/api/settings/tools':{}}
-  let socket, refuse=false
+  let socket, refuse=false, drop=''
   await page.routeWebSocket('**/*',ws=>{socket=ws;ws.onMessage(()=>ws.send(JSON.stringify({type:'hello'})))})
   await page.route('**/*',route=>{
     const req=route.request(), url=new URL(req.url()), name=url.pathname
     assert.equal(url.origin,'http://localhost:38941')
     if(name.endsWith('/attachments')){
       if(refuse)return route.fulfill({status:413,json:{error:'Too large'}})
+      if(drop==='upload')return route.abort()
       const bytes=req.postDataBuffer()||Buffer.alloc(0)
       uploads.push(bytes)
       return route.fulfill({status:201,json:{id:'f'+uploads.length,size:bytes.length}})
@@ -32,6 +33,7 @@ async function test(browser, width, engine, lang) {
     if(name.endsWith('/messages')){
       const body=req.postDataJSON()
       messages.push(body)
+      if(drop==='reply')return route.abort()
       const chatId=name.split('/')[3], list=data['/api/chats/'+chatId+'/entries']
       const entry={kind:'user',text:body.text,files:body.files,at,seq:list.length+1,sendId:body.sendId}
       list.push(entry)
@@ -111,8 +113,30 @@ async function test(browser, width, engine, lang) {
   if(await failed.count())await failed.locator('button').last().click()
   await page.locator('.attachments .file-card').waitFor()
   assert.equal(messages.length,2)
+  // Связь пропала посреди загрузки. Сообщения у компьютера ещё нет, его можно забрать вместе с файлом.
+  refuse=false
+  drop='upload'
+  const waiting=page.locator('.feed__delivery')
+  await page.locator('.composer__send').click()
+  await waiting.waitFor()
+  assert.equal(await page.locator('.attachments .file-card').count(),0)
+  await failed.locator('button').click()
+  await page.locator('.attachments .file-card').waitFor()
+  assert.equal(await waiting.count(),0)
+  // Файл загружен, а ответ на сообщение потерян. Забрать нельзя, повтор не загружает файл ещё раз.
+  drop='reply'
+  const loaded=uploads.length
+  await page.locator('.composer__send').click()
+  await waiting.waitFor()
+  assert.equal(await failed.count(),0)
+  drop=''
+  await waiting.waitFor({state:'detached'})
+  assert.equal(messages.length,4)
+  assert.equal(messages[2].sendId,messages[3].sendId)
+  assert.deepEqual(messages[2].files,messages[3].files)
+  assert.equal(uploads.length,loaded+1)
   assert.deepEqual(errors,[])
-  console.log(engine,width,lang,'menu, cancel, filters, removal, bytes, original-only new chat and rejected send OK')
+  console.log(engine,width,lang,'menu, cancel, filters, removal, bytes, original-only new chat, rejected send, lost connection OK')
   await page.close()
 }
 ;(async()=>{
