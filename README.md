@@ -56,7 +56,7 @@
 
 ### 3. Оригинал и форк
 
-**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом](https://github.com/JustTryingAI/RemoteLLM/tree/5674684) на 26 декабря 2026 года.
+**3.1.** Ветка `develop` объединяет доработки форка для повседневной работы. В таблице ниже они сопоставлены с [оригиналом](https://github.com/JustTryingAI/RemoteLLM/tree/d79802d) на 30 декабря 2026 года.
 
 #### Ветки и обсуждения
 
@@ -64,13 +64,14 @@
 
 | Возможность | Ветка и код | Обсуждение |
 |---|---|---|
-| При отправке чат переходит вниз или сохраняет место чтения. Режим выбирается в «Ещё → Настройки» | [pr/chat-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-scroll) · [02c999a](https://github.com/MikalaiKryvusha/RemoteLLM/commit/02c999a3053571d716621efe01a2f5d1f44f06cb) | [#124](https://github.com/JustTryingAI/RemoteLLM/issues/124) |
-| Скрепка, навыки и отправка по центру поля от одной до пяти строк | [pr/composer-align](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/composer-align) · [d58f96e](https://github.com/MikalaiKryvusha/RemoteLLM/commit/d58f96e9442bfcfd0d1bc7b67152534aeb73446a) | [#125](https://github.com/JustTryingAI/RemoteLLM/issues/125) |
-| Скрепка открывает «Фото и видео» и «Файл». Агент получает доступ к оригиналу любого типа на компьютере | [pr/chat-files](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-files) · [a5ceb3b](https://github.com/MikalaiKryvusha/RemoteLLM/commit/a5ceb3b08f9a20ac332d84dd3ab31c07b14cc80d) | [#126](https://github.com/JustTryingAI/RemoteLLM/issues/126) |
-| Письма между агентами в ленте свёрнуты до подписи и раскрываются нажатием. В чатах видно только, что письмо ушло или пришло, строк «ответа не будет» нет | [pr/stopping-status](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/stopping-status) · [e6284ad](https://github.com/MikalaiKryvusha/RemoteLLM/commit/e6284ad) | Открыт [#118](https://github.com/JustTryingAI/RemoteLLM/pull/118) |
-| Хук или команда Codex, которые шли в момент «Стоп», больше не крутятся «Выполняется» | [pr/hook-end](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/hook-end) · [fcd5e7b](https://github.com/MikalaiKryvusha/RemoteLLM/commit/fcd5e7b) | [#123](https://github.com/JustTryingAI/RemoteLLM/issues/123) |
-| Сообщения доходят при плохой связи и выполняются один раз, рядом время написания | [pr/delivery](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/delivery) · [3137f3f](https://github.com/MikalaiKryvusha/RemoteLLM/commit/3137f3f) | Открыт [#120](https://github.com/JustTryingAI/RemoteLLM/pull/120) · [#80](https://github.com/JustTryingAI/RemoteLLM/issues/80) |
-| Короткие названия новых чатов по смыслу, длинные ползут в списке | [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) · [de172fe](https://github.com/MikalaiKryvusha/RemoteLLM/commit/de172fe) | Открыт [#119](https://github.com/JustTryingAI/RemoteLLM/pull/119) · [#117](https://github.com/JustTryingAI/RemoteLLM/issues/117) |
+| При отправке чат переходит вниз или сохраняет место чтения. Режим выбирается в «Ещё → Настройки» | [pr/chat-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-scroll) · [b3ae041](https://github.com/MikalaiKryvusha/RemoteLLM/commit/b3ae041) | Открыт [#130](https://github.com/JustTryingAI/RemoteLLM/pull/130) · [#124](https://github.com/JustTryingAI/RemoteLLM/issues/124) |
+| Скрепка, навыки и отправка по центру поля от одной до пяти строк | [pr/composer-align](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/composer-align) · [a07c3e5](https://github.com/MikalaiKryvusha/RemoteLLM/commit/a07c3e5) | [#125](https://github.com/JustTryingAI/RemoteLLM/issues/125) |
+| Скрепка открывает «Фото и видео» и «Файл». Агент получает доступ к оригиналу любого типа на компьютере | [pr/chat-files](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-files) · [cff181c](https://github.com/MikalaiKryvusha/RemoteLLM/commit/cff181c) | [#126](https://github.com/JustTryingAI/RemoteLLM/issues/126) |
+| Занятый агент читает письмо другого агента на ближайшем шаге работы и отвечает сразу | [pr/letters-now](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/letters-now) · [dc9baed](https://github.com/MikalaiKryvusha/RemoteLLM/commit/dc9baed) | Открыт [#128](https://github.com/JustTryingAI/RemoteLLM/pull/128) · [#122](https://github.com/JustTryingAI/RemoteLLM/issues/122) |
+| Письма между агентами в ленте свёрнуты до подписи и раскрываются нажатием. В чатах видно только, что письмо ушло или пришло, строк «ответа не будет» нет | [pr/stopping-status](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/stopping-status) · [e6284ad](https://github.com/MikalaiKryvusha/RemoteLLM/commit/e6284ad) | ✅ [#118](https://github.com/JustTryingAI/RemoteLLM/pull/118) |
+| Хук или команда Codex, которые шли в момент «Стоп», больше не крутятся «Выполняется» | [pr/hook-end](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/hook-end) · [1d5e15f](https://github.com/MikalaiKryvusha/RemoteLLM/commit/1d5e15f) | Открыт [#129](https://github.com/JustTryingAI/RemoteLLM/pull/129) · [#123](https://github.com/JustTryingAI/RemoteLLM/issues/123) |
+| Сообщения доходят при плохой связи и выполняются один раз, рядом время написания | [pr/delivery](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/delivery) · [3137f3f](https://github.com/MikalaiKryvusha/RemoteLLM/commit/3137f3f) | ✅ [#120](https://github.com/JustTryingAI/RemoteLLM/pull/120) · [#80](https://github.com/JustTryingAI/RemoteLLM/issues/80) |
+| Короткие названия новых чатов по смыслу, длинные ползут в списке | [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) · [de172fe](https://github.com/MikalaiKryvusha/RemoteLLM/commit/de172fe) | ✅ [#119](https://github.com/JustTryingAI/RemoteLLM/pull/119) · [#117](https://github.com/JustTryingAI/RemoteLLM/issues/117) |
 | Агенты переписываются между чатами: Claude → Codex, Codex → Claude, Codex → Codex | [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) · [c9b26b2](https://github.com/MikalaiKryvusha/RemoteLLM/commit/c9b26b2) | ✅ [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
 | Ходы Codex, которые начала другая программа, и их запросы разрешений видны в чате | [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) · [8ac9e66](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ac9e66) | ✅ [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
 | «Выбрать всё» выделяет одно сообщение, указатели стоят у его краёв | [pr/select-all-handles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/select-all-handles) · [ca5ecd7](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ca5ecd7) | ✅ [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
@@ -127,9 +128,9 @@
 
 #### Сравнение возможностей
 
-**3.2.** Автор принял 55 PR, включая #114–116. Шесть предложений (#102, #103, #105–108) он взял прямо из веток форка. [Отчёт о ребейзе #121][report56] · [Предыдущий отчёт #109][report64]
+**3.2.** Автор принял 58 PR, включая #118–120. Шесть предложений (#102, #103, #105–108) он взял прямо из веток форка. [Отчёт о ребейзе #127][reportd7] · [Предыдущий отчёт #121][report56]
 
-✅ Есть · [3 открытых PR][pulls] на 26 декабря 2026 года
+✅ Есть · [3 открытых PR][pulls] на 30 декабря 2026 года
 
 | Возможность | Оригинал | Форк | PR |
 |---|---|---|---|
@@ -143,6 +144,9 @@
 | Режимы работы и доступные действия | Для каждого агента | Для каждого агента | ✅ [#2] |
 | Сообщение во время работы агента | Очередь или корректировка задачи в Codex и Claude | Очередь или корректировка задачи в Codex и Claude | ✅ [#14] · [#110](https://github.com/JustTryingAI/RemoteLLM/pull/110) |
 | Переписка агентов Claude и Codex между чатами | ✅ | В ветке [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) | ✅ [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
+| Письма агентов в ленте свёрнуты до подписи | ✅ | В ветке [pr/stopping-status](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/stopping-status) | ✅ [#118](https://github.com/JustTryingAI/RemoteLLM/pull/118) |
+| Короткие названия новых чатов по смыслу | ✅ | В ветке [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) | ✅ [#119](https://github.com/JustTryingAI/RemoteLLM/pull/119) |
+| Сообщение доходит один раз, даже если связь пропадала | ✅ | В ветке [pr/delivery](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/delivery) | ✅ [#120](https://github.com/JustTryingAI/RemoteLLM/pull/120) |
 | Ходы Codex, начатые другой программой | ✅ | В ветке [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) | ✅ [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
 | Режимы «Авто в проекте» и «Авто» для Codex | ✅ | ✅ | ✅ [#15] |
 | Доверие к хукам Codex и регистр буквы диска в Windows | ✅ | ✅ | ✅ [#13] |
@@ -232,7 +236,7 @@ Each device gets its own key and access to all projects and chats. Keys survive 
 
 ### 3. Upstream and fork
 
-**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream](https://github.com/JustTryingAI/RemoteLLM/tree/5674684) as of December 26, 2026.
+**3.1.** The `develop` branch brings together changes for everyday use. The comparison below uses [upstream](https://github.com/JustTryingAI/RemoteLLM/tree/d79802d) as of December 30, 2026.
 
 #### Branches and discussions
 
@@ -240,13 +244,14 @@ The [fork build][rebased] combines [upstream main][base] with two branches for C
 
 | Feature | Branch and code | Discussion |
 |---|---|---|
-| Choose whether to jump to the latest message or keep reading history when you send. Find the setting under More → Settings | [pr/chat-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-scroll) · [02c999a](https://github.com/MikalaiKryvusha/RemoteLLM/commit/02c999a3053571d716621efe01a2f5d1f44f06cb) | [#124](https://github.com/JustTryingAI/RemoteLLM/issues/124) |
-| The paperclip, skills and send buttons stay centered as the message field grows from one to five lines | [pr/composer-align](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/composer-align) · [d58f96e](https://github.com/MikalaiKryvusha/RemoteLLM/commit/d58f96e9442bfcfd0d1bc7b67152534aeb73446a) | [#125](https://github.com/JustTryingAI/RemoteLLM/issues/125) |
-| Choose Photos and videos or File from the paperclip menu. Send the original file in any format to the agent on your computer | [pr/chat-files](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-files) · [a5ceb3b](https://github.com/MikalaiKryvusha/RemoteLLM/commit/a5ceb3b08f9a20ac332d84dd3ab31c07b14cc80d) | [#126](https://github.com/JustTryingAI/RemoteLLM/issues/126) |
-| Messages between agents are folded in the feed and open with a tap. Chats show only that a message was sent or received, with no “there will be no reply” lines | [pr/stopping-status](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/stopping-status) · [e6284ad](https://github.com/MikalaiKryvusha/RemoteLLM/commit/e6284ad) | Open [#118](https://github.com/JustTryingAI/RemoteLLM/pull/118) |
-| A Codex hook or command that was running when you pressed Stop no longer spins as “Running” | [pr/hook-end](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/hook-end) · [fcd5e7b](https://github.com/MikalaiKryvusha/RemoteLLM/commit/fcd5e7b) | [#123](https://github.com/JustTryingAI/RemoteLLM/issues/123) |
-| Messages get through a bad connection and run once, with the time they were written | [pr/delivery](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/delivery) · [3137f3f](https://github.com/MikalaiKryvusha/RemoteLLM/commit/3137f3f) | Open [#120](https://github.com/JustTryingAI/RemoteLLM/pull/120) · [#80](https://github.com/JustTryingAI/RemoteLLM/issues/80) |
-| Short names for new chats, given by the agent; long names scroll in the list | [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) · [de172fe](https://github.com/MikalaiKryvusha/RemoteLLM/commit/de172fe) | Open [#119](https://github.com/JustTryingAI/RemoteLLM/pull/119) · [#117](https://github.com/JustTryingAI/RemoteLLM/issues/117) |
+| Choose whether to jump to the latest message or keep reading history when you send. Find the setting under More → Settings | [pr/chat-scroll](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-scroll) · [b3ae041](https://github.com/MikalaiKryvusha/RemoteLLM/commit/b3ae041) | Open [#130](https://github.com/JustTryingAI/RemoteLLM/pull/130) · [#124](https://github.com/JustTryingAI/RemoteLLM/issues/124) |
+| The paperclip, skills and send buttons stay centered as the message field grows from one to five lines | [pr/composer-align](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/composer-align) · [a07c3e5](https://github.com/MikalaiKryvusha/RemoteLLM/commit/a07c3e5) | [#125](https://github.com/JustTryingAI/RemoteLLM/issues/125) |
+| Choose Photos and videos or File from the paperclip menu. Send the original file in any format to the agent on your computer | [pr/chat-files](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-files) · [cff181c](https://github.com/MikalaiKryvusha/RemoteLLM/commit/cff181c) | [#126](https://github.com/JustTryingAI/RemoteLLM/issues/126) |
+| A busy agent reads a message from another agent at its next step and answers at once | [pr/letters-now](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/letters-now) · [dc9baed](https://github.com/MikalaiKryvusha/RemoteLLM/commit/dc9baed) | Open [#128](https://github.com/JustTryingAI/RemoteLLM/pull/128) · [#122](https://github.com/JustTryingAI/RemoteLLM/issues/122) |
+| Messages between agents are folded in the feed and open with a tap. Chats show only that a message was sent or received, with no “there will be no reply” lines | [pr/stopping-status](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/stopping-status) · [e6284ad](https://github.com/MikalaiKryvusha/RemoteLLM/commit/e6284ad) | ✅ [#118](https://github.com/JustTryingAI/RemoteLLM/pull/118) |
+| A Codex hook or command that was running when you pressed Stop no longer spins as “Running” | [pr/hook-end](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/hook-end) · [1d5e15f](https://github.com/MikalaiKryvusha/RemoteLLM/commit/1d5e15f) | Open [#129](https://github.com/JustTryingAI/RemoteLLM/pull/129) · [#123](https://github.com/JustTryingAI/RemoteLLM/issues/123) |
+| Messages get through a bad connection and run once, with the time they were written | [pr/delivery](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/delivery) · [3137f3f](https://github.com/MikalaiKryvusha/RemoteLLM/commit/3137f3f) | ✅ [#120](https://github.com/JustTryingAI/RemoteLLM/pull/120) · [#80](https://github.com/JustTryingAI/RemoteLLM/issues/80) |
+| Short names for new chats, given by the agent; long names scroll in the list | [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) · [de172fe](https://github.com/MikalaiKryvusha/RemoteLLM/commit/de172fe) | ✅ [#119](https://github.com/JustTryingAI/RemoteLLM/pull/119) · [#117](https://github.com/JustTryingAI/RemoteLLM/issues/117) |
 | Agents write to each other between chats: Claude → Codex, Codex → Claude, Codex → Codex | [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) · [c9b26b2](https://github.com/MikalaiKryvusha/RemoteLLM/commit/c9b26b2) | ✅ [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
 | Codex turns started by another program and their permission requests appear in the chat | [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) · [8ac9e66](https://github.com/MikalaiKryvusha/RemoteLLM/commit/8ac9e66) | ✅ [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
 | “Select all” takes one message and keeps the handles at its edges | [pr/select-all-handles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/select-all-handles) · [ca5ecd7](https://github.com/MikalaiKryvusha/RemoteLLM/commit/ca5ecd7) | ✅ [#114](https://github.com/JustTryingAI/RemoteLLM/pull/114) |
@@ -303,9 +308,9 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 #### Feature comparison
 
-**3.2.** Upstream has accepted 55 PRs, including #114–116. It took six proposals (#102, #103, #105–108) straight from the fork branches. [Rebase report #121][report56] · [Previous report #109][report64]
+**3.2.** Upstream has accepted 58 PRs, including #118–120. It took six proposals (#102, #103, #105–108) straight from the fork branches. [Rebase report #127][reportd7] · [Previous report #121][report56]
 
-✅ Available · [3 open PRs][pulls] as of December 26, 2026
+✅ Available · [3 open PRs][pulls] as of December 30, 2026
 
 | Feature | Upstream | Fork | PR |
 |---|---|---|---|
@@ -319,6 +324,9 @@ A picker for sounds and image sources, plus the Claude context ring.
 | Modes and available actions | Per agent | Per agent | ✅ [#2] |
 | Messages while the agent is working | Queue or steer the current task in Codex and Claude | Queue or steer the current task in Codex and Claude | ✅ [#14] · [#110](https://github.com/JustTryingAI/RemoteLLM/pull/110) |
 | Messages between Claude and Codex agents in different chats | ✅ | In the [pr/agent-messages](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/agent-messages) branch | ✅ [#116](https://github.com/JustTryingAI/RemoteLLM/pull/116) |
+| Messages between agents are folded to a caption in the feed | ✅ | In the [pr/stopping-status](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/stopping-status) branch | ✅ [#118](https://github.com/JustTryingAI/RemoteLLM/pull/118) |
+| Short names for new chats, given by the agent | ✅ | In the [pr/chat-titles](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/chat-titles) branch | ✅ [#119](https://github.com/JustTryingAI/RemoteLLM/pull/119) |
+| A message arrives once, even if the connection was lost | ✅ | In the [pr/delivery](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/delivery) branch | ✅ [#120](https://github.com/JustTryingAI/RemoteLLM/pull/120) |
 | Codex turns started by another program | ✅ | In the [pr/codex-external-turns](https://github.com/MikalaiKryvusha/RemoteLLM/tree/pr/codex-external-turns) branch | ✅ [#115](https://github.com/JustTryingAI/RemoteLLM/pull/115) |
 | Codex automation modes for project access and full access | ✅ | ✅ | ✅ [#15] |
 | Codex hook trust and drive letter case on Windows | ✅ | ✅ | ✅ [#13] |
@@ -470,7 +478,7 @@ A picker for sounds and image sources, plus the Claude context ring.
 
 [#74]: https://github.com/JustTryingAI/RemoteLLM/pull/74
 [report56]: https://github.com/JustTryingAI/RemoteLLM/issues/121
-[report64]: https://github.com/JustTryingAI/RemoteLLM/issues/109
+[reportd7]: https://github.com/JustTryingAI/RemoteLLM/issues/127
 [#87]: https://github.com/JustTryingAI/RemoteLLM/pull/87
 [#88]: https://github.com/JustTryingAI/RemoteLLM/pull/88
 
