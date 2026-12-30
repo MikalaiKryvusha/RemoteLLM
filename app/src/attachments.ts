@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState } from 'preact/hooks';
-import type { ImageUpload } from './types';
+import type { ChatFile, ImageUpload } from './types';
 import { t } from './i18n';
 
 /** Общий предел для фотографий и оригиналов. */
@@ -16,10 +16,10 @@ type UploadType = (typeof TYPES)[number];
 
 export type Attachment = { id: string; name: string } & (
   | { preview: string; upload: ImageUpload; file?: never }
-  | { file: File; preview?: never; upload?: never }
+  | { file: File | ChatFile; preview?: never; upload?: never }
 );
 
-function original(file: File): Attachment {
+function original(file: File | ChatFile): Attachment {
   if (file.size > MAX_FILE_MIB * 1024 * 1024) {
     throw new Error(t('attachments.tooBig', { name: file.name, max: MAX_FILE_MIB }));
   }
@@ -149,6 +149,18 @@ export function useAttachments(chatId?: string) {
     });
   }
 
+  /** Картинки недоставленного сообщения возвращаются в поле. false — не помещаются. */
+  function restore(uploads: ImageUpload[], files: (File | ChatFile)[] = []): boolean {
+    if (items.length + uploads.length + files.length > MAX_ATTACHMENTS) {
+      setError(t('attachments.tooMany', { max: MAX_ATTACHMENTS }));
+      return false;
+    }
+    setItems((prev) => [...prev, ...uploads.map((upload) => ({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, name: t('attachments.defaultName'), preview: `data:${upload.mediaType};base64,${upload.data}`, upload,
+    })), ...files.map(original)]);
+    return true;
+  }
+
   function clear() {
     if (chatId) drafts.delete(chatId);
     for (const a of items) if (a.preview) URL.revokeObjectURL(a.preview);
@@ -157,7 +169,7 @@ export function useAttachments(chatId?: string) {
   }
 
   return {
-    items, busy, error, add, remove, clear,
+    items, busy, error, add, remove, restore, clear,
     uploads: items.flatMap(a => a.upload ? [a.upload] : []),
     originals: items.flatMap(a => a.file ? [a.file] : []),
   };

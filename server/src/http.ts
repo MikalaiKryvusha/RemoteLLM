@@ -320,7 +320,10 @@ export function createApi(
         const attached = chatFiles(cfg.dataDir, params[0], b.files, MAX_IMAGES - images.length);
         const text = images.length || attached.length ? (optString(b.text, 'text', MAX_TEXT) ?? '') : reqString(b.text, 'text', MAX_TEXT);
         const target = b.steerTarget === undefined ? undefined : reqString(b.steerTarget, 'steerTarget');
-        await runtime.send(params[0], text, images, target, requestLang(req), attached);
+        const sendId = optString(b.sendId, 'sendId');
+        const waitedMs = b.waitedMs ?? 0;
+        if ((sendId !== undefined && !/^[\w-]{1,64}$/.test(sendId)) || typeof waitedMs !== 'number' || !(waitedMs >= 0 && waitedMs < 1e12)) throw new HttpError(400, 'sendIdValues');
+        await runtime.send(params[0], text, images, target, requestLang(req), sendId === undefined ? undefined : { id: sendId, waitedMs }, attached);
         return { ok: true };
       },
     },

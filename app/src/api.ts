@@ -73,25 +73,6 @@ function query(fields: Record<string, string | undefined>): string {
   return params.size ? '?' + params : '';
 }
 
-/** Send the originals one at a time. Never post just the caption if an upload failed. */
-async function uploadFiles(chatId: string, files: (File | ChatFile)[], tok: string): Promise<ChatFile[] | undefined> {
-  if (!files.length) return;
-  const uploaded: ChatFile[] = [];
-  for (const file of files) {
-    if ('id' in file) {
-      uploaded.push(file);
-      continue;
-    }
-    const ext = /\.([a-z0-9]{1,16})$/i.exec(file.name)?.[1];
-    const { id, size } = await request<{ id: string; size: number }>(
-      'POST', `/api/chats/${chatId}/attachments` + query({ ext }), file, tok,
-    );
-    if (!id || size !== file.size) throw new ApiError(400, t('api.fileIncomplete', { name: file.name }));
-    uploaded.push({ id, size, name: file.name });
-  }
-  return uploaded;
-}
-
 export const api = {
   file: (project: string, file: string) => request<ProjectFile>('POST', '/api/files', { project, file }),
   download: (project: string, file: string) => request<{ ticket: string }>('POST', '/api/files', { project, file, download: true }),
@@ -137,11 +118,17 @@ export const api = {
     if (q.before) params.set('before', String(q.before));
     return request<StoredEntry[]>('GET', `/api/chats/${id}/entries?${params}`);
   },
-  send: async (id: string, text: string, images: ImageUpload[] = [], steerTarget?: string, originals: (File | ChatFile)[] = []) => {
-    const tok = token.get();
-    const files = await uploadFiles(id, originals, tok);
-    return request<{ ok: true }>('POST', `/api/chats/${id}/messages`, { text, images: images.length ? images : undefined, files, steerTarget }, tok);
+  upload: async (chatId: string, file: File | ChatFile, signal: AbortSignal): Promise<ChatFile> => {
+    if ('id' in file) return file;
+    const ext = /\.([a-z0-9]{1,16})$/i.exec(file.name)?.[1];
+    const { id, size } = await request<{ id: string; size: number }>(
+      'POST', `/api/chats/${chatId}/attachments` + query({ ext }), file, token.get(), signal,
+    );
+    if (!id || size !== file.size) throw new ApiError(400, t('api.fileIncomplete', { name: file.name }));
+    return { id, size, name: file.name };
   },
+  send: (id: string, text: string, images: ImageUpload[], steerTarget: string | undefined, sendId: string, waitedMs: number, signal: AbortSignal, files?: ChatFile[]) =>
+    request<{ ok: true }>('POST', `/api/chats/${id}/messages`, { text, images: images.length ? images : undefined, files, steerTarget, sendId, waitedMs }, token.get(), signal),
   context: (id: string) => request<ContextUsage>('GET', `/api/chats/${id}/context`),
   limits: (id: string, signal: AbortSignal) =>
     request<{ limits: UsageLimits | null }>('GET', `/api/chats/${id}/limits`, undefined, token.get(), signal),
@@ -186,6 +173,7 @@ const blobs = new Map<string, Promise<string>>();
  * поэтому качаем fetch'ем и показываем как blob: URL. Кешируем на время работы приложения.
  */
 export function imageBlobUrl(url: string): Promise<string> {
+  if (url.startsWith('data:')) return Promise.resolve(url);
   let p = blobs.get(url);
   if (!p) {
     p = fetch(url, { headers: { Authorization: `Bearer ${token.get()}`, 'X-Lang': lang } }).then(async (res) => {

@@ -110,8 +110,8 @@ export function NewChatScreen({ projectId: preset }: { projectId?: string }) {
       draft.finish(true, chat.id);
       files.clear();
       if (draft.ref.current) go({ name: 'chat', id: chat.id }, true);
-    } catch (err) {
-      setError(files.originals.length && err instanceof Error ? err.message : t('newChat.createFailed'));
+    } catch {
+      setError(t('newChat.createFailed'));
       draft.finish(false);
     }
   }
