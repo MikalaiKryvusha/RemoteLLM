@@ -139,8 +139,59 @@ async function test(browser, width, engine, lang) {
   console.log(engine,width,lang,'menu, cancel, filters, removal, bytes, original-only new chat, rejected send, lost connection OK')
   await page.close()
 }
+/** Android на запрос без типа показывает камеру и галерею, до файлов не добраться. «Файл» обязан открыть список файлов сам.
+ * Здесь Chrome на компьютере с подписью Android: проверяем, что просит страница. Саму шторку видно только на телефоне. */
+async function android(browser){
+  const page=await browser.newPage({locale:'ru-RU',hasTouch:true,viewport:{width:390,height:760},serviceWorkers:'block',
+    userAgent:'Mozilla/5.0 (Linux; Android 15; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36'})
+  page.setDefaultTimeout(7500)
+  const errors=[], at=new Date().toISOString(), agent={id:'claude',name:'Claude',product:'claude',modes:[{id:'default',title:'Default'}]}
+  page.on('pageerror',e=>errors.push(e.message))
+  const chat={id:'a',title:'Чат',status:'idle',agent,updatedAt:at,projectId:'demo',pendingPermissions:[],permissionMode:'default'}
+  const data={'/api/agent':agent,'/api/agents':[agent],'/api/projects':[{id:'demo',name:'Demo',path:'demo'}],'/api/chats':[chat],'/api/chats/a':chat,'/api/chats/a/entries':[],'/api/models':[],'/api/settings/tools':{}}
+  await page.routeWebSocket('**/*',ws=>ws.onMessage(()=>ws.send(JSON.stringify({type:'hello'}))))
+  await page.route('**/*',route=>{
+    const name=new URL(route.request().url()).pathname
+    if(name.startsWith('/api/'))return route.fulfill({json:data[name]??{}})
+    return route.fulfill({path:path.join(process.env.DIST||path.resolve(__dirname,'../dist'),name==='/'?'index.html':name.slice(1))})
+  })
+  await page.addInitScript(()=>{
+    localStorage.setItem('remotellm.token','test')
+    window.asked=[]
+    window.showOpenFilePicker=async options=>{
+      window.asked.push(options)
+      if(window.mode==='cancel')throw new DOMException('','AbortError')
+      if(window.mode==='denied')throw new DOMException('','SecurityError')
+      const handle=await (await navigator.storage.getDirectory()).getFileHandle('Смета.pdf',{create:true})
+      const w=await handle.createWritable(); await w.write('from phone'); await w.close()
+      return window.mode==='gone'?[{getFile:async()=>{throw new DOMException('','NotFoundError')}}]:[handle]
+    }
+  })
+  await page.goto('http://localhost:38941/#/chat/a')
+  const card=page.locator('.attachments .file-card'), item=async name=>{await page.locator('.composer__attach').tap();await page.locator('.attach-menu').getByRole('button',{name,exact:true}).tap()}
+  const chooser=async name=>(await Promise.all([page.waitForEvent('filechooser'),item(name)]))[0]
+  let choosers=0; page.on('filechooser',()=>{choosers++})
+  await item('Файл')
+  await card.filter({hasText:'Смета.pdf'}).waitFor()
+  assert.deepEqual(await page.evaluate(()=>window.asked),[{multiple:true}])
+  assert.equal(choosers,0,'шторка с камерой и галереей не открывается')
+  await page.evaluate(()=>{window.mode='cancel'}); await item('Файл'); await page.waitForTimeout(400)
+  assert.deepEqual([choosers,await card.count(),await page.locator('.composer__error').count()],[0,1,0],'отмена ничего не меняет')
+  await page.evaluate(()=>{window.mode='gone'}); await item('Файл'); await page.getByText('Не удалось прочитать файл').waitFor()
+  await page.evaluate(()=>{window.mode='denied'})
+  assert.equal(await (await chooser('Файл')).element().getAttribute('accept'),'application/octet-stream','браузер отказал: обычный выбор, но не галерея')
+  await page.evaluate(()=>{delete window.showOpenFilePicker})
+  const plain=await chooser('Файл')
+  assert.equal(await plain.element().getAttribute('accept'),'application/octet-stream','без https')
+  await plain.setFiles({name:'Билеты.zip',mimeType:'application/zip',buffer:Buffer.from('zip')})
+  await card.nth(1).waitFor()
+  assert.equal(await (await chooser('Фото и видео')).element().getAttribute('accept'),'image/*,video/*')
+  assert.deepEqual(errors,[])
+  console.log('android 390 the file list opens at once, cancel, unreadable file, refusal, plain http OK')
+  await page.close()
+}
 ;(async()=>{
   const browser=await chromium.launch({channel:'chrome'})
-  try{for(const args of [[390,'codex','ru-RU'],[320,'claude','ru-RU'],[1440,'claude','en-US']])await test(browser,...args)}
+  try{await Promise.all([android(browser),(async()=>{for(const args of [[390,'codex','ru-RU'],[320,'claude','ru-RU'],[1440,'claude','en-US']])await test(browser,...args)})()])}
   finally{await browser.close()}
 })().catch(err=>{console.error(err);process.exitCode=1})

@@ -210,12 +210,33 @@ export function ImageViewer(props: { src: string; alt: string; onClose: () => vo
   );
 }
 
+type OpenFilePicker = (options: { multiple: boolean }) => Promise<{ getFile: () => Promise<File> }[]>;
+const ANDROID = /Android/.test(navigator.userAgent);
+
 /** Оба пути используют системный выбор. На телефоне открыть его нужно прямо в обработчике нажатия. */
-export function AttachButton(props: { onFiles: (files: FileList | null, asFile: boolean) => void; disabled?: boolean; count: number }) {
+export function AttachButton(props: { onFiles: (files: FileList | Promise<File[]> | null, asFile: boolean) => void; disabled?: boolean; count: number }) {
   const input = useRef<HTMLInputElement>(null);
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const asFile = useRef(false);
   const full = props.count >= MAX_ATTACHMENTS;
+  function browse(original: boolean) {
+    const el = input.current!;
+    asFile.current = original;
+    if (!original) el.accept = 'image/*,video/*';
+    // Запрос без типа Android отдаёт галерее: в шторке камера и «Фото и видео», до файлов не добраться. За двоичными данными он идёт в файлы.
+    else if (ANDROID) el.accept = 'application/octet-stream';
+    else el.removeAttribute('accept');
+    el.click();
+  }
+  function pick(original: boolean) {
+    // Открывает список файлов сразу, без шторки. Есть в Chrome для Android на https.
+    const open = (window as { showOpenFilePicker?: OpenFilePicker }).showOpenFilePicker;
+    if (!original || !ANDROID || !open) return browse(original);
+    open.call(window, { multiple: true }).then(
+      (files) => props.onFiles(Promise.all(files.map((f) => f.getFile())), true),
+      (err) => { if (err?.name !== 'AbortError') browse(true); },
+    );
+  }
   return (
     <>
       <button
@@ -242,13 +263,7 @@ export function AttachButton(props: { onFiles: (files: FileList | null, asFile: 
           el.value = '';
         }}
       />
-      {anchor && <AttachmentMenu anchor={anchor} onClose={() => setAnchor(null)} onPick={original => {
-        const el = input.current!;
-        asFile.current = original;
-        if (original) el.removeAttribute('accept');
-        else el.accept = 'image/*,video/*';
-        el.click();
-      }} />}
+      {anchor && <AttachmentMenu anchor={anchor} onClose={() => setAnchor(null)} onPick={pick} />}
     </>
   );
 }

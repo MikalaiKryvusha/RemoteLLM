@@ -120,10 +120,18 @@ export function useAttachments(chatId?: string) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
-  async function add(files: FileList | File[] | null | undefined, asFile = false) {
+  async function add(files: FileList | File[] | Promise<File[]> | null | undefined, asFile = false) {
+    setError('');
+    if (files instanceof Promise) {
+      // Файл из облака телефон сначала скачивает.
+      setBusy(true);
+      const read = await files.catch(() => undefined);
+      setBusy(false);
+      if (!read) return setError(t('attachments.readFailed'));
+      files = read;
+    }
     const list = [...(files ?? [])];
     if (!list.length) return;
-    setError('');
     const room = MAX_ATTACHMENTS - items.length;
     if (room <= 0) return setError(t('attachments.tooMany', { max: MAX_ATTACHMENTS }));
     if (list.length > room) setError(t('attachments.addedFirst', { room, max: MAX_ATTACHMENTS }));
